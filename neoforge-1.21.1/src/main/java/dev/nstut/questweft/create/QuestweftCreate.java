@@ -1,0 +1,116 @@
+package dev.nstut.questweft.create;
+
+import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
+import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
+import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock;
+import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import net.minecraft.server.level.ServerLevel;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
+import com.simibubi.create.content.trains.station.StationBlockEntity;
+import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.create.mixin.KineticSnapshot;
+import java.util.function.ToLongFunction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+
+@Mod("questweft_create")
+public final class QuestweftCreate {
+    public QuestweftCreate(IEventBus bus) {
+        bus.addListener(this::setup);
+        RecipeCompletions.listen();
+    }
+
+    private void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(QuestweftCreate::register);
+    }
+
+    private static void register() {
+        OptionalIntegrations.register();
+        RecipeCompletions.register();
+        kinetic("rpm", "compass_00", k -> Units.whole(Math.abs(k.getSpeed())));
+        kinetic("positive_rpm", "arrow", k -> Units.whole(Math.max(0, k.getSpeed())));
+        kinetic("negative_rpm", "spectral_arrow", k -> Units.whole(Math.max(0, -k.getSpeed())));
+        kinetic("turning", "clock_00", k -> k.getSpeed() != 0 && k.isSpeedRequirementFulfilled() ? 1 : 0);
+        kinetic("overstressed", "redstone", k -> k.isOverStressed() ? 1 : 0);
+        kinetic("generator_rpm", "wind_charge", k ->
+            k.isSource() && k.getSpeed() != 0 ? Units.whole(Math.abs(k.getGeneratedSpeed())) : 0);
+        network("capacity", "iron_ingot", n -> Units.whole(n.questweft$capacity()));
+        network("stress", "iron_pickaxe", n -> Units.whole(n.questweft$stress()));
+        network("spare_capacity", "gold_ingot", n -> Units.whole(Math.max(0,
+            (double) n.questweft$capacity() - n.questweft$stress())));
+        network("utilization", "comparator", n -> Units.utilization(n.questweft$stress(), n.questweft$capacity()));
+        network("members", "chain", KineticSnapshot::questweft$size);
+
+        task("moving_blocks", "stick", MechanicalBearingBlockEntity.class, bearing -> {
+            var moved = bearing.getMovedContraption();
+            if (!bearing.isRunning() || bearing.getSpeed() == 0 || moved == null || !moved.isAlive()
+                    || moved.isStalled() || moved.getContraption() == null) return 0;
+            return moved.getContraption().getBlocks().size();
+        });
+        task("steam_rpm", "blaze_rod", PoweredShaftBlockEntity.class, shaft ->
+            shaft.enginePos != null && shaft.engineEfficiency > 0 && shaft.getSpeed() != 0
+                ? Units.whole(Math.abs(shaft.getGeneratedSpeed())) : 0);
+        task("boiler_level", "blaze_powder", FluidTankBlockEntity.class, tank -> {
+            if (!tank.isController()) return -1;
+            var boiler = tank.boiler;
+            if (boiler.attachedEngines == 0 || boiler.passiveHeat) return 0;
+            return Units.boiler(boiler.getMaxHeatLevelForBoilerSize(tank.getTotalTankSize()),
+                boiler.getMaxHeatLevelForWaterSupply(), boiler.activeHeat);
+        });
+        task("attached_engines", "coal", FluidTankBlockEntity.class, tank ->
+            tank.isController() ? tank.boiler.attachedEngines : -1);
+        task("docked_carriages", "minecart", StationBlockEntity.class, station -> {
+            var stop = station.getStation();
+            if (stop == null) return -1;
+            var train = stop.getPresentTrain();
+            return train == null || train.derailed ? 0 : train.carriages.size();
+        });
+        task("stock_link", "repeater", PackagerLinkBlockEntity.class, link -> {
+            if (!(link.getLevel() instanceof ServerLevel level) || link.behaviour == null) return -1;
+            var source = link.getBlockPos().relative(
+                PackagerLinkBlock.getConnectedDirection(link.getBlockState()).getOpposite());
+            if (level.getChunkSource().getChunkNow(source.getX() >> 4, source.getZ() >> 4) == null) return -1;
+            return link.getPackager() == null ? 0 : 1;
+        });
+        task("queued_batches", "leather", PackagerBlockEntity.class, packager ->
+            packager.queuedExitingPackages.size());
+        task("pressurized_faces", "water_bucket", SmartBlockEntity.class, block -> {
+            var pipes = block.getBehaviour(FluidTransportBehaviour.TYPE);
+            if (pipes == null || pipes.interfaces == null) return -1;
+            int count = 0;
+            for (var connection : pipes.interfaces.values()) {
+                if (connection.hasPressure()) count++;
+            }
+            return count;
+        });
+        task("satisfied_panels", "paper", FactoryPanelBlockEntity.class, gauge ->
+            gauge.panels.values().stream().filter(p -> p.isActive() && !p.waitingForNetwork &&
+                p.getAmount() > 0 && !p.getFilter().isEmpty() && p.satisfied).count());
+    }
+
+    private static void network(String id, String icon, ToLongFunction<KineticSnapshot> measure) {
+        kinetic(id, icon, k -> measure.applyAsLong((KineticSnapshot) k));
+    }
+
+    private static void kinetic(String id, String icon, ToLongFunction<KineticBlockEntity> measure) {
+        task(id, icon, KineticBlockEntity.class, k ->
+            k.hasNetwork() && !k.networkDirty ? measure.applyAsLong(k) : -1);
+    }
+
+    private static <T extends BlockEntity> void task(String id, String icon, Class<T> type, ToLongFunction<T> measure) {
+        Metrics.register("questweft_create:" + id, "minecraft:item/" + icon, (target, filter) -> {
+            if (!type.isInstance(target) || target.isRemoved()) return -1;
+            if (!filter.isBlank() && !filter.equals(BuiltInRegistries.BLOCK.getKey(
+                    target.getBlockState().getBlock()).toString())) return -1;
+            return measure.applyAsLong(type.cast(target));
+        });
+    }
+}

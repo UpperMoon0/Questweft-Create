@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+issueTrackerURL="https://github.com/UpperMoon0/Questweft-Create/issues"
+[[mods]]
+logoFile="questweft_create.png"
+modId="questweft_create"
+version="${file.jarVersion}"
+displayName="Questweft Create"
+description="Native industrial objectives for Create machinery, boilers and logistics."
+[[mixins]]
+config="questweft_create.mixins.json"
+[[dependencies.questweft_create]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+[[dependencies.questweft_create]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.240,)"
+[[dependencies.questweft_create]]
+modId="create"
+type="required"
+versionRange="[6.0.10,)"
+ordering="AFTER"
+[[dependencies.questweft_create]]
+modId="questweft"
+type="required"
+versionRange="[0.0.1,)"
+ordering="AFTER"

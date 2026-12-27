@@ -1,1 +1,89 @@
 # Questweft Create
+\n![Project mark](mark.svg)
+
+Add Create engineering goals to the FTB Quests editor. Challenge a team to sustain a 128 RPM mixer, keep a level-nine boiler supplied or dock a train with six carriages.
+
+[Source review and version matrix](docs/upstreams.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/UpperMoon0/Questweft-Create/issues) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
+
+## Installation
+
+This development build targets Minecraft 1.21.1 and NeoForge 21.1.240 with Java 21. Install the same mods on server and clients. Use the complete Create distribution with its bundled libraries.
+
+| Dependency | Development version |
+| --- | --- |
+| [Questweft](https://github.com/UpperMoon0/Questweft) | 0.0.1 |
+| Create | 6.0.10 |
+| FTB Quests | 2101.1.42 |
+| FTB Teams | 2101.1.12 |
+| FTB Library | 2101.1.41 |
+| Architectury API | 13.0.11 |
+| Optional Create Tiers / Create Horse Power CE | 0.4.0 / 1.3.2 |
+
+Game acceptance is pending. The [matrix](docs/upstreams.md) lists upstream candidates for other versions. This repository does not yet produce builds for those targets.
+
+## Author a quest
+
+1. In FTB Quests editing mode, add a task with the **Create** prefix. Choose the comparison, threshold and duration in server ticks. Set duration to zero for a single reading.
+2. Leave the filter empty for any compatible target or enter an exact block ID such as `create:mechanical_mixer`. The two optional tasks have their own filter rules below.
+3. As an operator, run `/questweft bind Alex 120 64 -40` in the machine's dimension, replacing the player and coordinates. This assigns one loaded block entity to Alex's team. A new binding replaces the old one. Use `/questweft unbind Alex` to remove it.
+4. Keep the team online and the target loaded throughout a sustained goal. An unavailable reading cannot satisfy a comparison, including a maximum or an exact zero.
+
+### Examples
+
+| Task | Bind to | Filter | Comparison | Threshold | Duration |
+| --- | --- | --- | --- | ---: | ---: |
+| Network capacity | Kinetic member | empty | Minimum | 16384 | 6000 |
+| Rotation speed | Mixer | `create:mechanical_mixer` | Exact | 128 | 200 |
+| Active boiler level | Tank controller | empty | Minimum | 9 | 1200 |
+| Carriages at station | Station | empty | Minimum | 6 | 40 |
+
+## State task reference
+
+Task IDs below use the `questweft_create` namespace. Numeric tasks compare **whole units rounded down**. Exact comparisons apply to the resulting integer. For example, a reading of 128.5 RPM counts as 128.
+
+| Task IDs | Reading |
+| --- | --- |
+| `rpm`, `positive_rpm`, `negative_rpm` | Actual shaft speed magnitude. Directional tasks use Create's axis sign and read zero in the opposite direction. |
+| `turning` | 1 when turning and meeting the minimum rotation requirement, otherwise 0. This says nothing about recipe inputs. |
+| `overstressed` | 1 when Create marks the network overloaded, otherwise 0. |
+| `generator_rpm` | Absolute generated speed of a turning source. Filter by `create:water_wheel` or `create:windmill_bearing`. |
+| `capacity`, `stress`, `spare_capacity` | Network SU capacity, load and nonnegative difference. Capacity can remain positive during overload. |
+| `utilization` | Load divided by capacity as a percentage. May exceed 100. Zero capacity makes it unavailable. |
+| `members` | Create's network size, including transmission blocks and unloaded members retained in its snapshot. |
+| `moving_blocks` | Block count on a turning, assembled, unstalled mechanical or windmill bearing. |
+| `steam_rpm` | Generated RPM on a turning steam-powered shaft. Bind the shaft. |
+| `boiler_level`, `attached_engines` | Bind the tank controller. Level requires an attached engine and active heat, limited by water and size. Passive heat reads zero. Attachment count alone permits an idle engine. |
+| `docked_carriages` | Carriages on a train currently stopped at this station. Derailment or absence reads zero. |
+| `stock_link` | 1 for a redstone-enabled stock link attached to a loaded packager. |
+| `queued_batches` | Pending queue entries in the packager. Excludes the held package. Each entry can contain multiple packages. |
+| `pressurized_faces` | Number of fluid connections under pressure at this block. Pressure alone gives no flow rate. |
+| `satisfied_panels` | Factory gauge panels with an active filter, positive demand, available network and satisfied stock. Promises alone do not count. |
+| `tier_rpm` | Requires Create Tiers. Enter the exact registered tier ID as the filter. Measures actual RPM for a matching tier. |
+| `crank_workers` | Requires Create Horse Power CE. Leave filter empty. Counts occupied slots while a crank or gin is generating and turning. |
+
+## Processing tasks
+
+Choose a count and optional recipe ID. The task credits one successful machine operation per callback, even when processing a stack. For example, bind a millstone, select **Millstone operations**, set the input to `minecraft:wheat` and set count to 100. Only wheat consumed in successful milling operations advances that goal.
+
+| Task | Bind to | Item filters |
+| --- | --- | --- |
+| `milling` | Millstone | Input |
+| `mixing` | Mechanical mixer above a basin | Neither |
+| `compacting` | Mechanical press above a basin | Neither |
+| `crushing` | Controller between crushing wheels | Input, one batch per operation including milling fallback |
+| `world_pressing` | Mechanical press over loose item entities | Input and first output, excluding ambiguous container returns |
+
+Leave unsupported filters empty. A filter with no corresponding item never matches. Mixing, compacting and milling require the active recipe to have a unique object identity in the server recipe manager. Generated or stale recipes with no mapping are excluded. A sequenced press step may report the parent recipe ID. It counts a **step**, never an entire assembly.
+
+Belt pressing, deployer and fan processing, assembly completion, cumulative output, fluid throughput, package dispatch and railway deliveries are outside this build. A transfer cannot count as manufacturing.
+
+## Troubleshooting and development
+
+For idle tasks, confirm the team, dimension, coordinates, filter and controller position. Kinetic readings pause during network recalculation. Check that optional extensions expose the APIs listed in the [source review](docs/upstreams.md). Report issues with the exact mod versions, task settings and reproduction steps.
+
+Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinned Questweft artifact from the NsTut Maven repository by default. To test with a locally published candidate, pass `-PquestweftMaven=file://$HOME/.m2/repository`. The downstream build consumes the core binary. Output is under `neoforge-1.21.1/build/libs`.
+
+Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
+
+
+For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The fixture checks task registration. Team credit and the graphical editor still require separate acceptance tests.
