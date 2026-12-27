@@ -14,6 +14,8 @@ import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntit
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import dev.nstut.questweft.api.Metrics;
 import dev.nstut.questweft.create.mixin.KineticSnapshot;
+import dev.nstut.questweft.create.mixin.TorqueNetworks;
+import java.util.function.Function;
 import java.util.function.ToLongFunction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -39,7 +41,7 @@ public final class QuestweftCreate {
         kinetic("positive_rpm", "arrow", k -> Units.whole(Math.max(0, k.getSpeed())));
         kinetic("negative_rpm", "spectral_arrow", k -> Units.whole(Math.max(0, -k.getSpeed())));
         kinetic("turning", "clock_00", k -> k.getSpeed() != 0 && k.isSpeedRequirementFulfilled() ? 1 : 0);
-        kinetic("overstressed", "redstone", k -> k.isOverStressed() ? 1 : 0);
+        shared("overstressed", "redstone", k -> k.isOverStressed() ? 1 : 0);
         kinetic("generator_rpm", "wind_charge", k ->
             k.isSource() && k.getSpeed() != 0 ? Units.whole(Math.abs(k.getGeneratedSpeed())) : 0);
         network("capacity", "iron_ingot", n -> Units.whole(n.questweft$capacity()));
@@ -97,7 +99,20 @@ public final class QuestweftCreate {
     }
 
     private static void network(String id, String icon, ToLongFunction<KineticSnapshot> measure) {
-        kinetic(id, icon, k -> measure.applyAsLong((KineticSnapshot) k));
+        shared(id, icon, k -> measure.applyAsLong((KineticSnapshot) k));
+    }
+
+    private static void shared(String id, String icon, ToLongFunction<KineticBlockEntity> measure) {
+        task(id, icon, KineticBlockEntity.class, measure, QuestweftCreate::networkIdentity);
+    }
+
+    private static Object networkIdentity(BlockEntity entity) {
+        if (!(entity instanceof KineticBlockEntity member) || member.isRemoved()
+                || !member.hasNetwork() || member.networkDirty) return null;
+        var networks = TorqueNetworks.questweft$networks().get(member.getLevel());
+        if (networks == null) return null;
+        var network = networks.get(member.network);
+        return network != null && network.initialized && network.members.containsKey(member) ? network : null;
     }
 
     private static void kinetic(String id, String icon, ToLongFunction<KineticBlockEntity> measure) {
@@ -106,11 +121,16 @@ public final class QuestweftCreate {
     }
 
     private static <T extends BlockEntity> void task(String id, String icon, Class<T> type, ToLongFunction<T> measure) {
+        task(id, icon, type, measure, target -> target);
+    }
+
+    private static <T extends BlockEntity> void task(String id, String icon, Class<T> type,
+            ToLongFunction<T> measure, Function<BlockEntity, Object> identity) {
         Metrics.register("questweft_create:" + id, "minecraft:item/" + icon, (target, filter) -> {
             if (!type.isInstance(target) || target.isRemoved()) return -1;
             if (!filter.isBlank() && !filter.equals(BuiltInRegistries.BLOCK.getKey(
                     target.getBlockState().getBlock()).toString())) return -1;
             return measure.applyAsLong(type.cast(target));
-        });
+        }, identity);
     }
 }

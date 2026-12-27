@@ -30,3 +30,7 @@ The resolved slim JAR was inspected with javap and checked with ASM in CommitPoi
 * BasinOperatingBlockEntity.applyBasinRecipe skips getProcessedRecipeTrigger when BasinRecipe.apply fails. The hook runs immediately before that call on the operator. This avoids the simulation path in BasinRecipe.match.
 * CrushingWheelControllerBlockEntity.applyRecipe has one return for both success and failure. Require a present recipe holder and a nonempty pre-operation stack. One inventory batch can cause several random rolls.
 * MechanicalPressBlockEntity.tryProcessInWorld returns early for no match and simulation. Its last return follows the real item conversion. Read the actual selected RecipeHolder and first result. RecipeApplier can discard the entity with its original stack still accessible. Such an entity supplies no output filter.
+
+## Kinetic network identity
+
+In 6.0.10, `TorquePropagator` stores one network map per level. Its public `getOrCreateNetworkFor` inserts missing entries. The integration instead reads the map through `TorqueNetworks` and verifies that the bound block entity is present in the initialized network's member map. Removed, detached and dirty targets have no shared identity. The resolver returns the actual `KineticNetwork` reference. This separates levels and distinguishes replacement networks even when Create reuses the numeric ID. There is no long-lived integration cache or member scan.

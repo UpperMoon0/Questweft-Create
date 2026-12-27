@@ -4,6 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import dev.ftb.mods.ftbquests.quest.task.TaskTypes;
+import dev.nstut.questweft.api.Metrics;
 import dev.nstut.questweft.create.mixin.KineticSnapshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,10 +41,25 @@ public final class MillstoneGameTest {
                     || !mill.outputInv.getStackInSlot(0).is(AllItems.WHEAT_FLOUR.get())) {
                 helper.fail("The powered mill did not consume wheat and produce flour");
             }
+            var source = level.getBlockEntity(motor);
+            for (String name : new String[]{"capacity", "stress", "spare_capacity", "utilization", "members", "overstressed"}) {
+                var metric = ResourceLocation.parse("questweft_create:" + name);
+                var scope = Metrics.identity(metric, mill);
+                if (scope == null || scope != Metrics.identity(metric, source)) {
+                    helper.fail("Network identity differs between motor and mill for " + name);
+                }
+            }
+            var rpm = ResourceLocation.parse("questweft_create:rpm");
+            if (Metrics.identity(rpm, mill) == Metrics.identity(rpm, source)) {
+                helper.fail("Local shaft speeds must remain independent");
+            }
             level.removeBlock(motor, false);
         });
         helper.runAtTickTime(235, () -> {
             if (mill.getSpeed() != 0) helper.fail("The disconnected mill was still turning");
+            if (Metrics.identity(ResourceLocation.parse("questweft_create:capacity"), mill) != null) {
+                helper.fail("The disconnected mill retained a live network identity");
+            }
             helper.succeed();
         });
     }

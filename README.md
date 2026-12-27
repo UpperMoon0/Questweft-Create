@@ -6,6 +6,11 @@ Add Create engineering goals to the FTB Quests editor. Challenge a team to susta
 
 [Source review and version matrix](docs/upstreams.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/UpperMoon0/Questweft-Create/issues) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
 
+
+## Choosing targets
+
+Use a **Quest Linker** on a team machine and check `/questweft links`. Craft it with a compass, copper ingot and redstone dust. Select **Primary link** for one endpoint or **All team links** to include multiple devices. Radius, area, dimension and FTB Chunks scopes support automatic team attribution. See the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) for ownership, aggregation and loaded chunk requirements. The operator command `bind` replaces all team links. Use `add` to preserve existing links.
+
 ## Installation
 
 This development build targets Minecraft 1.21.1 and NeoForge 21.1.240 with Java 21. Install the same mods on server and clients. Use the complete Create distribution with its bundled libraries.
@@ -62,6 +67,10 @@ Task IDs below use the `questweft_create` namespace. Numeric tasks compare **who
 | `tier_rpm` | Requires Create Tiers. Enter the exact registered tier ID as the filter. Measures actual RPM for a matching tier. |
 | `crank_workers` | Requires Create Horse Power CE. Leave filter empty. Counts occupied slots while a crank or gin is generating and turning. |
 
+### Shared measurements
+
+Capacity, load, spare capacity, utilization, member count and overload status describe one kinetic network. Their probes identify the live Create network shared by attached machines. Binding two machines on that network cannot multiply these readings when the core combines targets. The block filter still applies to each machine. RPM, direction, minimum speed and generator speed stay local to the bound block.
+
 ## Processing tasks
 
 Choose a count and optional recipe ID. The task credits one successful machine operation per callback, even when processing a stack. For example, bind a millstone, select **Millstone operations**, set the input to `minecraft:wheat` and set count to 100. Only wheat consumed in successful milling operations advances that goal.
@@ -84,7 +93,7 @@ For idle tasks, confirm the team, dimension, coordinates, filter and controller 
 
 Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinned Questweft artifact from the NsTut Maven repository by default. To test with a locally published candidate, pass `-PquestweftMaven=file://$HOME/.m2/repository`. The downstream build consumes the core binary. Output is under `neoforge-1.21.1/build/libs`.
 
-Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
+Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. A fourth accessor reads the active network registry. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
 
 
 For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The fixture checks task registration. Team credit and the graphical editor still require separate acceptance tests.
