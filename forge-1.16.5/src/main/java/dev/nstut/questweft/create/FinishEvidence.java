@@ -14,10 +14,13 @@ public final class FinishEvidence {
         RECENT.get().remember(result, parent);
     }
 
-    public static void committed(TileEntity source, ItemStack input, ItemStack result) {
-        if (result.isEmpty()) return;
-        ResourceLocation parent = RECENT.get().consume(result);
+    public static void committed(TileEntity source, String machineTask, ResourceLocation recipe,
+                                 ItemStack input, ItemStack result) {
+        // One physical commit can report two task types. Preserve the pre-commit quest locks for both.
+        Object operation = new Object();
+        ResourceLocation parent = result.isEmpty() ? null : RECENT.get().consume(result);
         if (parent != null)
-            Processing.record(source, "questweft_create:sequenced_assembly", new Object(), parent, input, result);
+            Processing.record(source, "questweft_create:sequenced_assembly", operation, parent, input, result);
+        Processing.record(source, machineTask, operation, recipe, input, result);
     }
 }

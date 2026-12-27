@@ -4,7 +4,7 @@ import com.simibubi.create.content.contraptions.components.deployer.BeltDeployer
 import com.simibubi.create.content.contraptions.components.deployer.DeployerTileEntity;
 import com.simibubi.create.foundation.tileEntity.behaviour.belt.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.contraptions.relays.belt.transport.TransportedItemStack;
-import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.create.FinishEvidence;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
@@ -21,8 +21,8 @@ abstract class DeployCompletion {
             DeployerTileEntity machine, IRecipe<?> recipe, CallbackInfo ci, List<TransportedItemStack> results) {
         // On empty rolls Create keeps a remainder in the handler. Never report that remainder as output.
         ItemStack output = results.isEmpty() ? ItemStack.EMPTY : results.get(0).stack;
-        dev.nstut.questweft.create.FinishEvidence.committed(machine, transported.stack, output);
-        Processing.record(machine, "questweft_create:deploying", new Object(), recipe.getId(),
+        FinishEvidence.committed(machine, "questweft_create:deploying",
+                recipe.getId(),
                 transported.stack, output);
     }
 }

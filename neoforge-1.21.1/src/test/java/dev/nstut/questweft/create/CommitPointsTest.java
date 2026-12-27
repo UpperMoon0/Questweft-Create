@@ -166,4 +166,27 @@ class CommitPointsTest {
         var travel = read("trains/entity/Carriage", "travel");
         assertEquals(1, Arrays.stream(travel.instructions.toArray()).filter(i -> i.getOpcode() == Opcodes.DRETURN).count());
     }
+
+    @Test void finalStepAndAssemblyPublishOneOperationIdentity() throws Exception {
+        ClassNode type = new ClassNode();
+        try (java.io.InputStream in = getClass().getResourceAsStream("FinishEvidence.class")) {
+            new ClassReader(in).accept(type, 0);
+        }
+        MethodNode commit = type.methods.stream().filter(m -> m.name.equals("committed")).findFirst().get();
+        List<Integer> tokens = new ArrayList<>();
+        int allocations = 0;
+        for (org.objectweb.asm.tree.AbstractInsnNode instruction : commit.instructions) {
+            if (instruction.getOpcode() == Opcodes.NEW) allocations++;
+            if (!(instruction instanceof MethodInsnNode)) continue;
+            MethodInsnNode call = (MethodInsnNode) instruction;
+            if (!call.name.equals("record") || !call.owner.endsWith("/api/Processing")) continue;
+            // The operation is immediately below recipe, input and output on the operand stack.
+            org.objectweb.asm.tree.AbstractInsnNode token = call.getPrevious().getPrevious().getPrevious().getPrevious();
+            assertEquals(Opcodes.ALOAD, token.getOpcode());
+            tokens.add(((org.objectweb.asm.tree.VarInsnNode) token).var);
+        }
+        assertEquals(1, allocations);
+        assertEquals(2, tokens.size());
+        assertEquals(tokens.get(0), tokens.get(1));
+    }
 }

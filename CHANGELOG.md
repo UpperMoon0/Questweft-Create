@@ -12,3 +12,4 @@
 - Added Legacy milling, Forge 1.16.5 filling, deployer and item drain tasks on 1.16.5 through 1.21.1, plus the task matrix and processing examples.
 - Added assembly finish verification, terminal crafter and fan processing for Create 0.3.2g and 6.x, plus 6.x package pickup.
 - Added retained rail package and item measurements at loaded destination postboxes on both Create 6 targets.
+- Fixed assembly completions advancing a machine task that the same operation had just unlocked. The final step and the assembly now share one operation identity on 1.16.5, 1.20.1 and 1.21.1.

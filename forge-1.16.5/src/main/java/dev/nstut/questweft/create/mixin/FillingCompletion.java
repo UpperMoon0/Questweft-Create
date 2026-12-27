@@ -4,7 +4,7 @@ import com.simibubi.create.content.contraptions.fluids.actors.SpoutTileEntity;
 import com.simibubi.create.foundation.tileEntity.behaviour.belt.BeltProcessingBehaviour.ProcessingResult;
 import com.simibubi.create.foundation.tileEntity.behaviour.belt.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.contraptions.relays.belt.transport.TransportedItemStack;
-import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.create.FinishEvidence;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,9 +29,8 @@ abstract class FillingCompletion {
     @Inject(method = "whenItemHeld", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD, require = 1, allow = 1)
     private void questweft$finish(TransportedItemStack input, TransportedItemStackHandlerBehaviour handler,
             CallbackInfoReturnable<ProcessingResult> ci, FluidStack fluid, int amount, ItemStack output) {
-        dev.nstut.questweft.create.FinishEvidence.committed((SpoutTileEntity)(Object)this, questweft$container, output);
-        if (!output.isEmpty()) Processing.record((SpoutTileEntity)(Object)this, "questweft_create:filling",
-                new Object(), null, questweft$container, output);
+        if (!output.isEmpty()) FinishEvidence.committed((SpoutTileEntity)(Object)this, "questweft_create:filling",
+                null, questweft$container, output);
         questweft$container = null;
     }
 }

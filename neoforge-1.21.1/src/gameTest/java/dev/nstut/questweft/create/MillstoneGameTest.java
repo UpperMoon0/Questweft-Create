@@ -231,6 +231,13 @@ public final class MillstoneGameTest {
         var parent = ResourceLocation.parse("create:sequenced_assembly/sturdy_sheet");
         var assembly = operation(helper, quest, 51404, "sequenced_assembly", "", parent.toString());
         var crafting = operation(helper, quest, 51405, "mechanical_crafting", "minecraft:oak_planks", "");
+        var sequence = new Quest(51406, quest.getChapter());
+        var options = new CompoundTag();
+        options.putBoolean("require_sequential_tasks", true);
+        sequence.readData(options, level.registryAccess());
+        var prerequisite = operation(helper, sequence, 51407, "sequenced_assembly", "", parent.toString());
+        var dependent = operation(helper, sequence, 51408, "belt_pressing", "", "");
+        data.setProgress(prerequisite, 2);
         var pos = helper.absolutePos(new BlockPos(1, 1, 1));
         try {
             level.setBlock(pos, AllBlocks.MECHANICAL_PRESS.getDefaultState(), 3);
@@ -251,7 +258,10 @@ public final class MillstoneGameTest {
             helper.assertTrue(press.tryProcessOnBelt(finalStep, results, false), "Final press failed");
             helper.assertTrue(AllItems.STURDY_SHEET.isIn(results.getFirst()) && data.getProgress(assembly) == 1,
                     "Wrong output or assembly count");
-            FinishEvidence.committed(press, interim, results.getFirst());
+            helper.assertTrue(data.isCompleted(prerequisite) && data.getProgress(dependent) == 0,
+                    "Final press also credited the task it just unlocked");
+            FinishEvidence.committed(press, RecipeCompletions.BELT, null, interim, results.getFirst());
+            helper.assertTrue(data.getProgress(dependent) == 1, "Next operation did not credit the unlocked task");
             helper.assertTrue(data.getProgress(assembly) == 1, "Final roll replayed");
 
             level.setBlock(pos, AllBlocks.MECHANICAL_CRAFTER.getDefaultState(), 3);
@@ -271,6 +281,8 @@ public final class MillstoneGameTest {
             helper.assertTrue(data.getProgress(crafting) == 1, "Crafting animation repeated or missed the output");
         } finally {
             bind(level.getServer(), data.getTeamId(), null);
+            dependent.deleteSelf();
+            prerequisite.deleteSelf();
             crafting.deleteSelf();
             assembly.deleteSelf();
         }

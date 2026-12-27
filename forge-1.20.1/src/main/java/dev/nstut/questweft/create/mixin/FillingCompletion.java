@@ -7,7 +7,7 @@ import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
-import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.create.FinishEvidence;
 import dev.nstut.questweft.create.RecipeCompletions;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,8 +27,7 @@ abstract class FillingCompletion {
     private void questweft$finish(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler,
             CallbackInfoReturnable<ProcessingResult> ci, @Share("container") LocalRef<ItemStack> before,
             @Local ItemStack filled) {
-        dev.nstut.questweft.create.FinishEvidence.committed((SpoutBlockEntity)(Object)this, before.get(), filled);
-        if (!filled.isEmpty()) Processing.record((SpoutBlockEntity)(Object)this, RecipeCompletions.FILL,
-                new Object(), null, before.get(), filled);
+        if (!filled.isEmpty()) FinishEvidence.committed((SpoutBlockEntity)(Object)this, RecipeCompletions.FILL,
+                null, before.get(), filled);
     }
 }

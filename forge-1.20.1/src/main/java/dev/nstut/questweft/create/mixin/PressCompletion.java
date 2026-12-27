@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
+import dev.nstut.questweft.create.FinishEvidence;
 import dev.nstut.questweft.api.Processing;
 import dev.nstut.questweft.create.RecipeCompletions;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
@@ -45,8 +46,7 @@ abstract class PressCompletion {
         if (simulate || !ci.getReturnValueZ() || recipe.isEmpty()) return;
         ItemStack output = results.isEmpty() || input.stack.hasCraftingRemainingItem()
                 ? ItemStack.EMPTY : results.get(0);
-        dev.nstut.questweft.create.FinishEvidence.committed((MechanicalPressBlockEntity)(Object)this, input.stack, output);
-        Processing.record((MechanicalPressBlockEntity)(Object)this, RecipeCompletions.BELT, new Object(),
+        FinishEvidence.committed((MechanicalPressBlockEntity)(Object)this, RecipeCompletions.BELT,
                 recipe.get().getId(), input.stack, output);
     }
 }
