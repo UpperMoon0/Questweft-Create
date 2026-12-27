@@ -34,6 +34,6 @@ if (providers.gradleProperty('createGameTests').isPresent()) {
         }
     }
     tasks.withType(Jar).configureEach {
-        exclude '**/MillstoneGameTest.*', 'data/questweft_create/structure/empty.nbt'
+        exclude '**/MillstoneGameTest*', 'data/questweft_create/structure/empty.nbt'
     }
 }

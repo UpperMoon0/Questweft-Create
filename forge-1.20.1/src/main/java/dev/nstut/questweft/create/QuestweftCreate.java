@@ -37,6 +37,7 @@ public final class QuestweftCreate {
     private static void register() {
         OptionalIntegrations.register();
         RecipeCompletions.register();
+        RailFreight.register();
         kinetic("rpm", "compass_00", k -> Units.whole(Math.abs(k.getSpeed())));
         kinetic("positive_rpm", "arrow", k -> Units.whole(Math.max(0, k.getSpeed())));
         kinetic("negative_rpm", "spectral_arrow", k -> Units.whole(Math.max(0, -k.getSpeed())));

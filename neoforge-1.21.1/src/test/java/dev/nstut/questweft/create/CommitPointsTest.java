@@ -150,4 +150,20 @@ class CommitPointsTest {
         }
         assertEquals(List.of("return", "clear", "return"), calls);
     }
+
+    @Test void bothMailDirectionsClearSourceBeforeLoadedPostboxEffect() throws IOException {
+        var mail = read("trains/station/GlobalStation", "runMailTransfer");
+        assertEquals(List.of("return", "insertItemStacked", "setStackInSlot", "spawnParticles",
+                "insertItemStacked", "setStackInSlot", "spawnParticles", "return"),
+            trace(mail, "insertItemStacked", "setStackInSlot", "spawnParticles"));
+        for (int slot : new int[]{11, 13}) assertTrue(mail.localVariables.stream()
+                .anyMatch(v -> v.index == slot && v.desc.endsWith("/PostboxBlockEntity;")));
+        for (int slot : new int[]{14, 8}) assertTrue(mail.localVariables.stream()
+                .anyMatch(v -> v.index == slot && v.desc.endsWith("/ItemStack;")));
+        for (int slot : new int[]{13, 7}) assertTrue(mail.localVariables.stream()
+                .anyMatch(v -> v.index == slot && v.desc.equals("I")));
+        assertTrue(mail.localVariables.stream().anyMatch(v -> v.index == 5 && v.desc.endsWith("/Carriage;")));
+        var travel = read("trains/entity/Carriage", "travel");
+        assertEquals(1, Arrays.stream(travel.instructions.toArray()).filter(i -> i.getOpcode() == Opcodes.DRETURN).count());
+    }
 }

@@ -1,5 +1,18 @@
 package dev.nstut.questweft.create;
 
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.TravellingPoint;
+import com.simibubi.create.content.trains.graph.TrackEdge;
+import com.simibubi.create.content.trains.graph.TrackGraph;
+import com.simibubi.create.content.trains.graph.TrackNode;
+import com.simibubi.create.content.trains.graph.TrackNodeLocation;
+import com.simibubi.create.content.trains.track.TrackMaterial;
+import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.content.trains.entity.CarriageBogey;
+import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.content.trains.station.GlobalStation;
+import com.simibubi.create.content.trains.station.GlobalPackagePort;
+import com.simibubi.create.content.logistics.packagePort.postbox.PostboxBlockEntity;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
@@ -298,5 +311,97 @@ public final class MillstoneGameTest {
             wash.deleteSelf();
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void railPostboxTransfer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlock(pos, Blocks.BARREL.defaultBlockState(), 3);
+        var graph = new TrackGraph();
+        var up = new Vec3(0, 1, 0);
+        var start = new TrackNode(new TrackNodeLocation(0, 1, 0).in(level), 1, up);
+        var end = new TrackNode(new TrackNodeLocation(64, 1, 0).in(level), 2, up);
+        var edge = new TrackEdge(start, end, null, TrackMaterial.ANDESITE);
+        var bogey = AllBlocks.SMALL_BOGEY.get();
+        var front = new TravellingPoint(start, end, edge, 4 + bogey.getWheelPointSpacing(), false);
+        var rear = new TravellingPoint(start, end, edge, 4, false);
+        var carriage = new Carriage(new CarriageBogey(bogey, false, new CompoundTag(), front, rear), null, 0) {
+            @Override public void manageEntities(net.minecraft.world.level.Level level) {}
+        };
+        carriage.storage.addBlock(level, level.getBlockState(pos), pos, BlockPos.ZERO, level.getBlockEntity(pos));
+        carriage.storage.initialize();
+        // Supply docking explicitly. Create moves both wheels and handles both postbox transfers.
+        var dock = new GlobalStation[1];
+        var train = new Train(UUID.randomUUID(), UUID.randomUUID(), graph, List.of(carriage), List.of(), false, 0) {
+            @Override public GlobalStation getCurrentStation() { return dock[0]; }
+        };
+        var origin = new GlobalStation();
+        var target = new GlobalStation();
+        var source = postbox(helper, pos.east(), "source", origin);
+        var destination = postbox(helper, pos.south(), "destination", target);
+        var parcel = PackageItem.containing(List.of(new ItemStack(Items.BREAD, 5), new ItemStack(Items.PAPER)));
+        PackageItem.addAddress(parcel, "destination");
+        source.inventory.setStackInSlot(0, parcel);
+        for (int i = 0; i < destination.inventory.getSlots(); i++)
+            destination.inventory.setStackInSlot(i, parcel.copy());
+        dock[0] = origin;
+        train.setCurrentStation(origin);
+        dock[0].reserveFor(train);
+        dock[0].runMailTransfer();
+        if (!source.inventory.getStackInSlot(0).isEmpty() || carriage.storage.getAllItems().getStackInSlot(0).isEmpty())
+            helper.fail("Source mail did not reach the mounted barrel");
+        train.leaveStation();
+        dock[0] = null;
+        if (carriage.travel(level, graph, 24, null, null, 3) < 23.9 || rear.position < 27.9)
+            helper.fail("Loaded carriage did not travel along the test edge");
+        dock[0] = target;
+        train.setCurrentStation(target);
+        dock[0].reserveFor(train);
+        dock[0].runMailTransfer();
+        if (carriage.storage.getAllItems().getStackInSlot(0).isEmpty()
+                || RailFreight.retained(destination, "", true) >= 0)
+            helper.fail("Full destination credited a rejected transfer");
+        destination.inventory.setStackInSlot(1, ItemStack.EMPTY);
+        dock[0].runMailTransfer();
+        if (!carriage.storage.getAllItems().getStackInSlot(0).isEmpty()
+                || RailFreight.retained(destination, "", true) != 1
+                || RailFreight.retained(destination, "", false) != 6
+                || RailFreight.retained(destination, "minecraft:bread", false) != 5
+                || RailFreight.retained(destination, "minecraft:iron_ingot", true) != 0)
+            helper.fail("Incorrect destination credit for one delivered parcel alongside manual deposits");
+        destination.inventory.setStackInSlot(1, parcel.copy());
+        if (RailFreight.retained(destination, "", false) >= 0)
+            helper.fail("A manual replacement retained the original receipt");
+        // Inbound travel can return after the station has already loaded a package for the next stop.
+        var reverse = parcel.copy();
+        PackageItem.addAddress(reverse, "source");
+        destination.inventory.setStackInSlot(1, reverse);
+        target.runMailTransfer();
+        if (carriage.storage.getAllItems().getStackInSlot(0).isEmpty())
+            helper.fail("Return parcel was not loaded");
+        carriage.travel(level, graph, 1, null, null, 3);
+        train.leaveStation();
+        dock[0] = origin;
+        train.setCurrentStation(origin);
+        origin.reserveFor(train);
+        origin.runMailTransfer();
+        if (source.inventory.getStackInSlot(0).isEmpty() || RailFreight.retained(source, "", true) >= 0)
+            helper.fail("Movement while docked credited a return shipment");
+        helper.succeed();
+    }
+
+    private static PostboxBlockEntity postbox(GameTestHelper helper, BlockPos pos, String address, GlobalStation station) {
+        var level = helper.getLevel();
+        level.setBlock(pos, AllBlocks.PACKAGE_POSTBOXES.get(net.minecraft.world.item.DyeColor.WHITE).getDefaultState(), 3);
+        var box = (PostboxBlockEntity) level.getBlockEntity(pos);
+        station.id = UUID.randomUUID();
+        station.blockEntityDimension = level.dimension();
+        station.blockEntityPos = pos.above();
+        box.trackedGlobalStation = new java.lang.ref.WeakReference<>(station);
+        var port = new GlobalPackagePort();
+        port.address = address;
+        station.connectedPorts.put(pos, port);
+        return box;
     }
 }

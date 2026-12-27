@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "KineticSnapshot",
+    "RailMail",
+    "RailTravel",
+    "RailReceipt",
     "TorqueNetworks",
     "MillstoneCompletion",
     "BasinCompletion",

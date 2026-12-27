@@ -1,4 +1,6 @@
 {
+  "ftbquests.task.questweft_create.rail_packages": "Create • Rail packages held at destination",
+  "ftbquests.task.questweft_create.rail_items": "Create • Rail freight items held at destination",
   "ftbquests.task.questweft_create.package_pickup": "Create • Automated package pickups",
   "ftbquests.task.questweft_create.stock_link": "Create • Enabled stock link with packager",
   "ftbquests.task.questweft_create.queued_batches": "Create • Outgoing package batches in queue",

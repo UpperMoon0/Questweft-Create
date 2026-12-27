@@ -59,5 +59,22 @@
       scope: "SINGLE"
       count: 5L
     }
+    {
+      id: "310A010000010109"
+      type: "questweft_create:rail_items"
+      scope: "SINGLE"
+      filter: "minecraft:bread"
+      threshold: 64L
+      comparison: "MINIMUM"
+      duration: 200
+    }
+    {
+      id: "310A01000001010A"
+      type: "questweft_create:rail_packages"
+      scope: "SINGLE"
+      filter: "minecraft:bread"
+      threshold: 2L
+      comparison: "MINIMUM"
+    }
   ]
 }

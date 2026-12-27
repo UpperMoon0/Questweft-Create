@@ -18,6 +18,7 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | mechanical_crafting, sequenced_assembly | — | ✓ | ✓ | ✓ |
 | washing, smoking, blasting | — | ✓ | ✓ | ✓ |
 | haunting | — | — | ✓ | ✓ |
+| rail_packages, rail_items | — | — | ✓ | ✓ |
 | package_pickup, unpacking | — | — | ✓ | ✓ |
 
 The stable 1.12.2 backport uses local stress multipliers and different machines. A sum of linked generator capacities cannot establish whether the network is overloaded. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
@@ -35,7 +36,8 @@ Use the [task fragments](../examples/processing.snbt) as editor examples. They u
 6. **Smokehouse**. Set `smoking` input `minecraft:beef` and output `minecraft:cooked_beef`. Link the encased fan. A batch of two beef converted together counts as one operation. Ground and transported items qualify. A fan that starts exposure but does not finish conversion earns no credit. Leave recipe blank. The 1.16.5 fan has no haunting type.
 7. **Terminal crafter**. Choose `mechanical_crafting` with an output filter. Link the final crafter where the pattern is assembled. An intermediate crafter that forwards ingredients gives no credit. Regular recipes enabled by Create also qualify. Leave input and recipe blank.
 8. **Outbound parcels**. Choose `package_pickup` on a receiving automation system's source packager. The packager must actually release a package through its item handler. Queuing and simulated extraction do not count. Repeated circulation can operate this task. For an inbound unpack, link the destination and choose `unpacking`.
+9. **The morning train**. Link the receiving railway postbox. Choose `rail_items`, a minimum of 64 and a filter of `minecraft:bread`. Keep the shipment there for 200 ticks. To require two different packages containing bread, use `rail_packages` with a threshold of 2. See [railway freight](../README.md#railway-freight) for endpoint and restart requirements.
 
-A filling and draining loop can repeatedly operate the same containers. Use these tasks to measure machine operation only. For a stored reserve, use the core stock task. A deployer step never proves final assembly completion. No task in this table establishes net delivery, a train's cargo route, or unique shipments.
+A filling and draining loop can repeatedly operate the same containers. Use these tasks to measure machine operation only. For a stored reserve, use the core stock task. A deployer step never proves final assembly completion. Rail freight verifies an origin and destination with carriage movement between them. It cannot establish net delivery, the exact path taken or a running total of unique shipments.
 
 Run `python3 tools/check_tasks.py` from the repository root to check the matrix against all four English language files and verify unique IDs and known types in the examples.

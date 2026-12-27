@@ -40,7 +40,7 @@ A dedicated NeoForge GameTest verified a powered millstone and its shutdown. Mul
 ## Author a quest
 
 1. In FTB Quests editing mode, add a task with the **Create** prefix. Choose the comparison, threshold and duration in server ticks. Set duration to zero for a single reading.
-2. Leave the filter empty for any compatible target or enter an exact block ID such as `create:mechanical_mixer`. The two optional tasks have their own filter rules below.
+2. Leave the filter empty for any compatible target or enter an exact block ID such as `create:mechanical_mixer`. Rail freight and the two optional tasks have their own filter rules below.
 3. Link the target with your Quest Linker. For an operator override, use `/questweft add Alex 120 64 -40` in the machine’s dimension, replacing the player and coordinates.
 4. Keep the team online and the target loaded throughout a sustained goal. An unavailable reading cannot satisfy a comparison, including a maximum or an exact zero.
 
@@ -70,12 +70,20 @@ Task IDs below use the `questweft_create` namespace. Numeric tasks compare **who
 | `steam_rpm` | Generated RPM on a turning steam-powered shaft. Bind the shaft. |
 | `boiler_level`, `attached_engines` | Bind the tank controller. Level requires an attached engine and active heat, limited by water and size. Passive heat reads zero. Attachment count alone permits an idle engine. |
 | `docked_carriages` | Carriages on a train currently stopped at this station. Derailment or absence reads zero. |
+| `rail_packages` | Packages containing a matching item still held at a receiving railway postbox. |
+| `rail_items` | Number of matching items inside these packages. |
 | `stock_link` | 1 for a redstone-enabled stock link attached to a loaded packager. |
 | `queued_batches` | Pending queue entries in the packager. Excludes the held package. Each entry can contain multiple packages. |
 | `pressurized_faces` | Number of fluid connections under pressure at this block. Pressure alone gives no flow rate. |
 | `satisfied_panels` | Factory gauge panels with an active filter, positive demand, available network and satisfied stock. Promises alone do not count. |
 | `tier_rpm` | Requires Create Tiers. Enter the exact registered tier ID as the filter. Measures actual RPM for a matching tier. |
 | `crank_workers` | Requires Create Horse Power CE. Leave filter empty. Counts occupied slots while a crank or gin is generating and turning. |
+
+### Railway freight
+
+Bind the **destination postbox**. Leave the filter empty for all direct contents or enter an item ID such as `minecraft:bread`. Packages inside packages are excluded. Set a minimum threshold. Each parcel needs a successful transfer from a loaded postbox into a mounted carriage inventory, movement of that carriage while undocked and a successful transfer at another station into a different loaded postbox. The same train and unchanged parcel in the same cargo slot must reach the destination. Manual deposits, same-station sorting and portable storage interfaces cannot establish this chain.
+
+These tasks measure current stock. Hold extraction until the quest samples the postbox, or keep the reserve in place for the configured duration. Moving a parcel back and forth cannot build up a total. When no verified parcels remain, the reading becomes unavailable. The receipt is tied to live inventory objects. Restarting, reloading the receiving block or replacing an item stack can discard evidence. Send a fresh shipment if that happens. Team attribution follows the destination binding. Any supplier can fulfill it.
 
 ### Shared measurements
 
@@ -110,7 +118,7 @@ Unpacking measures accepted operations on nonempty packages. A simulated, busy, 
 
 Choose **Finished sequenced assemblies** to require a final roll on a linked belt press, deployer or spout. Set output `create:precision_mechanism` to exclude failed rolls. A generic assembly task counts any nonempty final outcome. Fan tasks measure successful conversions of stacks on the ground, a belt or a depot. Link the fan producing the last conversion. Link the terminal crafter for a grid craft. Leave the recipe field blank for fans and mechanical crafters. A package pickup counts a successful extraction through the packager item handler. It cannot confirm delivery.
 
-Cumulative output quantities, fluid throughput and railway deliveries remain outside this build. A transfer cannot count as manufacturing.
+Cumulative output quantities, fluid throughput and cumulative net deliveries remain outside this build. A transfer cannot count as manufacturing.
 
 ## Troubleshooting and development
 
@@ -121,7 +129,7 @@ Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinne
 Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. A fourth accessor reads the active network registry. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
 
 
-For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The five fixtures also check team isolation with temporary FTB team data, package pickup and unpacking, drain retries, the two pressing stages of a sturdy sheet, an oak log craft and a fan smoking beef. The assembly fixture seeds the intermediate item, the crafter restores an assembled grid and the fan fixture supplies rotation and accelerates air-current ticks. These checks exercise actual Create processing without constructing an entire production line. Full multiplayer, editor and the other processing types still need acceptance testing.
+For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The six fixtures also check team isolation with temporary FTB team data, package pickup and unpacking, drain retries, the two pressing stages of a sturdy sheet, an oak log craft and a fan smoking beef. The rail test supplies station docking and skips entity spawning. It runs both postbox transfers with a mounted barrel, moves a carriage along a straight track edge and checks that identical manual deposits earn no credit. The assembly fixture seeds the intermediate item, the crafter restores an assembled grid and the fan fixture supplies rotation and accelerates air-current ticks. These checks exercise actual Create processing without constructing an entire production line. Full multiplayer, editor and the other processing types still need acceptance testing.
 
 ### What consecutive ticks measure
 

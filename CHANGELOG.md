@@ -11,3 +11,4 @@
 - Added Create Legacy ground and depot press credit, six processing tasks and moving bearings on Forge 1.16.5, plus belt pressing, filling and accepted package operations on both Create 6 targets.
 - Added Legacy milling, Forge 1.16.5 filling, deployer and item drain tasks on 1.16.5 through 1.21.1, plus the task matrix and processing examples.
 - Added assembly finish verification, terminal crafter and fan processing for Create 0.3.2g and 6.x, plus 6.x package pickup.
+- Added retained rail package and item measurements at loaded destination postboxes on both Create 6 targets.
