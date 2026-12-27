@@ -29,6 +29,7 @@ abstract class FillingCompletion {
     @Inject(method = "whenItemHeld", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD, require = 1, allow = 1)
     private void questweft$finish(TransportedItemStack input, TransportedItemStackHandlerBehaviour handler,
             CallbackInfoReturnable<ProcessingResult> ci, FluidStack fluid, int amount, ItemStack output) {
+        dev.nstut.questweft.create.FinishEvidence.committed((SpoutTileEntity)(Object)this, questweft$container, output);
         if (!output.isEmpty()) Processing.record((SpoutTileEntity)(Object)this, "questweft_create:filling",
                 new Object(), null, questweft$container, output);
         questweft$container = null;

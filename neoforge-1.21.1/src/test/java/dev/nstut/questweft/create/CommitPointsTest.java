@@ -2,6 +2,7 @@ package dev.nstut.questweft.create;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
@@ -95,5 +96,58 @@ class CommitPointsTest {
         var method = read("fluids/drain/ItemDrainBlockEntity", "continueProcessing");
         assertEquals(List.of("return", "return", "return", "emptyItem", "fill", "return", "return",
                 "emptyItem", "fill", "notifyUpdate", "return"), trace(method, "emptyItem", "fill", "notifyUpdate"));
+    }
+
+    @Test void finalRollPrecedesFirstReturnOnly() throws Exception {
+        MethodNode advance = read("processing/sequenced/SequencedAssemblyRecipe", "advance");
+        List<String> steps = new ArrayList<>();
+        for (org.objectweb.asm.tree.AbstractInsnNode node : advance.instructions.toArray()) {
+            if (node.getOpcode() == Opcodes.ARETURN) steps.add("exit");
+            if (node instanceof MethodInsnNode) {
+                String call = ((MethodInsnNode)node).name;
+                if ("rollResult".equals(call) || "getTransitionalItem".equals(call)) steps.add(call);
+            }
+        }
+        assertEquals(Arrays.asList("rollResult", "exit", "getTransitionalItem", "exit"), steps);
+    }
+
+    @Test void terminalCraftReplacesGridBeforeFirstCraftingPhase() throws Exception {
+        MethodNode tick = read("kinetics/crafter/MechanicalCrafterBlockEntity", "tick");
+        boolean matched = false, replaced = false;
+        int phases = 0;
+        for (org.objectweb.asm.tree.AbstractInsnNode node : tick.instructions.toArray()) {
+            if (node instanceof MethodInsnNode && "tryToApplyRecipe".equals(((MethodInsnNode)node).name))
+                matched = true;
+            if (node instanceof org.objectweb.asm.tree.FieldInsnNode) {
+                org.objectweb.asm.tree.FieldInsnNode field = (org.objectweb.asm.tree.FieldInsnNode)node;
+                if (matched && node.getOpcode() == Opcodes.PUTFIELD && "groupedItems".equals(field.name))
+                    replaced = true;
+                if ("CRAFTING".equals(field.name)) {
+                    assertTrue(replaced);
+                    phases++;
+                }
+            }
+        }
+        assertEquals(2, phases);
+        assertTrue(tick.localVariables.stream().anyMatch(v -> v.index == 3 && v.desc.endsWith("/ItemStack;")));
+    }
+
+    @Test void fanDelegatesEachPathThroughOneCallSite() throws Exception {
+        MethodNode entities = read("kinetics/fan/AirCurrent", "tickAffectedEntities");
+        MethodNode belts = read("kinetics/fan/AirCurrent", "tickAffectedHandlers");
+        assertEquals(1, Arrays.stream(entities.instructions.toArray())
+                .filter(i -> i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("applyProcessing")).count());
+        assertEquals(1, Arrays.stream(belts.instructions.toArray())
+                .filter(i -> i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("handleProcessingOnAllItems")).count());
+    }
+
+    @Test void extractionSkipsBusySlotBeforeSourceClearing() throws Exception {
+        var pickup = read("logistics/packager/PackagerItemHandler", "extractItem");
+        List<String> calls = new ArrayList<>();
+        for (var node : pickup.instructions) {
+            if (node.getOpcode() == Opcodes.ARETURN) calls.add("return");
+            if (node instanceof MethodInsnNode call && call.name.equals("setStackInSlot")) calls.add("clear");
+        }
+        assertEquals(List.of("return", "clear", "return"), calls);
     }
 }

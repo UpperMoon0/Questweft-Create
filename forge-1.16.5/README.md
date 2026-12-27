@@ -35,6 +35,9 @@ Choose a completed operation in the editor, link the operating machine and set t
 | `deploying` | Deployer above belt or depot | Transported input and first result |
 | `draining` | Item drain | Input and returned container. Leave recipe blank |
 | `filling` | Spout | Input and first filled item. Leave recipe blank |
+| `mechanical_crafting` | Terminal crafter | Output only |
+| `sequenced_assembly` | Final spout, belt press or deployer | Last input, final result and parent recipe |
+| `washing`, `smoking`, `blasting` | Encased fan | Input and first output, no recipe ID |
 | `moving_blocks` | Mechanical or windmill bearing | State task. Counts contraption blocks during unstalled rotation |
 
 Version 0.3.2g predates packages, trains, steam boilers and factory gauges. Keep those tasks in newer pack versions. The Mixins target this exact Create build. Recheck the callback tests before changing the dependency.

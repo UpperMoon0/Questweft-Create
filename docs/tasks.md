@@ -15,7 +15,10 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | depot_pressing | ✓ | — | — | — |
 | belt_pressing (includes depots), mixing, compacting, crushing | — | ✓ | ✓ | ✓ |
 | deploying, filling, draining | — | ✓ | ✓ | ✓ |
-| unpacking | — | — | ✓ | ✓ |
+| mechanical_crafting, sequenced_assembly | — | ✓ | ✓ | ✓ |
+| washing, smoking, blasting | — | ✓ | ✓ | ✓ |
+| haunting | — | — | ✓ | ✓ |
+| package_pickup, unpacking | — | — | ✓ | ✓ |
 
 The stable 1.12.2 backport uses local stress multipliers and different machines. A sum of linked generator capacities cannot establish whether the network is overloaded. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
 
@@ -27,6 +30,11 @@ Use the [task fragments](../examples/processing.snbt) as editor examples. They u
 2. **Bucket return**. Select **Successful item drain operations** on the primary link. Use water bucket input and bucket output. Link an item drain and supply water buckets while pumping fluid out. A full tank causes retries. The task waits for a real fill of the internal tank. Ten callbacks count ten operations. This objective cannot certify net fluid generation.
 3. **Mechanical handling**. Link deployers working downwards over belts or depots. Choose **Deployer belt operations** and set count 25. The input filter refers to the transported item. The deployer's held tool is excluded. To require a specific result, set the output filter to the first produced item. A missing result never satisfies that filter. Synthetic steps on 1.21.1 may have no unique registered recipe ID. In that case a recipe filter will not match.
 4. **Filling station**. Link a spout and use empty buckets as input and water buckets as output. Ten successful fills meet the example goal. Generic container filling and draining expose no unique recipe identifier to these callbacks. Leave their recipe filters blank.
+
+5. **Precision mechanisms**. Link every final deployer and select `sequenced_assembly`. Filter the output to `create:precision_mechanism`. The operation requires the actual final nonempty roll to survive into a supported machine callback. Intermediate steps cannot count, and the output filter excludes scrap. An optional recipe ID refers to the parent assembly. The input filter refers to the last transitional item. A bulk press counts one operation using the first result. Supported endings are deployer, belt or depot press, and spout. Loose world pressing and copied or replaced outputs cannot prove identity here.
+6. **Smokehouse**. Set `smoking` input `minecraft:beef` and output `minecraft:cooked_beef`. Link the encased fan. A batch of two beef converted together counts as one operation. Ground and transported items qualify. A fan that starts exposure but does not finish conversion earns no credit. Leave recipe blank. The 1.16.5 fan has no haunting type.
+7. **Terminal crafter**. Choose `mechanical_crafting` with an output filter. Link the final crafter where the pattern is assembled. An intermediate crafter that forwards ingredients gives no credit. Regular recipes enabled by Create also qualify. Leave input and recipe blank.
+8. **Outbound parcels**. Choose `package_pickup` on a receiving automation system's source packager. The packager must actually release a package through its item handler. Queuing and simulated extraction do not count. Repeated circulation can operate this task. For an inbound unpack, link the destination and choose `unpacking`.
 
 A filling and draining loop can repeatedly operate the same containers. Use these tasks to measure machine operation only. For a stored reserve, use the core stock task. A deployer step never proves final assembly completion. No task in this table establishes net delivery, a train's cargo route, or unique shipments.
 

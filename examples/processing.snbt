@@ -31,5 +31,33 @@
       output: "minecraft:water_bucket"
       count: 10L
     }
+    {
+      id: "310A010000010105"
+      type: "questweft_create:sequenced_assembly"
+      scope: "LINKED"
+      output: "create:precision_mechanism"
+      count: 100L
+    }
+    {
+      id: "310A010000010106"
+      type: "questweft_create:smoking"
+      scope: "SINGLE"
+      input: "minecraft:beef"
+      output: "minecraft:cooked_beef"
+      count: 25L
+    }
+    {
+      id: "310A010000010107"
+      type: "questweft_create:mechanical_crafting"
+      scope: "SINGLE"
+      output: "minecraft:oak_planks"
+      count: 20L
+    }
+    {
+      id: "310A010000010108"
+      type: "questweft_create:package_pickup"
+      scope: "SINGLE"
+      count: 5L
+    }
   ]
 }

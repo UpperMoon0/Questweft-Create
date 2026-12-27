@@ -98,6 +98,7 @@ public final class MillstoneGameTest {
         var other = file.getOrCreateTeamData(UUID.randomUUID());
         var quest = new Quest(51201, new Chapter(51202, file, new ChapterGroup(51203, file)));
         var unpack = TaskTypes.TYPES.get(ResourceLocation.parse(RecipeCompletions.UNPACK)).createTask(51204, quest);
+        var pickup = operation(helper, quest, 51206, "package_pickup", "", "");
         var belt = TaskTypes.TYPES.get(ResourceLocation.parse(RecipeCompletions.BELT)).createTask(51205, quest);
         var config = new CompoundTag();
         config.putLong("count", 3);
@@ -123,6 +124,15 @@ public final class MillstoneGameTest {
             helper.assertTrue(barrel.countItem(Items.BREAD) == 3 && data.getProgress(unpack) == 1,
                     "Expected exactly one receipt for three loaves");
             helper.assertTrue(other.getProgress(unpack) == 0, "Receipt escaped its team");
+            var handler = new com.simibubi.create.content.logistics.packager.PackagerItemHandler(packager);
+            packager.heldBox = PackageItem.containing(List.of(new ItemStack(Items.PAPER)));
+            helper.assertTrue(handler.extractItem(0, 1, false).isEmpty(), "Busy packager allowed pickup");
+            packager.animationTicks = 0;
+            handler.extractItem(0, 1, true);
+            helper.assertTrue(data.getProgress(pickup) == 0, "Simulated pickup counted");
+            helper.assertTrue(!handler.extractItem(0, 1, false).isEmpty(), "Real pickup failed");
+            handler.extractItem(0, 1, false);
+            helper.assertTrue(data.getProgress(pickup) == 1, "Wrong package pickup count");
 
             level.setBlock(pos, AllBlocks.MECHANICAL_PRESS.getDefaultState(), 3);
             var press = (MechanicalPressBlockEntity) level.getBlockEntity(pos);
@@ -139,6 +149,7 @@ public final class MillstoneGameTest {
         } finally {
             bind(level.getServer(), data.getTeamId(), null);
             belt.deleteSelf();
+            pickup.deleteSelf();
             unpack.deleteSelf();
         }
         helper.succeed();
@@ -182,6 +193,109 @@ public final class MillstoneGameTest {
         } finally {
             bind(level.getServer(), data.getTeamId(), null);
             task.deleteSelf();
+        }
+        helper.succeed();
+    }
+
+    private static dev.ftb.mods.ftbquests.quest.task.Task operation(GameTestHelper test, Quest quest, long id,
+            String key, String output, String recipe) {
+        var task = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:" + key)).createTask(id, quest);
+        var settings = new CompoundTag();
+        settings.putLong("count", 3);
+        settings.putString("recipe", recipe);
+        settings.putString("output", output);
+        task.readData(settings, test.getLevel().registryAccess());
+        task.onCreated();
+        return task;
+    }
+
+    @GameTest(template = "empty")
+    public static void finalAssemblyAndCrafter(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var data = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(51401, new Chapter(51402, file, new ChapterGroup(51403, file)));
+        var parent = ResourceLocation.parse("create:sequenced_assembly/sturdy_sheet");
+        var assembly = operation(helper, quest, 51404, "sequenced_assembly", "", parent.toString());
+        var crafting = operation(helper, quest, 51405, "mechanical_crafting", "minecraft:oak_planks", "");
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        try {
+            level.setBlock(pos, AllBlocks.MECHANICAL_PRESS.getDefaultState(), 3);
+            var press = (MechanicalPressBlockEntity) level.getBlockEntity(pos);
+            bind(level.getServer(), data.getTeamId(), press);
+            var recipe = (com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe)
+                    level.getRecipeManager().byKey(parent).orElseThrow().value();
+            var interim = recipe.getTransitionalItem().copy();
+            interim.set(com.simibubi.create.AllDataComponents.SEQUENCED_ASSEMBLY,
+                    new com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly(parent, 1, 1f / 3));
+            var results = new ArrayList<ItemStack>();
+            helper.assertTrue(press.tryProcessOnBelt(new TransportedItemStack(interim), results, false), "Missing intermediate press");
+            helper.assertTrue(data.getProgress(assembly) == 0, "Intermediate step counted as assembly");
+            var finalStep = new TransportedItemStack(results.getFirst());
+            results.clear();
+            helper.assertTrue(press.tryProcessOnBelt(finalStep, null, true), "Final step simulation failed");
+            helper.assertTrue(data.getProgress(assembly) == 0, "Simulation counted");
+            helper.assertTrue(press.tryProcessOnBelt(finalStep, results, false), "Final press failed");
+            helper.assertTrue(AllItems.STURDY_SHEET.isIn(results.getFirst()) && data.getProgress(assembly) == 1,
+                    "Wrong output or assembly count");
+            FinishEvidence.committed(press, interim, results.getFirst());
+            helper.assertTrue(data.getProgress(assembly) == 1, "Final roll replayed");
+
+            level.setBlock(pos, AllBlocks.MECHANICAL_CRAFTER.getDefaultState(), 3);
+            var terminal = (com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity) level.getBlockEntity(pos);
+            bind(level.getServer(), data.getTeamId(), terminal);
+            // Restore an assembled single-cell grid. The machine must run its own recipe lookup and commit.
+            var saved = terminal.saveWithoutMetadata(level.registryAccess());
+            var grid = new CompoundTag();
+            new com.simibubi.create.content.kinetics.crafter.RecipeGridHandler.GroupedItems(new ItemStack(Items.OAK_LOG))
+                    .write(grid, level.registryAccess());
+            saved.put("GroupedItems", grid);
+            saved.putString("Phase", "ASSEMBLING");
+            saved.putInt("CountDown", -1);
+            terminal.loadWithComponents(saved, level.registryAccess());
+            terminal.tick();
+            terminal.tick();
+            helper.assertTrue(data.getProgress(crafting) == 1, "Crafting animation repeated or missed the output");
+        } finally {
+            bind(level.getServer(), data.getTeamId(), null);
+            crafting.deleteSelf();
+            assembly.deleteSelf();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fanSmoking(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var data = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(51501, new Chapter(51502, file, new ChapterGroup(51503, file)));
+        var smoke = operation(helper, quest, 51504, "smoking", "minecraft:cooked_beef", "");
+        var wash = operation(helper, quest, 51505, "washing", "", "");
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var beef = new net.minecraft.world.entity.item.ItemEntity(level, pos.getX() + .5, pos.getY() + 2.2,
+                pos.getZ() + .5, new ItemStack(Items.BEEF, 2));
+        try {
+            level.setBlock(pos, AllBlocks.ENCASED_FAN.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
+            level.setBlock(pos.above(), Blocks.CAMPFIRE.defaultBlockState(), 3);
+            var fan = (com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity) level.getBlockEntity(pos);
+            bind(level.getServer(), data.getTeamId(), fan);
+            fan.setSpeed(256);
+            if (fan.getAirFlowDirection() != Direction.UP) fan.setSpeed(-256);
+            level.addFreshEntity(beef);
+            fan.airCurrent.rebuild();
+            fan.airCurrent.findEntities();
+            fan.airCurrent.tick();
+            helper.assertTrue(data.getProgress(smoke) == 0, "First exposure granted credit");
+            for (int i = 0; i < 300; i++) fan.airCurrent.tick();
+            helper.assertTrue(beef.getItem().is(Items.COOKED_BEEF), "Smoke did not convert beef");
+            helper.assertTrue(data.getProgress(smoke) == 1 && data.getProgress(wash) == 0,
+                    "Wrong fan operation count or processing type");
+        } finally {
+            beef.discard();
+            bind(level.getServer(), data.getTeamId(), null);
+            smoke.deleteSelf();
+            wash.deleteSelf();
         }
         helper.succeed();
     }

@@ -96,6 +96,10 @@ Choose a count and optional recipe ID. The task credits one successful machine o
 | `deploying` | Downward deployer over a belt or depot | Transported input and first rolled output |
 | `draining` | Item drain | Input and returned container, leave recipe blank |
 | `filling` | Spout above transported items | Input and filled item, leave recipe blank |
+| `mechanical_crafting` | Terminal crafter that assembles the grid | Output only |
+| `sequenced_assembly` | Final deployer, spout or belt press | Last input and final rolled output. Recipe is the parent assembly |
+| `washing`, `smoking`, `blasting`, `haunting` | Encased fan producing the conversion | Input and first nonempty result |
+| `package_pickup` | Outgoing packager | Package item ID only |
 | `unpacking` | Receiving packager | Package item ID only, leave output and recipe blank |
 
 Leave unsupported filters empty. A filter with no corresponding item never matches. Mixing, compacting and milling require the active recipe to have a unique object identity in the server recipe manager. Generated or stale recipes with no mapping are excluded. A sequenced press step may report the parent recipe ID. It counts a **step**, never an entire assembly.
@@ -104,7 +108,9 @@ For iron sheets on a belt, set `belt_pressing` with input `minecraft:iron_ingot`
 
 Unpacking measures accepted operations on nonempty packages. A simulated, busy, rejected or empty unpack gives no credit. Custom handlers can void contents and a loop can produce repeated operations. This task cannot certify a net delivery, item count, transport route or unique shipment. Use it for operating a packager. Prefer a stock task for a reserve.
 
-Fan processing, assembly completion, cumulative output, fluid throughput, package dispatch and railway deliveries are outside this build. A transfer cannot count as manufacturing.
+Choose **Finished sequenced assemblies** to require a final roll on a linked belt press, deployer or spout. Set output `create:precision_mechanism` to exclude failed rolls. A generic assembly task counts any nonempty final outcome. Fan tasks measure successful conversions of stacks on the ground, a belt or a depot. Link the fan producing the last conversion. Link the terminal crafter for a grid craft. Leave the recipe field blank for fans and mechanical crafters. A package pickup counts a successful extraction through the packager item handler. It cannot confirm delivery.
+
+Cumulative output quantities, fluid throughput and railway deliveries remain outside this build. A transfer cannot count as manufacturing.
 
 ## Troubleshooting and development
 
@@ -115,7 +121,7 @@ Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinne
 Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. A fourth accessor reads the active network registry. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
 
 
-For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The fixture checks task registration. Team credit and the graphical editor still require separate acceptance tests.
+For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The five fixtures also check team isolation with temporary FTB team data, package pickup and unpacking, drain retries, the two pressing stages of a sturdy sheet, an oak log craft and a fan smoking beef. The assembly fixture seeds the intermediate item, the crafter restores an assembled grid and the fan fixture supplies rotation and accelerates air-current ticks. These checks exercise actual Create processing without constructing an entire production line. Full multiplayer, editor and the other processing types still need acceptance testing.
 
 ### What consecutive ticks measure
 

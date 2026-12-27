@@ -13,6 +13,10 @@
     "FillingCompletion",
     "UnpackingCompletion",
     "DrainCompletion",
-    "DeployCompletion"
+    "DeployCompletion",
+    "CraftCompletion",
+    "FanCompletion",
+    "PackagePickup",
+    "AssemblyRoll"
   ]
 }

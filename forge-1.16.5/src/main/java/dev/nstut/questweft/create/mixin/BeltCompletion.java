@@ -19,6 +19,7 @@ abstract class BeltCompletion {
     private static void questweft$finish(TransportedItemStack input, TransportedItemStackHandlerBehaviour handler,
             MechanicalPressTileEntity machine, CallbackInfoReturnable<ProcessingResult> ci,
             Optional<PressingRecipe> recipe, boolean bulk, List<TransportedItemStack> converted) {
+        dev.nstut.questweft.create.FinishEvidence.committed(machine, input.stack, converted.isEmpty() ? ItemStack.EMPTY : converted.get(0).stack);
         Processing.record(machine, "questweft_create:belt_pressing", new Object(), recipe.get().getId(),
                 input.stack, converted.isEmpty() ? ItemStack.EMPTY : converted.get(0).stack);
     }

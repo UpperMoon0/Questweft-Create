@@ -29,6 +29,12 @@ public final class RecipeCompletions {
     private static final Map<Recipe<?>, ResourceLocation> IDS = new IdentityHashMap<>();
 
     static void register() {
+        Processing.register("questweft_create:mechanical_crafting", "minecraft:item/stick");
+        Processing.register("questweft_create:sequenced_assembly", "minecraft:item/clock_00");
+        Processing.register("questweft_create:washing", "minecraft:item/water_bucket");
+        Processing.register("questweft_create:blasting", "minecraft:item/blaze_powder");
+        Processing.register("questweft_create:smoking", "minecraft:item/coal");
+        Processing.register("questweft_create:haunting", "minecraft:item/bone");
         Processing.register(MILL, "minecraft:item/wheat");
         Processing.register(MIX, "minecraft:item/bowl");
         Processing.register(COMPACT, "minecraft:item/brick");
@@ -37,6 +43,7 @@ public final class RecipeCompletions {
         Processing.register("questweft_create:draining", "minecraft:item/bucket");
         Processing.register("questweft_create:deploying", "minecraft:item/redstone");
         Processing.register(FILL, "minecraft:item/water_bucket");
+        Processing.register("questweft_create:package_pickup", "minecraft:item/string");
         Processing.register(UNPACK, "minecraft:item/paper");
         Processing.register(PRESS, "minecraft:item/iron_nugget");
     }

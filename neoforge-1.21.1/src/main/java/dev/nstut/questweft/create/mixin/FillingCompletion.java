@@ -27,6 +27,7 @@ abstract class FillingCompletion {
     private void questweft$finish(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler,
             CallbackInfoReturnable<ProcessingResult> ci, @Share("container") LocalRef<ItemStack> before,
             @Local ItemStack filled) {
+        dev.nstut.questweft.create.FinishEvidence.committed((SpoutBlockEntity)(Object)this, before.get(), filled);
         if (!filled.isEmpty()) Processing.record((SpoutBlockEntity)(Object)this, RecipeCompletions.FILL,
                 new Object(), null, before.get(), filled);
     }

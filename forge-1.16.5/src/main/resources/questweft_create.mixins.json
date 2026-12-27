@@ -12,6 +12,9 @@
     "PressCompletion",
     "DrainCompletion",
     "DeployCompletion",
-    "FillingCompletion"
+    "FillingCompletion",
+    "CraftCompletion",
+    "FanCompletion",
+    "AssemblyRoll"
   ]
 }

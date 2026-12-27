@@ -45,6 +45,7 @@ abstract class PressCompletion {
         if (simulate || !ci.getReturnValueZ() || recipe.isEmpty()) return;
         ItemStack output = results.isEmpty() || input.stack.hasCraftingRemainingItem()
                 ? ItemStack.EMPTY : results.get(0);
+        dev.nstut.questweft.create.FinishEvidence.committed((MechanicalPressBlockEntity)(Object)this, input.stack, output);
         Processing.record((MechanicalPressBlockEntity)(Object)this, RecipeCompletions.BELT, new Object(),
                 recipe.get().getId(), input.stack, output);
     }

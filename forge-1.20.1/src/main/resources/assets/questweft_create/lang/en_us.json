@@ -1,4 +1,5 @@
 {
+  "ftbquests.task.questweft_create.package_pickup": "Create • Automated package pickups",
   "ftbquests.task.questweft_create.stock_link": "Create • Enabled stock link with packager",
   "ftbquests.task.questweft_create.queued_batches": "Create • Outgoing package batches in queue",
   "ftbquests.task.questweft_create.pressurized_faces": "Create • Pressurized fluid connections",
@@ -30,5 +31,11 @@
   "ftbquests.task.questweft_create.filling": "Create • Successful spout fills",
   "ftbquests.task.questweft_create.unpacking": "Create • Accepted nonempty unpacking operations",
   "ftbquests.task.questweft_create.draining": "Create • Successful item drain operations",
-  "ftbquests.task.questweft_create.deploying": "Create • Deployer belt operations"
+  "ftbquests.task.questweft_create.deploying": "Create • Deployer belt operations",
+  "ftbquests.task.questweft_create.mechanical_crafting": "Create • Mechanical crafter operations",
+  "ftbquests.task.questweft_create.sequenced_assembly": "Create • Finished sequenced assemblies",
+  "ftbquests.task.questweft_create.washing": "Create • Fan washing",
+  "ftbquests.task.questweft_create.smoking": "Create • Fan smoking",
+  "ftbquests.task.questweft_create.blasting": "Create • Fan blasting",
+  "ftbquests.task.questweft_create.haunting": "Create • Fan haunting"
 }

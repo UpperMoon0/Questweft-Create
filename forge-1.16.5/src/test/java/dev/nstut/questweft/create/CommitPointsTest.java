@@ -82,4 +82,47 @@ class CommitPointsTest {
                 "return", "return", "return", "return", "return", "notifyUpdate", "return",
                 "fillItem", "handleProcessingOnItem", "setFluid", "notifyUpdate", "return");
     }
+
+    @Test void finalRollPrecedesFirstReturnOnly() throws Exception {
+        MethodNode advance = method("itemAssembly/SequencedAssemblyRecipe", "advance");
+        List<String> steps = new ArrayList<>();
+        for (org.objectweb.asm.tree.AbstractInsnNode node : advance.instructions.toArray()) {
+            if (node.getOpcode() == Opcodes.ARETURN) steps.add("exit");
+            if (node instanceof MethodInsnNode) {
+                String call = ((MethodInsnNode)node).name;
+                if ("rollResult".equals(call) || "getTransitionalItem".equals(call)) steps.add(call);
+            }
+        }
+        assertEquals(Arrays.asList("rollResult", "exit", "getTransitionalItem", "exit"), steps);
+    }
+
+    @Test void terminalCraftReplacesGridBeforeFirstCraftingPhase() throws Exception {
+        MethodNode tick = method("components/crafter/MechanicalCrafterTileEntity", "tick");
+        boolean matched = false, replaced = false;
+        int phases = 0;
+        for (org.objectweb.asm.tree.AbstractInsnNode node : tick.instructions.toArray()) {
+            if (node instanceof MethodInsnNode && "tryToApplyRecipe".equals(((MethodInsnNode)node).name))
+                matched = true;
+            if (node instanceof org.objectweb.asm.tree.FieldInsnNode) {
+                org.objectweb.asm.tree.FieldInsnNode field = (org.objectweb.asm.tree.FieldInsnNode)node;
+                if (matched && node.getOpcode() == Opcodes.PUTFIELD && "groupedItems".equals(field.name))
+                    replaced = true;
+                if ("CRAFTING".equals(field.name)) {
+                    assertTrue(replaced);
+                    phases++;
+                }
+            }
+        }
+        assertEquals(2, phases);
+        assertTrue(tick.localVariables.stream().anyMatch(v -> v.index == 3 && v.desc.endsWith("/ItemStack;")));
+    }
+
+    @Test void fanDelegatesEachPathThroughOneCallSite() throws Exception {
+        MethodNode entities = method("components/fan/AirCurrent", "tickAffectedEntities");
+        MethodNode belts = method("components/fan/AirCurrent", "tickAffectedHandlers");
+        assertEquals(1, Arrays.stream(entities.instructions.toArray())
+                .filter(i -> i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("applyProcessing")).count());
+        assertEquals(1, Arrays.stream(belts.instructions.toArray())
+                .filter(i -> i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("handleProcessingOnAllItems")).count());
+    }
 }

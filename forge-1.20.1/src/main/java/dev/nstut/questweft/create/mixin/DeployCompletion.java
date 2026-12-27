@@ -21,6 +21,7 @@ abstract class DeployCompletion {
             DeployerBlockEntity machine, Recipe<?> recipe, CallbackInfo ci, List<TransportedItemStack> results) {
         // On empty rolls Create keeps a remainder in the handler. Never report that remainder as output.
         ItemStack output = results.isEmpty() ? ItemStack.EMPTY : results.get(0).stack;
+        dev.nstut.questweft.create.FinishEvidence.committed(machine, transported.stack, output);
         Processing.record(machine, "questweft_create:deploying", new Object(), recipe.getId(),
                 transported.stack, output);
     }
