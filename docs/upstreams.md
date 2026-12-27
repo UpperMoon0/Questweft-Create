@@ -24,7 +24,7 @@ Compared all Java files under com/simibubi/create/content in both modern [Maven 
 
 ## 6.0.10-280 hook verification
 
-The resolved slim JAR was inspected with javap and checked with ASM in CommitPointsTest. The tests detect changes to these control-flow assumptions. In-game validation remains required.
+The resolved slim JAR was inspected with javap and checked with ASM in CommitPointsTest. The tests detect changes to these control-flow assumptions. A dedicated NeoForge GameTest registered the milling task, verified a powered 16 RPM millstone with positive load and capacity, processed wheat into flour and confirmed that the mill stopped after motor removal. It ran without either optional extension. Team credit, recipe filters and the other processing paths still need in-game validation.
 
 * MillstoneBlockEntity.process exits on recipe failure before consuming the input. The last return follows input shrink, output rolls, inventory updates and setChanged.
 * BasinOperatingBlockEntity.applyBasinRecipe skips getProcessedRecipeTrigger when BasinRecipe.apply fails. The hook runs immediately before that call on the operator. This avoids the simulation path in BasinRecipe.match.

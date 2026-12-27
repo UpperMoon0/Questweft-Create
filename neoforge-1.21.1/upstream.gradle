@@ -13,6 +13,8 @@ repositories {
     }
 }
 dependencies {
+    testImplementation 'org.ow2.asm:asm-tree:9.8'
+    testRuntimeOnly('com.simibubi.create:create-1.21.1:6.0.10-280:slim') { transitive = false }
     implementation('com.simibubi.create:create-1.21.1:6.0.10-280:slim') { transitive = false }
     implementation 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
     compileOnly 'dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6'

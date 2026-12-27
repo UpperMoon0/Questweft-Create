@@ -1,5 +1,6 @@
 # Questweft Create
-\n![Project mark](mark.svg)
+
+![Project mark](mark.svg)
 
 Add Create engineering goals to the FTB Quests editor. Challenge a team to sustain a 128 RPM mixer, keep a level-nine boiler supplied or dock a train with six carriages.
 
@@ -19,7 +20,7 @@ This development build targets Minecraft 1.21.1 and NeoForge 21.1.240 with Java 
 | Architectury API | 13.0.11 |
 | Optional Create Tiers / Create Horse Power CE | 0.4.0 / 1.3.2 |
 
-Game acceptance is pending. The [matrix](docs/upstreams.md) lists upstream candidates for other versions. This repository does not yet produce builds for those targets.
+A dedicated NeoForge GameTest verified a powered millstone and its shutdown. Multiplayer, editor and broader machine acceptance remain pending. The [matrix](docs/upstreams.md) lists upstream candidates for other versions. This repository does not yet produce builds for those targets.
 
 ## Author a quest
 
