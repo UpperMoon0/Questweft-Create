@@ -6,6 +6,8 @@ import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import dev.nstut.questweft.api.Processing;
 import dev.nstut.questweft.create.RecipeCompletions;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -34,5 +36,16 @@ abstract class PressCompletion {
         // Empty rolls discard the entity, whose old stack would otherwise appear to be a result.
         ItemStack result = item.isRemoved() || input.get().hasCraftingRemainingItem() ? ItemStack.EMPTY : created;
         Processing.record(machine, RecipeCompletions.PRESS, new Object(), recipe.get().getId(), input.get(), result);
+    }
+
+    @Inject(method = "tryProcessOnBelt", at = @At("TAIL"), require = 1, allow = 1)
+    private void questweft$belt(TransportedItemStack input, List<ItemStack> results, boolean simulate,
+            CallbackInfoReturnable<Boolean> ci, @Local Optional<Recipe<?>> recipe) {
+        // In both releases this return follows outputList.addAll, after both simulation exits.
+        if (simulate || !ci.getReturnValueZ() || recipe.isEmpty()) return;
+        ItemStack output = results.isEmpty() || input.stack.hasCraftingRemainingItem()
+                ? ItemStack.EMPTY : results.get(0);
+        Processing.record((MechanicalPressBlockEntity)(Object)this, RecipeCompletions.BELT, new Object(),
+                recipe.get().getId(), input.stack, output);
     }
 }

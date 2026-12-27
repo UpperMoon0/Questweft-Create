@@ -21,7 +21,13 @@ All task IDs start with `questweft_create:`. Leave filter blank or specify an ex
 | press_motion | 1 when press stroke progress is positive and the drive is turning |
 | burner_ticks | Remaining fuel ticks, excluding locked burners |
 
-Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. The adapter has no network stress total, overstress flag, processing completion, trains or package tasks. Use separate targets for local consumption and capacity.
+Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. The adapter has no network stress total, overstress flag, trains or package tasks. Use separate targets for local consumption and capacity.
+
+## Press operations
+
+Bind the press and select `depot_pressing` for a depot or `world_pressing` for loose ground items. Use exact input and output item registry IDs and leave the recipe field blank. This backport exposes no stable recipe ID. A full depot or rejected ground spawn gives no credit. A successful operation counts once per consumed input. Use `press_motion` only to detect a moving press.
+
+A Forge loading plugin instruments the three input consumption paths of the pinned press implementation. The transformer preserves the original item consumption and checks the actual spawn result for loose items. A structural mismatch skips instrumentation. The unit tests transform the mapped game class, verify its bytecode and exercise missing spawn evidence. Test the packaged plugin with other coremods in your pack.
 
 ## Development
 

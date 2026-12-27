@@ -97,3 +97,11 @@ if (gradle.startParameter.taskNames.any { it.endsWith('runClient') || it.endsWit
     }
     minecraft.accessTransformer = rules
 }
+
+jar.manifest.attributes('FMLCorePlugin': 'dev.nstut.questweft.create.coremod.PressPlugin',
+        'FMLCorePluginContainsFMLMod': 'true')
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runClient' || name == 'runServer') {
+        systemProperty 'fml.coreMods.load', 'dev.nstut.questweft.create.coremod.PressPlugin'
+    }
+}

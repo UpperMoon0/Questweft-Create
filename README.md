@@ -41,7 +41,7 @@ A dedicated NeoForge GameTest verified a powered millstone and its shutdown. Mul
 
 1. In FTB Quests editing mode, add a task with the **Create** prefix. Choose the comparison, threshold and duration in server ticks. Set duration to zero for a single reading.
 2. Leave the filter empty for any compatible target or enter an exact block ID such as `create:mechanical_mixer`. The two optional tasks have their own filter rules below.
-3. As an operator, run `/questweft bind Alex 120 64 -40` in the machine's dimension, replacing the player and coordinates. This assigns one loaded block entity to Alex's team. A new binding replaces the old one. Use `/questweft unbind Alex` to remove it.
+3. Link the target with your Quest Linker. For an operator override, use `/questweft add Alex 120 64 -40` in the machine’s dimension, replacing the player and coordinates.
 4. Keep the team online and the target loaded throughout a sustained goal. An unavailable reading cannot satisfy a comparison, including a maximum or an exact zero.
 
 ### Examples
@@ -92,10 +92,17 @@ Choose a count and optional recipe ID. The task credits one successful machine o
 | `compacting` | Mechanical press above a basin | Neither |
 | `crushing` | Controller between crushing wheels | Input, one batch per operation including milling fallback |
 | `world_pressing` | Mechanical press over loose item entities | Input and first output, excluding ambiguous container returns |
+| `belt_pressing` | Press operating on a belt or depot | Input and first result, excluding ambiguous container returns |
+| `filling` | Spout above transported items | Input and filled item, leave recipe blank |
+| `unpacking` | Receiving packager | Package item ID only, leave output and recipe blank |
 
 Leave unsupported filters empty. A filter with no corresponding item never matches. Mixing, compacting and milling require the active recipe to have a unique object identity in the server recipe manager. Generated or stale recipes with no mapping are excluded. A sequenced press step may report the parent recipe ID. It counts a **step**, never an entire assembly.
 
-Belt pressing, deployer and fan processing, assembly completion, cumulative output, fluid throughput, package dispatch and railway deliveries are outside this build. A transfer cannot count as manufacturing.
+For iron sheets on a belt, set `belt_pressing` with input `minecraft:iron_ingot` and output `create:iron_sheet`. A simulated press check gives no credit. A spout fill requires a nonempty result and completed tank update. Spout processing includes generic fluid containers, so no recipe ID is inferred.
+
+Unpacking measures accepted operations on nonempty packages. A simulated, busy, rejected or empty unpack gives no credit. Custom handlers can void contents and a loop can produce repeated operations. This task cannot certify a net delivery, item count, transport route or unique shipment. Use it for operating a packager. Prefer a stock task for a reserve.
+
+Deployer and fan processing, assembly completion, cumulative output, fluid throughput, package dispatch and railway deliveries are outside this build. A transfer cannot count as manufacturing.
 
 ## Troubleshooting and development
 

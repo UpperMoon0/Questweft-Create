@@ -19,3 +19,19 @@ The native tasks support team links and the core detection scopes. This target r
 For five minutes of capacity choose capacity, threshold 16384 SU, duration 6000 ticks and minimum comparison. Link multiple shafts on the same network and the network still counts once. Only the shaft measurements are local. Enter a block ID to restrict eligible endpoints. A capacity reading alone can qualify while overstressed. Add a turning task when operation is required.
 
 The read-only 0.3.2g adapter uses the cached currentCapacity and currentStress fields in KineticNetwork and the existing TorquePropagator networks map. Create includes retained unloaded contributions in this snapshot. Incompatible fields disable the network tasks. No recalculation or new network creation is requested.
+
+## Processing and bearings
+
+Choose a completed operation in the editor, link the operating machine and set the count. The optional recipe field accepts the exact ID from the recipe used by Create. For example choose `milling`, input `minecraft:wheat`, count 100. A stack processed in one callback counts once. A sequenced step is one operation. It cannot establish that the complete assembly succeeded.
+
+| Task | Link | Item filters |
+| --- | --- | --- |
+| `milling` | Millstone | Input |
+| `mixing` | Mechanical mixer | Leave both blank |
+| `compacting` | Mechanical press over basin | Leave both blank |
+| `crushing` | Crushing controller | Input |
+| `world_pressing` | Mechanical press over loose items | Input. Output is available only when the original entity holds the new item |
+| `belt_pressing` | Mechanical press over belt or depot | Input and first output |
+| `moving_blocks` | Mechanical or windmill bearing | State task. Counts contraption blocks during unstalled rotation |
+
+Version 0.3.2g predates packages, trains, steam boilers and factory gauges. Keep those tasks in newer pack versions. The Mixins target this exact Create build. Recheck the callback tests before changing the dependency.

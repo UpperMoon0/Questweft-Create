@@ -14,6 +14,7 @@ minecraft {
     mappings channel: 'official', version: '1.16.5'
     runs {
         configureEach {
+            args "--mixin.config", "questweft_create.mixins.json"
             workingDirectory project.file("build/run-${name}")
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', project.file('build/createSrgToMcp/output.srg').absolutePath
@@ -74,3 +75,4 @@ publishing {
         }
     }
 }
+jar.manifest.attributes('MixinConfigs': 'questweft_create.mixins.json')

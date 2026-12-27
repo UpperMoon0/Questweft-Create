@@ -3,5 +3,5 @@
   "minVersion": "0.8",
   "package": "dev.nstut.questweft.create.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["KineticSnapshot", "TorqueNetworks", "MillstoneCompletion", "BasinCompletion", "CrushingCompletion", "PressCompletion"]
+  "mixins": ["KineticSnapshot", "TorqueNetworks", "MillstoneCompletion", "BasinCompletion", "CrushingCompletion", "PressCompletion", "FillingCompletion", "UnpackingCompletion"]
 }

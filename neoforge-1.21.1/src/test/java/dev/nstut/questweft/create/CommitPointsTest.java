@@ -61,4 +61,26 @@ class CommitPointsTest {
             trace(method, "findRecipe", "rollResults", "setStackInSlot"));
         assertEquals(1, method.localVariables.stream().filter(v -> v.desc.equals("Ljava/util/Optional;")).count());
     }
+
+    @Test void beltSkipsNoMatchAndSimulationBeforeOutputCommit() throws IOException {
+        var method = read("kinetics/press/MechanicalPressBlockEntity", "tryProcessOnBelt");
+        assertEquals(List.of("return", "return", "applyRecipeOn", "addAll", "return"),
+            trace(method, "applyRecipeOn", "addAll"));
+        assertEquals(1, method.localVariables.stream().filter(v -> v.desc.equals("Ljava/util/Optional;")).count());
+    }
+
+    @Test void emptyPackagesSkipReceiptAndUnpackingHasOneCommit() throws IOException {
+        var method = read("logistics/packager/PackagerBlockEntity", "unwrapBox");
+        assertEquals(List.of("return", "return", "unpack", "notifyUpdate", "return"),
+            trace(method, "unpack", "notifyUpdate"));
+    }
+
+    @Test void spoutCommitsItemAndTankBeforeFinalReturn() throws IOException {
+        var method = read("fluids/spout/SpoutBlockEntity", "whenItemHeld");
+        var events = trace(method, "fillItem", "handleProcessingOnItem", "setFluid", "notifyUpdate");
+        assertEquals(List.of("fillItem", "handleProcessingOnItem", "setFluid", "notifyUpdate"),
+            events.subList(events.indexOf("fillItem"), events.size()));
+        assertEquals(1, method.localVariables.stream()
+            .filter(v -> v.desc.equals("Lnet/minecraft/world/item/ItemStack;")).count());
+    }
 }

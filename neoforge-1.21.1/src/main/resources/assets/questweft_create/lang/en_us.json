@@ -25,5 +25,8 @@
   "ftbquests.task.questweft_create.boiler_level": "Create • Active boiler level",
   "ftbquests.task.questweft_create.attached_engines": "Create • Attached steam engines",
   "ftbquests.task.questweft_create.docked_carriages": "Create • Carriages at station",
-  "ftbquests.task.questweft_create.satisfied_panels": "Create • Satisfied factory panels"
+  "ftbquests.task.questweft_create.satisfied_panels": "Create • Satisfied factory panels",
+  "ftbquests.task.questweft_create.belt_pressing": "Create • Belt press operations",
+  "ftbquests.task.questweft_create.filling": "Create • Successful spout fills",
+  "ftbquests.task.questweft_create.unpacking": "Create • Accepted nonempty unpacking operations"
 }

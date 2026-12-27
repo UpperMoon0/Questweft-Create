@@ -1,6 +1,17 @@
 package dev.nstut.questweft.create;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.logistics.box.PackageItem;
+import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
+import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import dev.ftb.mods.ftbquests.quest.*;
+import java.util.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import dev.ftb.mods.ftbquests.quest.task.TaskTypes;
@@ -62,5 +73,74 @@ public final class MillstoneGameTest {
             }
             helper.succeed();
         });
+    }
+
+    // Simulate the operator command without adding any public binding bypass to the core.
+    private static void bind(MinecraftServer server, UUID team, BlockEntity target) {
+        try {
+            var type = Class.forName("dev.nstut.questweft.Bindings");
+            var of = type.getDeclaredMethod("of", MinecraftServer.class);
+            var bind = type.getDeclaredMethod("bind", UUID.class, BlockEntity.class);
+            of.setAccessible(true);
+            bind.setAccessible(true);
+            if (!(boolean) bind.invoke(of.invoke(null, server), team, target) && target != null)
+                throw new AssertionError("Binding rejected");
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError(failure);
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void unpackingAndPressing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var data = file.getOrCreateTeamData(UUID.randomUUID());
+        var other = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(51201, new Chapter(51202, file, new ChapterGroup(51203, file)));
+        var unpack = TaskTypes.TYPES.get(ResourceLocation.parse(RecipeCompletions.UNPACK)).createTask(51204, quest);
+        var belt = TaskTypes.TYPES.get(ResourceLocation.parse(RecipeCompletions.BELT)).createTask(51205, quest);
+        var config = new CompoundTag();
+        config.putLong("count", 3);
+        unpack.readData(config, level.registryAccess());
+        config.putString("input", "minecraft:iron_ingot");
+        config.putString("output", "create:iron_sheet");
+        belt.readData(config, level.registryAccess());
+        unpack.onCreated();
+        belt.onCreated();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        try {
+            level.setBlock(pos.below(), Blocks.BARREL.defaultBlockState(), 3);
+            level.setBlock(pos, AllBlocks.PACKAGER.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
+            var packager = (PackagerBlockEntity) level.getBlockEntity(pos);
+            var barrel = (BarrelBlockEntity) level.getBlockEntity(pos.below());
+            bind(level.getServer(), data.getTeamId(), packager);
+            var box = PackageItem.containing(List.of(new ItemStack(Items.BREAD, 3)));
+            packager.unwrapBox(PackageItem.containing(List.of()), false);
+            helper.assertTrue(packager.unwrapBox(box, true), "Unpacking simulation failed");
+            helper.assertTrue(barrel.isEmpty() && data.getProgress(unpack) == 0, "Simulation or empty box counted");
+            helper.assertTrue(packager.unwrapBox(box, false), "Package not accepted");
+            helper.assertTrue(!packager.unwrapBox(box, false), "Busy packager accepted a second box");
+            helper.assertTrue(barrel.countItem(Items.BREAD) == 3 && data.getProgress(unpack) == 1,
+                    "Expected exactly one receipt for three loaves");
+            helper.assertTrue(other.getProgress(unpack) == 0, "Receipt escaped its team");
+
+            level.setBlock(pos, AllBlocks.MECHANICAL_PRESS.getDefaultState(), 3);
+            var press = (MechanicalPressBlockEntity) level.getBlockEntity(pos);
+            bind(level.getServer(), data.getTeamId(), press);
+            var iron = new TransportedItemStack(new ItemStack(Items.IRON_INGOT));
+            var results = new ArrayList<ItemStack>();
+            helper.assertTrue(press.tryProcessOnBelt(iron, null, true), "No pressing recipe");
+            helper.assertTrue(data.getProgress(belt) == 0, "Simulated pressing counted");
+            helper.assertTrue(press.tryProcessOnBelt(iron, results, false), "Pressing failed");
+            helper.assertTrue(!results.isEmpty() && data.getProgress(belt) == 1, "Iron sheet credit missing");
+            helper.assertTrue(other.getProgress(belt) == 0, "Pressing escaped its team");
+            level.setBlock(pos, AllBlocks.SPOUT.getDefaultState(), 3);
+            helper.assertTrue(level.getBlockEntity(pos) != null, "Spout failed to load");
+        } finally {
+            bind(level.getServer(), data.getTeamId(), null);
+            belt.deleteSelf();
+            unpack.deleteSelf();
+        }
+        helper.succeed();
     }
 }

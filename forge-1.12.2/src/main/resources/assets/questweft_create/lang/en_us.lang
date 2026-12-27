@@ -10,3 +10,5 @@ ftbquests.task.questweft_create.flywheel=Powered furnace flywheel
 ftbquests.task.questweft_create.bearing=Turning assembled bearing
 ftbquests.task.questweft_create.press_motion=Mechanical press stroke
 ftbquests.task.questweft_create.burner_ticks=Blaze burner fuel ticks
+ftbquests.task.questweft_create.world_pressing=Create • Ground press operations
+ftbquests.task.questweft_create.depot_pressing=Create • Depot press operations

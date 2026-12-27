@@ -69,7 +69,7 @@ processResources {
 }
 
 if (providers.gradleProperty('createGameTests').isPresent()) {
-    def expected = 1
+    def expected = 2
     def log = file('build/game-test/logs/latest.log')
     tasks.matching { it.name == 'runGameTestServer' }.configureEach {
         long start

@@ -29,6 +29,18 @@ public final class LegacyMetrics {
     }
 
     private static void register() {
+        for (String operation : new String[]{"milling", "mixing", "compacting", "crushing", "world_pressing", "belt_pressing"})
+            dev.nstut.questweft.api.Processing.register(ID + ":" + operation, "minecraft:item/iron_ingot");
+        local("moving_blocks", t -> {
+            if (!(t instanceof com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity)) return -1;
+            com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity bearing =
+                    (com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity)t;
+            com.simibubi.create.content.contraptions.components.structureMovement.ControlledContraptionEntity assembly =
+                    ((dev.nstut.questweft.create.mixin.BearingSnapshot)t).questweft$assembly();
+            return bearing.isRunning() && t.getSpeed() != 0 && assembly != null && assembly.isAlive()
+                    && !assembly.isStalled() && assembly.getContraption() != null
+                    ? assembly.getContraption().getBlocks().size() : 0;
+        });
         local("rpm", t -> Math.abs((long)t.getSpeed()));
         local("positive_rpm", t -> Math.max(0, (long)t.getSpeed()));
         local("negative_rpm", t -> Math.max(0, -(long)t.getSpeed()));

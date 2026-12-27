@@ -19,6 +19,8 @@ public final class LegacyMetrics {
 
     @SubscribeEvent
     public static void register(RegistryEvent.Register<TaskType> event) {
+        dev.nstut.questweft.api.Processing.register(event, ID + ":world_pressing", "minecraft:items/iron_ingot");
+        dev.nstut.questweft.api.Processing.register(event, ID + ":depot_pressing", "minecraft:items/iron_ingot");
         kinetic(event, "rpm", t -> Rotation.rpm(t.speed(), 0));
         kinetic(event, "positive_rpm", t -> Rotation.rpm(t.speed(), 1));
         kinetic(event, "negative_rpm", t -> Rotation.rpm(t.speed(), -1));

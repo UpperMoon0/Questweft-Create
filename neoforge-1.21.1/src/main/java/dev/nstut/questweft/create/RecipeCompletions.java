@@ -22,6 +22,10 @@ public final class RecipeCompletions {
     public static final String CRUSH = "questweft_create:crushing";
     public static final String PRESS = "questweft_create:world_pressing";
 
+    public static final String BELT = "questweft_create:belt_pressing";
+    public static final String FILL = "questweft_create:filling";
+    public static final String UNPACK = "questweft_create:unpacking";
+
     private static final Map<Recipe<?>, ResourceLocation> IDS = new IdentityHashMap<>();
 
     static void register() {
@@ -29,6 +33,9 @@ public final class RecipeCompletions {
         Processing.register(MIX, "minecraft:item/bowl");
         Processing.register(COMPACT, "minecraft:item/brick");
         Processing.register(CRUSH, "minecraft:item/flint");
+        Processing.register(BELT, "minecraft:item/iron_ingot");
+        Processing.register(FILL, "minecraft:item/water_bucket");
+        Processing.register(UNPACK, "minecraft:item/paper");
         Processing.register(PRESS, "minecraft:item/iron_nugget");
     }
 
