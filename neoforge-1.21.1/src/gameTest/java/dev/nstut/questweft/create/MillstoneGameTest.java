@@ -143,4 +143,46 @@ public final class MillstoneGameTest {
         }
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void drainBucketAndRetryWhenFull(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var data = file.getOrCreateTeamData(UUID.randomUUID());
+        var other = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(51301, new Chapter(51302, file, new ChapterGroup(51303, file)));
+        var task = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:draining")).createTask(51304, quest);
+        var config = new CompoundTag();
+        config.putLong("count", 3);
+        config.putString("input", "minecraft:water_bucket");
+        config.putString("output", "minecraft:bucket");
+        task.readData(config, level.registryAccess());
+        task.onCreated();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        try {
+            level.setBlock(pos, AllBlocks.ITEM_DRAIN.getDefaultState(), 3);
+            var drain = (com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity) level.getBlockEntity(pos);
+            bind(level.getServer(), data.getTeamId(), drain);
+            // Drive the real drain through its transport and processing phases.
+            drain.setHeldItem(new TransportedItemStack(new ItemStack(Items.WATER_BUCKET)), Direction.NORTH);
+            for (int i = 0; i < 12; i++) drain.tick();
+            helper.assertTrue(data.getProgress(task) == 0, "Drain capacity simulation counted");
+            for (int i = 0; i < 9; i++) drain.tick();
+            helper.assertTrue(drain.getHeldItemStack().is(Items.BUCKET) && data.getProgress(task) == 1,
+                    "Expected one drained bucket");
+            // 1000 mB already occupy a 1500 mB tank. Another bucket cannot fit.
+            drain.setHeldItem(new TransportedItemStack(new ItemStack(Items.WATER_BUCKET)), Direction.NORTH);
+            for (int i = 0; i < 45; i++) drain.tick();
+            helper.assertTrue(drain.getHeldItemStack().is(Items.WATER_BUCKET) && data.getProgress(task) == 1,
+                    "A full-tank retry counted");
+            helper.assertTrue(other.getProgress(task) == 0, "Drain credit escaped team");
+            Class.forName("com.simibubi.create.content.kinetics.deployer.BeltDeployerCallbacks");
+        } catch (ClassNotFoundException failure) {
+            throw new AssertionError(failure);
+        } finally {
+            bind(level.getServer(), data.getTeamId(), null);
+            task.deleteSelf();
+        }
+        helper.succeed();
+    }
 }

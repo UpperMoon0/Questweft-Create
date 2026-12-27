@@ -1,0 +1,35 @@
+{
+  tasks: [
+    {
+      id: "310A010000010101"
+      type: "questweft_create:milling"
+      scope: "LINKED"
+      input: "minecraft:wheat"
+      count: 12L
+      batches: 2
+      window: 1200
+    }
+    {
+      id: "310A010000010102"
+      type: "questweft_create:draining"
+      scope: "SINGLE"
+      input: "minecraft:water_bucket"
+      output: "minecraft:bucket"
+      count: 10L
+    }
+    {
+      id: "310A010000010103"
+      type: "questweft_create:deploying"
+      scope: "LINKED"
+      count: 25L
+    }
+    {
+      id: "310A010000010104"
+      type: "questweft_create:filling"
+      scope: "SINGLE"
+      input: "minecraft:bucket"
+      output: "minecraft:water_bucket"
+      count: 10L
+    }
+  ]
+}

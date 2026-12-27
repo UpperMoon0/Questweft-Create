@@ -1,0 +1,33 @@
+# Which Create tasks can I use?
+
+All identifiers have the prefix `questweft_create:`. The table lists registered tasks. A check mark describes feature availability in the adapter. It does not certify in-world acceptance. See [upstream versions and validation](upstreams.md).
+
+| Task IDs | 1.12.2 Legacy | 1.16.5 | 1.20.1 | 1.21.1 |
+| --- | --- | --- | --- | --- |
+| rpm, positive_rpm, negative_rpm, turning, generator_rpm | ✓ | ✓ | ✓ | ✓ |
+| generated_su, consumed_su, water_wheel, flywheel, bearing, press_motion, burner_ticks | ✓ | — | — | — |
+| capacity, stress, spare_capacity, utilization, members, overstressed | — | ✓ | ✓ | ✓ |
+| moving_blocks | — | ✓ | ✓ | ✓ |
+| steam_rpm, boiler_level, attached_engines, pressurized_faces | — | — | ✓ | ✓ |
+| docked_carriages, stock_link, queued_batches, satisfied_panels | — | — | ✓ | ✓ |
+| crank_workers, tier_rpm (optional extensions) | — | — | ✓ | ✓ |
+| milling, world_pressing | ✓ | ✓ | ✓ | ✓ |
+| depot_pressing | ✓ | — | — | — |
+| belt_pressing (includes depots), mixing, compacting, crushing | — | ✓ | ✓ | ✓ |
+| deploying, filling, draining | — | ✓ | ✓ | ✓ |
+| unpacking | — | — | ✓ | ✓ |
+
+The stable 1.12.2 backport uses local stress multipliers and different machines. A sum of linked generator capacities cannot establish whether the network is overloaded. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
+
+## Write a processing quest
+
+Use the [task fragments](../examples/processing.snbt) as editor examples. They use modern FTB Quests task IDs. Enter the equivalent settings in the legacy editor, and skip unavailable tasks. Give each copied task a fresh ID. The fragments are separate objectives, so link each indicated endpoint before testing its corresponding task.
+
+1. **Bakery shift**. Select **Millstone operations** with all team links, wheat input, count 12, batches 2 and window 1200. Link the bakery millstones. At 20 TPS, 24 operations must fit into one trailing minute. Each successful milling operation counts once even if random rolls produce multiple outputs. Moving flour into the output inventory cannot help.
+2. **Bucket return**. Select **Successful item drain operations** on the primary link. Use water bucket input and bucket output. Link an item drain and supply water buckets while pumping fluid out. A full tank causes retries. The task waits for a real fill of the internal tank. Ten callbacks count ten operations. This objective cannot certify net fluid generation.
+3. **Mechanical handling**. Link deployers working downwards over belts or depots. Choose **Deployer belt operations** and set count 25. The input filter refers to the transported item. The deployer's held tool is excluded. To require a specific result, set the output filter to the first produced item. A missing result never satisfies that filter. Synthetic steps on 1.21.1 may have no unique registered recipe ID. In that case a recipe filter will not match.
+4. **Filling station**. Link a spout and use empty buckets as input and water buckets as output. Ten successful fills meet the example goal. Generic container filling and draining expose no unique recipe identifier to these callbacks. Leave their recipe filters blank.
+
+A filling and draining loop can repeatedly operate the same containers. Use these tasks to measure machine operation only. For a stored reserve, use the core stock task. A deployer step never proves final assembly completion. No task in this table establishes net delivery, a train's cargo route, or unique shipments.
+
+Run `python3 tools/check_tasks.py` from the repository root to check the matrix against all four English language files and verify unique IDs and known types in the examples.

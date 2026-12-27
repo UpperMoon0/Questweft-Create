@@ -29,7 +29,8 @@ public final class LegacyMetrics {
     }
 
     private static void register() {
-        for (String operation : new String[]{"milling", "mixing", "compacting", "crushing", "world_pressing", "belt_pressing"})
+        for (String operation : new String[]{"milling", "mixing", "compacting", "crushing", "world_pressing", "belt_pressing",
+                "deploying", "filling", "draining"})
             dev.nstut.questweft.api.Processing.register(ID + ":" + operation, "minecraft:item/iron_ingot");
         local("moving_blocks", t -> {
             if (!(t instanceof com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity)) return -1;

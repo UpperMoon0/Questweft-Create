@@ -32,6 +32,11 @@ Choose a completed operation in the editor, link the operating machine and set t
 | `crushing` | Crushing controller | Input |
 | `world_pressing` | Mechanical press over loose items | Input. Output is available only when the original entity holds the new item |
 | `belt_pressing` | Mechanical press over belt or depot | Input and first output |
+| `deploying` | Deployer above belt or depot | Transported input and first result |
+| `draining` | Item drain | Input and returned container. Leave recipe blank |
+| `filling` | Spout | Input and first filled item. Leave recipe blank |
 | `moving_blocks` | Mechanical or windmill bearing | State task. Counts contraption blocks during unstalled rotation |
 
 Version 0.3.2g predates packages, trains, steam boilers and factory gauges. Keep those tasks in newer pack versions. The Mixins target this exact Create build. Recheck the callback tests before changing the dependency.
+
+See the [task matrix and examples](../docs/tasks.md) for input filters and rolling goals.

@@ -83,4 +83,17 @@ class CommitPointsTest {
         assertEquals(1, method.localVariables.stream()
             .filter(v -> v.desc.equals("Lnet/minecraft/world/item/ItemStack;")).count());
     }
+
+    @Test void deployerCompletionFollowsBothConversionPaths() throws IOException {
+        var method = read("kinetics/deployer/BeltDeployerCallbacks", "activate");
+        assertEquals(List.of("applyRecipeOn", "handleProcessingOnItem", "handleProcessingOnItem", "notifyUpdate", "return"),
+                trace(method, "applyRecipeOn", "handleProcessingOnItem", "notifyUpdate"));
+        assertTrue(method.localVariables.stream().anyMatch(v -> v.index == 4 && v.desc.equals("Ljava/util/List;")));
+    }
+
+    @Test void drainExitsBeforeExecutionOnFullTank() throws IOException {
+        var method = read("fluids/drain/ItemDrainBlockEntity", "continueProcessing");
+        assertEquals(List.of("return", "return", "return", "emptyItem", "fill", "return", "return",
+                "emptyItem", "fill", "notifyUpdate", "return"), trace(method, "emptyItem", "fill", "notifyUpdate"));
+    }
 }

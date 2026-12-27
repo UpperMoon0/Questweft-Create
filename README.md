@@ -4,7 +4,7 @@
 
 Add Create engineering goals to the FTB Quests editor. Challenge a team to sustain a 128 RPM mixer, keep a level-nine boiler supplied or dock a train with six carriages.
 
-[Source review and version matrix](docs/upstreams.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/UpperMoon0/Questweft-Create/issues) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
+[Task matrix and examples](docs/tasks.md) · [Source review and version matrix](docs/upstreams.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/UpperMoon0/Questweft-Create/issues) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
 
 
 ## Minecraft targets
@@ -93,6 +93,8 @@ Choose a count and optional recipe ID. The task credits one successful machine o
 | `crushing` | Controller between crushing wheels | Input, one batch per operation including milling fallback |
 | `world_pressing` | Mechanical press over loose item entities | Input and first output, excluding ambiguous container returns |
 | `belt_pressing` | Press operating on a belt or depot | Input and first result, excluding ambiguous container returns |
+| `deploying` | Downward deployer over a belt or depot | Transported input and first rolled output |
+| `draining` | Item drain | Input and returned container, leave recipe blank |
 | `filling` | Spout above transported items | Input and filled item, leave recipe blank |
 | `unpacking` | Receiving packager | Package item ID only, leave output and recipe blank |
 
@@ -102,7 +104,7 @@ For iron sheets on a belt, set `belt_pressing` with input `minecraft:iron_ingot`
 
 Unpacking measures accepted operations on nonempty packages. A simulated, busy, rejected or empty unpack gives no credit. Custom handlers can void contents and a loop can produce repeated operations. This task cannot certify a net delivery, item count, transport route or unique shipment. Use it for operating a packager. Prefer a stock task for a reserve.
 
-Deployer and fan processing, assembly completion, cumulative output, fluid throughput, package dispatch and railway deliveries are outside this build. A transfer cannot count as manufacturing.
+Fan processing, assembly completion, cumulative output, fluid throughput, package dispatch and railway deliveries are outside this build. A transfer cannot count as manufacturing.
 
 ## Troubleshooting and development
 

@@ -13,6 +13,11 @@ public final class PressCredit {
         return copy;
     }
 
+    public static void milled(TileEntity mill, ItemStack input) {
+        if (!input.isEmpty() && mill.getWorld() != null && !mill.getWorld().isRemote)
+            Processing.record(mill, LegacyMetrics.ID + ":milling", new Object(), null, input, ItemStack.EMPTY);
+    }
+
     public static void finish(TileEntity press, ItemStack input, Object destination, boolean accepted) {
         if (!accepted || input.isEmpty() || press.getWorld() == null || press.getWorld().isRemote) return;
         boolean ground = destination instanceof EntityItem;

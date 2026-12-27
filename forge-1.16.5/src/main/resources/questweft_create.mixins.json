@@ -3,5 +3,15 @@
   "minVersion": "0.8",
   "package": "dev.nstut.questweft.create.mixin",
   "compatibilityLevel": "JAVA_8",
-  "mixins": ["BearingSnapshot", "MillstoneCompletion", "BasinCompletion", "CrushingCompletion", "BeltCompletion", "PressCompletion"]
+  "mixins": [
+    "BearingSnapshot",
+    "MillstoneCompletion",
+    "BasinCompletion",
+    "CrushingCompletion",
+    "BeltCompletion",
+    "PressCompletion",
+    "DrainCompletion",
+    "DeployCompletion",
+    "FillingCompletion"
+  ]
 }

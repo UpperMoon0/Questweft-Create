@@ -23,6 +23,10 @@ All task IDs start with `questweft_create:`. Leave filter blank or specify an ex
 
 Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. The adapter has no network stress total, overstress flag, trains or package tasks. Use separate targets for local consumption and capacity.
 
+## Milling
+
+Link a millstone and select **Millstone operations** (`milling`). Filter by input item and leave output and recipe blank. The backport rolls up to three results before consuming one input. A completed roll counts once even when no output appears. Item pickup and output transfers never count. See the [task matrix](../docs/tasks.md).
+
 ## Press operations
 
 Bind the press and select `depot_pressing` for a depot or `world_pressing` for loose ground items. Use exact input and output item registry IDs and leave the recipe field blank. This backport exposes no stable recipe ID. A full depot or rejected ground spawn gives no credit. A successful operation counts once per consumed input. Use `press_motion` only to detect a moving press.

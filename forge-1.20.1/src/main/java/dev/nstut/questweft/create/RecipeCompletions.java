@@ -34,6 +34,8 @@ public final class RecipeCompletions {
         Processing.register(COMPACT, "minecraft:item/brick");
         Processing.register(CRUSH, "minecraft:item/flint");
         Processing.register(BELT, "minecraft:item/iron_ingot");
+        Processing.register("questweft_create:draining", "minecraft:item/bucket");
+        Processing.register("questweft_create:deploying", "minecraft:item/redstone");
         Processing.register(FILL, "minecraft:item/water_bucket");
         Processing.register(UNPACK, "minecraft:item/paper");
         Processing.register(PRESS, "minecraft:item/iron_nugget");

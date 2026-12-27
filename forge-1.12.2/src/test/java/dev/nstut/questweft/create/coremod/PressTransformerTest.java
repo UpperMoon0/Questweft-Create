@@ -60,4 +60,38 @@ public class PressTransformerTest {
         node.accept(writer);
         return writer.toByteArray();
     }
+
+    @Test public void millRecordsOnceAfterConsumptionAndRequiresRollEvidence() throws Exception {
+        MillingTransformer hook = new MillingTransformer();
+        ClassNode node = new ClassNode();
+        try (InputStream in = getClass().getResourceAsStream("/" + MillingTransformer.MILL.replace('.', '/') + ".class")) {
+            new ClassReader(in).accept(node, 0);
+        }
+        byte[] before = write(node);
+        byte[] after = hook.transform(null, MillingTransformer.MILL, before);
+        assertNotSame(before, after);
+        assertSame(after, hook.transform(null, MillingTransformer.MILL, after));
+        ClassNode instrumented = new ClassNode();
+        new ClassReader(after).accept(instrumented, 0);
+        int recorded = 0;
+        for (MethodNode m : instrumented.methods) if (m.name.equals("tick")) {
+            new Analyzer<>(new BasicVerifier()).analyze(instrumented.name, m);
+            boolean consumed = false;
+            for (AbstractInsnNode i : m.instructions.toArray()) if (i instanceof MethodInsnNode) {
+                String method = ((MethodInsnNode)i).name;
+                if (method.equals("shrink") || method.equals("func_190918_g")) consumed = true;
+                if (method.equals("milled")) {
+                    assertTrue(consumed);
+                    recorded++;
+                }
+            }
+        }
+        assertEquals(1, recorded);
+        for (MethodNode m : node.methods) for (AbstractInsnNode i : m.instructions.toArray()) {
+            if (i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("getResults"))
+                ((MethodInsnNode)i).name = "unknown";
+        }
+        byte[] changed = write(node);
+        assertSame(changed, hook.transform(null, MillingTransformer.MILL, changed));
+    }
 }

@@ -28,5 +28,7 @@
   "ftbquests.task.questweft_create.satisfied_panels": "Create • Satisfied factory panels",
   "ftbquests.task.questweft_create.belt_pressing": "Create • Belt press operations",
   "ftbquests.task.questweft_create.filling": "Create • Successful spout fills",
-  "ftbquests.task.questweft_create.unpacking": "Create • Accepted nonempty unpacking operations"
+  "ftbquests.task.questweft_create.unpacking": "Create • Accepted nonempty unpacking operations",
+  "ftbquests.task.questweft_create.draining": "Create • Successful item drain operations",
+  "ftbquests.task.questweft_create.deploying": "Create • Deployer belt operations"
 }

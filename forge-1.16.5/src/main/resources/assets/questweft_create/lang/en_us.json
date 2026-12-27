@@ -16,5 +16,8 @@
   "ftbquests.task.questweft_create.utilization": "Create • Network utilization (%)",
   "ftbquests.task.questweft_create.members": "Create • Network members",
   "ftbquests.task.questweft_create.moving_blocks": "Create • Blocks on a turning bearing",
-  "ftbquests.task.questweft_create.belt_pressing": "Create • Belt press operations"
+  "ftbquests.task.questweft_create.belt_pressing": "Create • Belt press operations",
+  "ftbquests.task.questweft_create.draining": "Create • Successful item drain operations",
+  "ftbquests.task.questweft_create.deploying": "Create • Deployer belt operations",
+  "ftbquests.task.questweft_create.filling": "Create • Successful spout fills"
 }

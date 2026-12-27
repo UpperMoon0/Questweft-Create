@@ -23,7 +23,7 @@ class CommitPointsTest {
     private void check(MethodNode method, String... expected) {
         List<String> actual = new ArrayList<>();
         for (AbstractInsnNode insn : method.instructions.toArray()) {
-            if (insn.getOpcode() == Opcodes.RETURN || insn.getOpcode() == Opcodes.ARETURN) actual.add("return");
+            if (insn.getOpcode() == Opcodes.RETURN || insn.getOpcode() == Opcodes.ARETURN || insn.getOpcode() == Opcodes.IRETURN) actual.add("return");
             if (insn instanceof MethodInsnNode) {
                 String name = ((MethodInsnNode)insn).name;
                 if (Arrays.asList(expected).contains(name)) actual.add(name);
@@ -64,5 +64,22 @@ class CommitPointsTest {
         check(press, "return", "return", "return", "getRecipe", "return", "applyRecipeOn",
                 "handleProcessingOnItem", "handleProcessingOnItem", "handleProcessingOnItem",
                 "handleProcessingOnItem", "BONK", "return");
+    }
+
+    @Test void deployerActivationFollowsOneOfTwoBeltConversions() throws Exception {
+        check(method("components/deployer/BeltDeployerCallbacks", "activate"), "applyRecipeOn",
+                "handleProcessingOnItem", "handleProcessingOnItem", "sendData", "return");
+    }
+
+    @Test void drainExitsBeforeExecutionOnFullTank() throws Exception {
+        check(method("fluids/actors/ItemDrainTileEntity", "continueProcessing"),
+                "return", "return", "return", "emptyItem", "fill", "return", "return",
+                "emptyItem", "fill", "notifyUpdate", "return");
+    }
+
+    @Test void spoutEarlyExitsPrecedeFilling() throws Exception {
+        check(method("fluids/actors/SpoutTileEntity", "whenItemHeld"),
+                "return", "return", "return", "return", "return", "notifyUpdate", "return",
+                "fillItem", "handleProcessingOnItem", "setFluid", "notifyUpdate", "return");
     }
 }
