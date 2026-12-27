@@ -1,0 +1,32 @@
+# Questweft Create for Forge 1.12.2
+
+Use the unofficial [Create Legacy 0.2.0a](https://modrinth.com/mod/create-legacy/version/FLd6AfVl) build with MelonLib 1.2, MysticalLib 1.13.0 and client-side CTM 1.0.2.31. Both sides need Questweft 0.0.1, this adapter, Forge 14.23.5.2864, FTB Quests 1202.9.0.15, FTBLib 5.4.7.2 and Item Filters 1.0.4.2. Newer snapshots changed packages and the kinetic implementation. This adapter accepts only the verified stable API version.
+
+## Authoring
+
+Right-click your placed wheel with the Questweft Linker. In FTB Quests choose **Working water wheel**, MINIMUM 1, duration 6000. The wheel must generate rotation and turn continuously for five minutes at 20 TPS. For several linked generators choose LINKED, SUM and **Generator capacity (SU)**. One legacy water wheel with liquid underneath has a rating of 256 SU. A valid furnace flywheel rates 16,384 SU. Capacity alone does not establish rotation under load.
+
+All task IDs start with `questweft_create:`. Leave filter blank or specify an exact block registry ID. Metadata variants share one registry ID.
+
+| Task | Reading |
+| --- | --- |
+| rpm | Magnitude of local shaft speed in whole RPM |
+| positive_rpm, negative_rpm | Magnitude in the specified direction, zero in the other direction |
+| turning | 1 when the component has nonzero speed |
+| generator_rpm | Absolute generated speed in whole RPM |
+| generated_su | Absolute generated RPM times the local capacity multiplier |
+| consumed_su | Absolute actual RPM times the component's impact multiplier |
+| water_wheel, flywheel | 1 when this generator has nonzero generated and actual rotation |
+| bearing | 1 for an assembled rotating bearing |
+| press_motion | 1 when press stroke progress is positive and the drive is turning |
+| burner_ticks | Remaining fuel ticks, excluding locked burners |
+
+Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. The adapter has no network stress total, overstress flag, processing completion, trains or package tasks. Use separate targets for local consumption and capacity.
+
+## Development
+
+Run `./gradlew --max-workers=1 build` here with JDK 8. The standalone build uses Gradle 5.6.4, ForgeGradle 3.0.197, MCP stable 39 and the pinned Questweft Maven artifact from Maven local or `-PcoreRepo=https://your.maven.repository/`. Use the reobfuscated jar in `build/libs`.
+
+The [release-era source](https://github.com/Siepert123/create-legacy/tree/3d154348f256dbea7706e30fd27674c19220091c/create-legacy-mod) provides AbstractTileEntityKinetic.speed, capacityGoggleInfo and stressGoggleInfo. TileEntityWaterWheel and TileEntityFlywheel define generator checks, AbstractTileEntityBearing exposes assembly and TileEntityPress exposes the stroke counter. The released mod annotation adds a client CTM requirement absent in the source's development mode. The binary SHA-256 is `315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288`. Client, server, editor and functioning machine acceptance are pending.
+
+For ForgeGradle development launches, the build selects the official Forge 2864 Side enum and applies FTBLib's access rules. The normal mod jar includes neither the Forge enum nor dependency access rules.

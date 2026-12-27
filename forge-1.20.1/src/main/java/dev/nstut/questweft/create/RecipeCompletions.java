@@ -1,0 +1,63 @@
+package dev.nstut.questweft.create;
+
+import dev.nstut.questweft.api.Processing;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+
+/** Create discards the recipe holder for milling and basin operations. Resolve by object identity. */
+public final class RecipeCompletions {
+    public static final String MILL = "questweft_create:milling";
+    public static final String MIX = "questweft_create:mixing";
+    public static final String COMPACT = "questweft_create:compacting";
+    public static final String CRUSH = "questweft_create:crushing";
+    public static final String PRESS = "questweft_create:world_pressing";
+
+    private static final Map<Recipe<?>, ResourceLocation> IDS = new IdentityHashMap<>();
+
+    static void register() {
+        Processing.register(MILL, "minecraft:item/wheat");
+        Processing.register(MIX, "minecraft:item/bowl");
+        Processing.register(COMPACT, "minecraft:item/brick");
+        Processing.register(CRUSH, "minecraft:item/flint");
+        Processing.register(PRESS, "minecraft:item/iron_nugget");
+    }
+
+    static void listen() {
+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent event) -> index(event.getServer()));
+        MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {
+            if (event.getPlayer() == null) index(event.getPlayerList().getServer());
+        });
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> IDS.clear());
+    }
+
+    private static void index(MinecraftServer server) {
+        IDS.clear();
+        for (var holder : server.getRecipeManager().getRecipes()) {
+            var value = holder;
+            // Duplicate value objects cannot identify which holder actually matched.
+            IDS.put(value, IDS.containsKey(value) ? null : holder.getId());
+        }
+    }
+
+    public static void complete(BlockEntity machine, String task, Recipe<?> recipe, ItemStack input) {
+        if (!(machine.getLevel() instanceof ServerLevel)) return;
+        ResourceLocation id = IDS.get(recipe);
+        if (id != null) record(machine, task, id, input);
+    }
+
+    public static void record(BlockEntity machine, String task, ResourceLocation id, ItemStack input) {
+        if (machine.getLevel() instanceof ServerLevel && !machine.isRemoved()) {
+            Processing.record(machine, task, new Object(), id, input, ItemStack.EMPTY);
+        }
+    }
+}

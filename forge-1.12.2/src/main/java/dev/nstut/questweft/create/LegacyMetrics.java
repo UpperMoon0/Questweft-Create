@@ -1,0 +1,68 @@
+package dev.nstut.questweft.create;
+
+import com.feed_the_beast.ftbquests.quest.task.TaskType;
+import com.melonstudios.createlegacy.tileentity.*;
+import com.melonstudios.createlegacy.tileentity.abstractions.AbstractTileEntityBearing;
+import com.melonstudios.createlegacy.tileentity.abstractions.AbstractTileEntityKinetic;
+import dev.nstut.questweft.api.Metrics;
+import java.util.function.ToLongFunction;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+@Mod(modid = LegacyMetrics.ID, name = "Questweft Create", acceptedMinecraftVersions = "[1.12.2]",
+        dependencies = "required-after:questweft@[0.0.1,);required-after:create@[0.2.0a];required-after:ftbquests")
+@Mod.EventBusSubscriber(modid = LegacyMetrics.ID)
+public final class LegacyMetrics {
+    static final String ID = "questweft_create";
+
+    @SubscribeEvent
+    public static void register(RegistryEvent.Register<TaskType> event) {
+        kinetic(event, "rpm", t -> Rotation.rpm(t.speed(), 0));
+        kinetic(event, "positive_rpm", t -> Rotation.rpm(t.speed(), 1));
+        kinetic(event, "negative_rpm", t -> Rotation.rpm(t.speed(), -1));
+        kinetic(event, "turning", t -> t.speed() == 0 ? 0 : 1);
+        kinetic(event, "generator_rpm", t -> generator(t) ? Rotation.rpm(t.generatedRPM(), 0) : -1);
+        kinetic(event, "generated_su", t -> generator(t)
+                ? Rotation.stress(t.generatedRPM(), t.generatedSUMarkiplier()) : -1);
+        kinetic(event, "consumed_su", t -> t instanceof TileEntityFan && !neighbors(t) ? -1
+                : Rotation.stress(t.speed(), t.consumedStressMarkiplier()));
+        kinetic(event, "water_wheel", t -> t instanceof TileEntityWaterWheel
+                ? (t.generatedRPM() != 0 && t.speed() != 0 ? 1 : 0) : -1);
+        kinetic(event, "flywheel", t -> t instanceof TileEntityFlywheel && neighbors(t)
+                ? (t.generatedRPM() != 0 && t.speed() != 0 ? 1 : 0) : -1);
+        kinetic(event, "bearing", t -> t instanceof AbstractTileEntityBearing
+                ? (((AbstractTileEntityBearing)t).isAssembled() && t.speed() != 0 ? 1 : 0) : -1);
+        kinetic(event, "press_motion", t -> t instanceof TileEntityPress
+                ? (((TileEntityPress)t).getProgress() > 0 && t.speed() != 0 ? 1 : 0) : -1);
+        Metrics.register(event, ID + ":burner_ticks", "minecraft:items/blaze_powder", (tile, filter) -> {
+            if (!(tile instanceof TileEntityBlazeBurner) || !matches(tile, filter)) return -1;
+            TileEntityBlazeBurner burner = (TileEntityBlazeBurner)tile;
+            return burner.isLockedState() ? -1 : Math.max(0, burner.getTicksRemaining());
+        });
+    }
+
+    private static boolean generator(AbstractTileEntityKinetic tile) {
+        if (tile instanceof TileEntityFlywheel || tile instanceof TileEntityFan) return neighbors(tile);
+        return tile instanceof TileEntityWaterWheel || tile instanceof TileEntityHandCrank;
+    }
+
+    // Legacy flywheels read the furnace three blocks away. Avoid touching unloaded neighbors.
+    private static boolean neighbors(TileEntity tile) {
+        return tile.getWorld().isAreaLoaded(tile.getPos(), 3, false);
+    }
+
+    private static boolean matches(TileEntity tile, String filter) {
+        return filter.isEmpty() || filter.equals(String.valueOf(tile.getBlockType().getRegistryName()));
+    }
+
+    private static void kinetic(RegistryEvent.Register<TaskType> event, String name,
+                                ToLongFunction<AbstractTileEntityKinetic> read) {
+        Metrics.register(event, ID + ":" + name, "minecraft:items/compass_16", (tile, filter) -> {
+            if (!(tile instanceof AbstractTileEntityKinetic) || !matches(tile, filter)) return -1;
+            AbstractTileEntityKinetic kinetic = (AbstractTileEntityKinetic)tile;
+            return Float.isFinite(kinetic.speed()) ? read.applyAsLong(kinetic) : -1;
+        });
+    }
+}

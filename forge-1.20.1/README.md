@@ -1,0 +1,17 @@
+# Questweft Create for Forge 1.20.1
+
+This development target uses Java 17, Forge 47.4.21, Create 6.0.8-289, MixinExtras Forge 0.4.1 and Questweft 0.0.1. Install the [matching core and FTB dependencies](https://github.com/UpperMoon0/Questweft/tree/feat/initial-implementation/forge-1.20.1) on both sides.
+
+Use the full Forge distribution of Create. The build compiles against the slim artifact, Ponder 1.0.91, Flywheel 1.0.5 and Registrate MC1.20-1.3.3. Recipe IDs come from the matched Forge recipe. The kinetic network and local machine scopes follow the main task reference.
+
+Use the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) to select team links, dimension, area, radius or claims. Read the [task reference](../README.md) for units and supported operations.
+
+Build and publish the Forge core to Maven Local once. Then run the following from this directory.
+
+```sh
+../gradlew build -PquestweftMaven="file://$HOME/.m2/repository"
+```
+
+Dedicated server and combined pack acceptance remain necessary before release.
+
+The combined development server verified a creative motor at exactly 16 RPM. Run the core GameTests with `-Pacceptance -PstoragePack -PallIntegrations` after publishing the matching adapters locally. Recipe attribution on this Forge build still needs in-game testing.

@@ -1,0 +1,12 @@
+ftbquests.task.questweft_create.rpm=Rotation speed (RPM)
+ftbquests.task.questweft_create.positive_rpm=Positive rotation (RPM)
+ftbquests.task.questweft_create.negative_rpm=Negative rotation (RPM)
+ftbquests.task.questweft_create.turning=Turning kinetic component
+ftbquests.task.questweft_create.generator_rpm=Generator speed (RPM)
+ftbquests.task.questweft_create.generated_su=Generator capacity (SU)
+ftbquests.task.questweft_create.consumed_su=Local stress impact (SU)
+ftbquests.task.questweft_create.water_wheel=Working water wheel
+ftbquests.task.questweft_create.flywheel=Powered furnace flywheel
+ftbquests.task.questweft_create.bearing=Turning assembled bearing
+ftbquests.task.questweft_create.press_motion=Mechanical press stroke
+ftbquests.task.questweft_create.burner_ticks=Blaze burner fuel ticks
