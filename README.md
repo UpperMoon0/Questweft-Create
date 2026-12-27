@@ -88,3 +88,7 @@ Add read-only probes in `QuestweftCreate`, provide a corresponding translation a
 
 
 For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The fixture checks task registration. Team credit and the graphical editor still require separate acceptance tests.
+
+### What consecutive ticks measure
+
+A streak follows the bound block entity. If its network splits, merges or changes identity while that same endpoint continues to meet the condition, the streak can continue. Losing the endpoint, replacing the block entity or observing a failed condition breaks the streak. Use this duration for service at a location. It cannot certify that the same network remained intact.
