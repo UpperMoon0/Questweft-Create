@@ -14,6 +14,9 @@ All task IDs start with `questweft_create:`. Leave filter blank or specify an ex
 | positive_rpm, negative_rpm | Magnitude in the specified direction, zero in the other direction |
 | turning | 1 when the component has nonzero speed |
 | generator_rpm | Absolute generated speed in whole RPM |
+| capacity, stress, spare_capacity | Shared finite network supply, demand and unused capacity in whole SU |
+| utilization | Demand as a whole percentage of positive finite capacity, including overload above 100% |
+| members, overstressed | Shared network member count and actual overload flag |
 | generated_su | Absolute generated RPM times the local capacity multiplier |
 | consumed_su | Absolute actual RPM times the component's impact multiplier |
 | water_wheel, flywheel | 1 when this generator has nonzero generated and actual rotation |
@@ -21,7 +24,11 @@ All task IDs start with `questweft_create:`. Leave filter blank or specify an ex
 | press_motion | 1 when press stroke progress is positive and the drive is turning |
 | burner_ticks | Remaining fuel ticks, excluding locked burners |
 
-Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. The adapter has no network stress total, overstress flag, trains or package tasks. Use separate targets for local consumption and capacity.
+Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. Use `capacity` for network supply and `generated_su` for one generator. A linked network contributes once even with multiple endpoints. A reading requires an upstream network update in the current tick after subscription. Disconnected machines cannot provide stale totals. Infinite sources disable finite capacity, spare capacity and utilization readings. The backport has no trains or packages.
+
+## Fan operations
+
+Link the fan and use `washing` or `cooking`. Pass the air current through water or a cooking catalyst to a depot with a valid input. The backport uses furnace recipes for cooking. It has no separate smoking, blasting or working haunting modes. One depot conversion counts once regardless of stack size. An output filter selects the first nonempty result. Leave recipe blank. Empty rolls and loose items do not qualify.
 
 ## Milling
 

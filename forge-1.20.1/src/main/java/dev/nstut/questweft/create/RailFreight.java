@@ -5,6 +5,7 @@ import com.simibubi.create.content.logistics.packagePort.postbox.PostboxBlockEnt
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Processing;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,7 +24,10 @@ public final class RailFreight {
     private static final Map<Carriage, RailLedger<ItemStack>> loads = new WeakHashMap<>();
     private static final Map<PostboxBlockEntity, Map<Integer, Receipt>> receipts = new WeakHashMap<>();
 
+    private static final String DELIVERY = "questweft_create:rail_delivery";
+
     static void register() {
+        Processing.registerSurrender(DELIVERY, "minecraft:item/chest_minecart");
         Metrics.register("questweft_create:rail_packages", "minecraft:item/minecart",
             (target, filter) -> retained(target, filter, true));
         Metrics.register("questweft_create:rail_items", "minecraft:item/chest_minecart",
@@ -67,10 +71,35 @@ public final class RailFreight {
             if (ledger.empty()) loads.remove(carriage);
             var delivered = box.inventory.getStackInSlot(to);
             if (accepted && ItemStack.matches(stack, delivered)) {
+                if (surrender(station, box, to, delivered)) return;
                 receipts.computeIfAbsent(box, key -> new HashMap<>())
                     .put(to, new Receipt(station.id, new WeakReference<>(delivered), delivered.copy()));
             }
         }
+    }
+
+    // Both the sender and the receiving station must explicitly opt in. A route wildcard
+    // is insufficient to authorize consumption. Retained-stock objectives stay separate.
+    private static boolean surrender(GlobalStation station, PostboxBlockEntity box, int slot, ItemStack delivered) {
+        var port = station.connectedPorts.get(box.getBlockPos());
+        if (port == null || !RailLedger.orderAddress(PackageItem.getAddress(delivered), port.address)) return false;
+        var contents = PackageItem.getContents(delivered);
+        ItemStack offered = ItemStack.EMPTY;
+        for (int i = 0; i < contents.getSlots(); i++) {
+            ItemStack part = contents.getStackInSlot(i);
+            if (part.isEmpty()) continue;
+            if (PackageItem.isPackage(part) || part.getCount() > part.getMaxStackSize()) return false;
+            if (offered.isEmpty()) offered = part.copy();
+            else if (ItemStack.isSameItemSameTags(offered, part)) offered.grow(part.getCount());
+            else return false;
+        }
+        if (offered.isEmpty()) return false;
+        return Processing.surrender(box, DELIVERY, new Object(), offered, () -> {
+            if (!connected(box, station) || box.inventory.getStackInSlot(slot) != delivered) return false;
+            box.inventory.setStackInSlot(slot, ItemStack.EMPTY);
+            box.setChanged(); // Refresh Create's offline mail mirror as well as the block.
+            return true;
+        });
     }
 
     public static void changed(PostboxBlockEntity box) {

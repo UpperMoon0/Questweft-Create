@@ -11,6 +11,18 @@ class RailLedgerTest {
     private final RailLedger<StringBuilder> ledger = new RailLedger<>();
     private final StringBuilder parcel = new StringBuilder("bread");
 
+    @Test void onlyExplicitLiteralOrderAddressesCanConsumeFreight() {
+        String order = "questweft:foundry_2-b";
+        assertTrue(RailLedger.orderAddress(order, order));
+        for (String unsafe : new String[]{"*", "questweft:", "questweft:*", "questweft:out?", "foundry",
+                "questweft:a b", "questweft:Upper", "questweft:" + "a".repeat(33), null}) {
+            assertFalse(RailLedger.orderAddress(unsafe, unsafe));
+            assertFalse(RailLedger.orderAddress(unsafe, order));
+            assertFalse(RailLedger.orderAddress(order, unsafe));
+        }
+        assertFalse(RailLedger.orderAddress(order, "questweft:other"));
+    }
+
     private void load() {
         ledger.dispatched(3, train, source, parcel, new StringBuilder(parcel));
     }

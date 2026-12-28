@@ -8,7 +8,7 @@ import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 @IFMLLoadingPlugin.SortingIndex(1001)
 @IFMLLoadingPlugin.TransformerExclusions("dev.nstut.questweft.create.coremod.")
 public final class PressPlugin implements IFMLLoadingPlugin {
-    public String[] getASMTransformerClass() { return new String[]{PressTransformer.class.getName(), MillingTransformer.class.getName()}; }
+    public String[] getASMTransformerClass() { return new String[]{PressTransformer.class.getName(), MillingTransformer.class.getName(), FanTransformer.class.getName(), NetworkTransformer.class.getName()}; }
     public String getModContainerClass() { return null; }
     public String getSetupClass() { return null; }
     public void injectData(Map<String, Object> data) {}

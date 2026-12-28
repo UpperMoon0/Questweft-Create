@@ -20,8 +20,16 @@ public final class LegacyMetrics {
     @SubscribeEvent
     public static void register(RegistryEvent.Register<TaskType> event) {
         dev.nstut.questweft.api.Processing.register(event, ID + ":milling", "minecraft:items/wheat");
+        dev.nstut.questweft.api.Processing.register(event, ID + ":washing", "minecraft:items/bucket_water");
+        dev.nstut.questweft.api.Processing.register(event, ID + ":cooking", "minecraft:items/beef_cooked");
         dev.nstut.questweft.api.Processing.register(event, ID + ":world_pressing", "minecraft:items/iron_ingot");
         dev.nstut.questweft.api.Processing.register(event, ID + ":depot_pressing", "minecraft:items/iron_ingot");
+        network(event, "capacity", s -> s.capacity);
+        network(event, "stress", s -> s.stress);
+        network(event, "spare_capacity", s -> s.spare);
+        network(event, "utilization", s -> s.utilization);
+        network(event, "members", s -> s.members);
+        network(event, "overstressed", s -> s.overloaded);
         kinetic(event, "rpm", t -> Rotation.rpm(t.speed(), 0));
         kinetic(event, "positive_rpm", t -> Rotation.rpm(t.speed(), 1));
         kinetic(event, "negative_rpm", t -> Rotation.rpm(t.speed(), -1));
@@ -58,6 +66,15 @@ public final class LegacyMetrics {
 
     private static boolean matches(TileEntity tile, String filter) {
         return filter.isEmpty() || filter.equals(String.valueOf(tile.getBlockType().getRegistryName()));
+    }
+
+    private static void network(RegistryEvent.Register<TaskType> event, String name,
+                                ToLongFunction<Networks.Snapshot> read) {
+        Metrics.register(event, ID + ":" + name, "minecraft:items/compass_16", (tile, filter) -> {
+            if (!(tile instanceof AbstractTileEntityKinetic) || !matches(tile, filter)) return -1;
+            Networks.Snapshot state = Networks.request(tile);
+            return state == null ? -1 : read.applyAsLong(state);
+        }, Networks::request);
     }
 
     private static void kinetic(RegistryEvent.Register<TaskType> event, String name,

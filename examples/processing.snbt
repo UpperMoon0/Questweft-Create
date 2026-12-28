@@ -76,5 +76,12 @@
       threshold: 2L
       comparison: "MINIMUM"
     }
+    {
+      id: "310A01000001010B"
+      type: "questweft_create:rail_delivery"
+      scope: "SINGLE"
+      output: "minecraft:bread"
+      count: 5000L
+    }
   ]
 }

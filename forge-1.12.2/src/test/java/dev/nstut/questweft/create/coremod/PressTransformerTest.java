@@ -94,4 +94,64 @@ public class PressTransformerTest {
         byte[] changed = write(node);
         assertSame(changed, hook.transform(null, MillingTransformer.MILL, changed));
     }
+
+    @Test public void bothFanBranchesRequireOutputAndCommittedDepotClear() throws Exception {
+        FanTransformer hook = new FanTransformer();
+        ClassNode node = new ClassNode();
+        try (InputStream in = getClass().getResourceAsStream("/" + FanTransformer.AIR.replace('.', '/') + ".class")) {
+            new ClassReader(in).accept(node, 0);
+        }
+        byte[] before = write(node);
+        byte[] after = hook.transform(null, FanTransformer.AIR, before);
+        assertNotSame(before, after);
+        assertSame(after, hook.transform(null, FanTransformer.AIR, after));
+        ClassNode instrumented = new ClassNode();
+        new ClassReader(after).accept(instrumented, 0);
+        int captures = 0, clears = 0, credits = 0;
+        for (MethodNode m : instrumented.methods) if (m.name.equals("depotFunc")) {
+            new Analyzer<>(new BasicVerifier()).analyze(instrumented.name, m);
+            for (AbstractInsnNode i : m.instructions.toArray()) if (i instanceof MethodInsnNode) {
+                String method = ((MethodInsnNode)i).name;
+                if (method.equals("capture")) captures++;
+                if (method.equals("setStack")) assertEquals(++clears, captures);
+                if (method.equals("fanned")) assertEquals(++credits, clears);
+            }
+        }
+        assertEquals(2, credits);
+        for (MethodNode m : node.methods) for (AbstractInsnNode i : m.instructions.toArray()) {
+            if (i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("setOutput"))
+                ((MethodInsnNode)i).name = "unknown";
+        }
+        byte[] changed = write(node);
+        assertSame(changed, hook.transform(null, FanTransformer.AIR, changed));
+    }
+
+    @Test public void networkSnapshotRequiresAllThreePhasesInOrder() throws Exception {
+        NetworkTransformer hook = new NetworkTransformer();
+        ClassNode node = new ClassNode();
+        String name = NetworkTransformer.CONTEXT;
+        try (InputStream in = getClass().getResourceAsStream("/" + name.replace('.', '/') + ".class")) {
+            new ClassReader(in).accept(node, 0);
+        }
+        byte[] before = write(node);
+        byte[] after = hook.transform(null, name, before);
+        assertNotSame(before, after);
+        assertSame(after, hook.transform(null, name, after));
+        ClassNode instrumented = new ClassNode();
+        new ClassReader(after).accept(instrumented, 0);
+        int phase = 0;
+        for (MethodNode m : instrumented.methods) if (m.name.equals("start")) {
+            new Analyzer<>(new BasicVerifier()).analyze(instrumented.name, m);
+            for (AbstractInsnNode i : m.instructions.toArray()) if (i instanceof MethodInsnNode) {
+                assertEquals(++phase == 4 ? "completed" : "phase" + phase, ((MethodInsnNode)i).name);
+            }
+        }
+        assertEquals(4, phase);
+        for (MethodNode m : node.methods) for (AbstractInsnNode i : m.instructions.toArray()) {
+            if (i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("phase3"))
+                ((MethodInsnNode)i).name = "unknown";
+        }
+        byte[] changed = write(node);
+        assertSame(changed, hook.transform(null, name, changed));
+    }
 }

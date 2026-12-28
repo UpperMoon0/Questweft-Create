@@ -18,6 +18,15 @@ public final class PressCredit {
             Processing.record(mill, LegacyMetrics.ID + ":milling", new Object(), null, input, ItemStack.EMPTY);
     }
 
+    public static void fanned(TileEntity fan, int catalyst, TileEntityDepot depot, ItemStack input) {
+        if (fan.getWorld() == null || fan.getWorld().isRemote || fan.getWorld() != depot.getWorld()
+                || catalyst < 0 || catalyst > 1 || input.isEmpty() || !depot.getStack().isEmpty()) return;
+        ItemStack output = depot.getOutput();
+        if (output.isEmpty()) output = depot.getOutput2();
+        if (!output.isEmpty()) Processing.record(fan, LegacyMetrics.ID + (catalyst == 0 ? ":washing" : ":cooking"),
+                new Object(), null, input, capture(output));
+    }
+
     public static void finish(TileEntity press, ItemStack input, Object destination, boolean accepted) {
         if (!accepted || input.isEmpty() || press.getWorld() == null || press.getWorld().isRemote) return;
         boolean ground = destination instanceof EntityItem;

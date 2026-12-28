@@ -6,7 +6,7 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | --- | --- | --- | --- | --- |
 | rpm, positive_rpm, negative_rpm, turning, generator_rpm | ✓ | ✓ | ✓ | ✓ |
 | generated_su, consumed_su, water_wheel, flywheel, bearing, press_motion, burner_ticks | ✓ | — | — | — |
-| capacity, stress, spare_capacity, utilization, members, overstressed | — | ✓ | ✓ | ✓ |
+| capacity, stress, spare_capacity, utilization, members, overstressed | ✓ | ✓ | ✓ | ✓ |
 | moving_blocks | — | ✓ | ✓ | ✓ |
 | steam_rpm, boiler_level, attached_engines, pressurized_faces | — | — | ✓ | ✓ |
 | docked_carriages, stock_link, queued_batches, satisfied_panels | — | — | ✓ | ✓ |
@@ -16,12 +16,14 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | belt_pressing (includes depots), mixing, compacting, crushing | — | ✓ | ✓ | ✓ |
 | deploying, filling, draining | — | ✓ | ✓ | ✓ |
 | mechanical_crafting, sequenced_assembly | — | ✓ | ✓ | ✓ |
-| washing, smoking, blasting | — | ✓ | ✓ | ✓ |
+| washing | ✓ | ✓ | ✓ | ✓ |
+| cooking | ✓ | — | — | — |
+| smoking, blasting | — | ✓ | ✓ | ✓ |
 | haunting | — | — | ✓ | ✓ |
-| rail_packages, rail_items | — | — | ✓ | ✓ |
+| rail_packages, rail_items, rail_delivery | — | — | ✓ | ✓ |
 | package_pickup, unpacking | — | — | ✓ | ✓ |
 
-The stable 1.12.2 backport uses local stress multipliers and different machines. A sum of linked generator capacities cannot establish whether the network is overloaded. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
+The stable 1.12.2 backport exposes both local multipliers and live network totals. Choose `overstressed` for the network flag. The fan supports depot washing and a combined furnace cooking mode. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
 
 ## Write a processing quest
 
@@ -33,11 +35,13 @@ Use the [task fragments](../examples/processing.snbt) as editor examples. They u
 4. **Filling station**. Link a spout and use empty buckets as input and water buckets as output. Ten successful fills meet the example goal. Generic container filling and draining expose no unique recipe identifier to these callbacks. Leave their recipe filters blank.
 
 5. **Precision mechanisms**. Link every final deployer and select `sequenced_assembly`. Filter the output to `create:precision_mechanism`. The operation requires the actual final nonempty roll to survive into a supported machine callback. Intermediate steps cannot count, and the output filter excludes scrap. A final operation can advance both an assembly and a machine task if both were already available. Put the machine task after the assembly in a sequential quest to require a separate operation. An optional recipe ID refers to the parent assembly. The input filter refers to the last transitional item. A bulk press counts one operation using the first result. Supported endings are deployer, belt or depot press, and spout. Loose world pressing and copied or replaced outputs cannot prove identity here.
-6. **Smokehouse**. Set `smoking` input `minecraft:beef` and output `minecraft:cooked_beef`. Link the encased fan. A batch of two beef converted together counts as one operation. Ground and transported items qualify. A fan that starts exposure but does not finish conversion earns no credit. Leave recipe blank. The 1.16.5 fan has no haunting type.
+6. **Smokehouse**. Set `smoking` input `minecraft:beef` and output `minecraft:cooked_beef`. Link the encased fan. A batch of two beef converted together counts as one operation. Ground and transported items qualify. A fan that starts exposure but does not finish conversion earns no credit. Leave recipe blank. The 1.16.5 fan has no haunting type. On 1.12.2 choose `cooking` and place the beef on a depot.
 7. **Terminal crafter**. Choose `mechanical_crafting` with an output filter. Link the final crafter where the pattern is assembled. An intermediate crafter that forwards ingredients gives no credit. Regular recipes enabled by Create also qualify. Leave input and recipe blank.
 8. **Outbound parcels**. Choose `package_pickup` on a receiving automation system's source packager. The packager must actually release a package through its item handler. Queuing and simulated extraction do not count. Repeated circulation can operate this task. For an inbound unpack, link the destination and choose `unpacking`.
 9. **The morning train**. Link the receiving railway postbox. Choose `rail_items`, a minimum of 64 and a filter of `minecraft:bread`. Keep the shipment there for 200 ticks. To require two different packages containing bread, use `rail_packages` with a threshold of 2. See [railway freight](../README.md#railway-freight) for endpoint and restart requirements.
 
-A filling and draining loop can repeatedly operate the same containers. Use these tasks to measure machine operation only. For a stored reserve, use the core stock task. A deployer step never proves final assembly completion. Rail freight verifies an origin and destination with carriage movement between them. It cannot establish net delivery, the exact path taken or a running total of unique shipments.
+10. **Bakery delivery contract**. Select `rail_delivery`, SINGLE, output `minecraft:bread`, count 5000. Link the receiving postbox. Set its address and the parcel address to `questweft:bakery`. Send bread only. **Each accepted package is permanently consumed.** Use 78 packages of 64 and a final package of 8. Avoid overlapping orders on the same postbox. Excess parcels stay in the postbox and need a new trip to qualify later.
+
+A filling and draining loop can repeatedly operate the same containers. Use these tasks to measure machine operation only. For a stored reserve, use the core stock task. A deployer step never proves final assembly completion. Rail freight verifies an origin and destination with carriage movement between them. Only `rail_delivery` counts cumulative surrendered items. None of the rail tasks certify the exact path or who packed the box.
 
 Run `python3 tools/check_tasks.py` from the repository root to check the matrix against all four English language files and verify unique IDs and known types in the examples.

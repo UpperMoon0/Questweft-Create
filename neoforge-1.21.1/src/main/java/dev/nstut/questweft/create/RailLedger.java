@@ -8,6 +8,13 @@ import java.util.function.BiPredicate;
 
 /** One pending, single-use proof per occupied carriage slot. */
 final class RailLedger<T> {
+    private static final java.util.regex.Pattern CONSENT =
+        java.util.regex.Pattern.compile("questweft:[a-z0-9_-]{1,32}");
+
+    static boolean orderAddress(String address, String destination) {
+        return address != null && address.equals(destination) && CONSENT.matcher(address).matches();
+    }
+
     record Endpoint(UUID station, Object postbox) {}
     private record Load<T>(UUID train, Endpoint source, long departure, WeakReference<T> parcel, T copy) {}
     private final Map<Integer, Load<T>> loads = new HashMap<>();

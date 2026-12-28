@@ -2,6 +2,9 @@
 
 ## 0.0.1 (unreleased)
 
+- Added cumulative rail delivery contracts with explicit address consent on both Create 6 versions and a scheduled train test on NeoForge.
+- Added shared kinetic network measurements and depot fan washing and cooking on Create Legacy.
+
 - Added twenty Create state measurements for kinetics, bearings, steam, trains and factory gauges.
 - Added server completion hooks for milling, mixing, compacting, crushing and pressing loose items.
 - Added optional tier RPM and crank worker tasks.
