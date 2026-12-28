@@ -148,4 +148,11 @@ class CommitPointsTest {
         assertEquals(2, tokens.size());
         assertEquals(tokens.get(0), tokens.get(1));
     }
+
+    @Test void sawRecipeLocalSurvivesUntilOutputCommit() throws Exception {
+        MethodNode saw = method("components/saw/SawTileEntity", "applyRecipe");
+        check(saw, "getRecipes", "return", "clear", "rollResults", "setStackInSlot", "return");
+        assertTrue(saw.localVariables.stream().anyMatch(v -> v.index == 1 && v.desc.equals("Ljava/util/List;")));
+        assertTrue(saw.localVariables.stream().anyMatch(v -> v.index == 2 && v.desc.equals("Lnet/minecraft/item/crafting/IRecipe;")));
+    }
 }

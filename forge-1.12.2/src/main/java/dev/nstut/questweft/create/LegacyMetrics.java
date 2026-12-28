@@ -20,6 +20,7 @@ public final class LegacyMetrics {
     @SubscribeEvent
     public static void register(RegistryEvent.Register<TaskType> event) {
         dev.nstut.questweft.api.Processing.register(event, ID + ":milling", "minecraft:items/wheat");
+        dev.nstut.questweft.api.Processing.register(event, ID + ":cutting", "minecraft:items/iron_axe");
         dev.nstut.questweft.api.Processing.register(event, ID + ":washing", "minecraft:items/bucket_water");
         dev.nstut.questweft.api.Processing.register(event, ID + ":cooking", "minecraft:items/beef_cooked");
         dev.nstut.questweft.api.Processing.register(event, ID + ":world_pressing", "minecraft:items/iron_ingot");

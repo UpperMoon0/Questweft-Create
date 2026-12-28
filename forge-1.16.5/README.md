@@ -9,6 +9,11 @@ The native tasks support team links and the core detection scopes. This target r
 - `questweft_create:negative_rpm`
 - `questweft_create:turning`
 - `questweft_create:generator_rpm`
+- `questweft_create:generated_su`
+- `questweft_create:consumed_su`
+- `questweft_create:water_wheel`
+- `questweft_create:bearing`
+- `questweft_create:windmill`
 - `questweft_create:overstressed`
 - `questweft_create:capacity`
 - `questweft_create:stress`
@@ -16,7 +21,7 @@ The native tasks support team links and the core detection scopes. This target r
 - `questweft_create:utilization`
 - `questweft_create:members`
 
-For five minutes of capacity choose capacity, threshold 16384 SU, duration 6000 ticks and minimum comparison. Link multiple shafts on the same network and the network still counts once. Only the shaft measurements are local. Enter a block ID to restrict eligible endpoints. A capacity reading alone can qualify while overstressed. Add a turning task when operation is required.
+For five minutes of capacity choose capacity, threshold 16384 SU, duration 6000 ticks and minimum comparison. Link multiple shafts on the same network and the network still counts once. The shaft, generator, water wheel and bearing checks are local. Choose `generated_su` for source capacity or `consumed_su` for the load at theoretical speed. Choose `water_wheel` for a turning source wheel, `bearing` for a moving assembly or `windmill` for a generating windmill with an unstalled moving assembly. Enter a block ID to restrict eligible endpoints. A capacity reading alone can qualify while overstressed. Add a turning task when operation is required.
 
 The read-only 0.3.2g adapter uses the cached currentCapacity and currentStress fields in KineticNetwork and the existing TorquePropagator networks map. Create includes retained unloaded contributions in this snapshot. Incompatible fields disable the network tasks. No recalculation or new network creation is requested.
 
@@ -27,6 +32,7 @@ Choose a completed operation in the editor, link the operating machine and set t
 | Task | Link | Item filters |
 | --- | --- | --- |
 | `milling` | Millstone | Input |
+| `cutting` | Upward-facing mechanical saw | Input and first retained output. Each consumed batch counts once. A failed roll may count as work with no output filter. |
 | `mixing` | Mechanical mixer | Leave both blank |
 | `compacting` | Mechanical press over basin | Leave both blank |
 | `crushing` | Crushing controller | Input |

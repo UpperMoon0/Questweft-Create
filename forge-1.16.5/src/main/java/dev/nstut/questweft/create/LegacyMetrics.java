@@ -1,5 +1,9 @@
 package dev.nstut.questweft.create;
 
+import com.simibubi.create.content.contraptions.components.waterwheel.WaterWheelTileEntity;
+import com.simibubi.create.content.contraptions.components.structureMovement.bearing.WindmillBearingTileEntity;
+import com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity;
+
 import com.simibubi.create.content.contraptions.KineticNetwork;
 import com.simibubi.create.content.contraptions.TorquePropagator;
 import java.lang.reflect.Field;
@@ -29,20 +33,19 @@ public final class LegacyMetrics {
     }
 
     private static void register() {
-        for (String operation : new String[]{"milling", "mixing", "compacting", "crushing", "world_pressing", "belt_pressing",
+        for (String operation : new String[]{"milling", "cutting", "mixing", "compacting", "crushing", "world_pressing", "belt_pressing",
                 "deploying", "filling", "draining", "mechanical_crafting",
                 "sequenced_assembly", "washing", "smoking", "blasting"})
             dev.nstut.questweft.api.Processing.register(ID + ":" + operation, "minecraft:item/iron_ingot");
-        local("moving_blocks", t -> {
-            if (!(t instanceof com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity)) return -1;
-            com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity bearing =
-                    (com.simibubi.create.content.contraptions.components.structureMovement.bearing.MechanicalBearingTileEntity)t;
-            com.simibubi.create.content.contraptions.components.structureMovement.ControlledContraptionEntity assembly =
-                    ((dev.nstut.questweft.create.mixin.BearingSnapshot)t).questweft$assembly();
-            return bearing.isRunning() && t.getSpeed() != 0 && assembly != null && assembly.isAlive()
-                    && !assembly.isStalled() && assembly.getContraption() != null
-                    ? assembly.getContraption().getBlocks().size() : 0;
-        });
+        local("moving_blocks", LegacyMetrics::movingBlocks);
+        local("bearing", t -> t instanceof MechanicalBearingTileEntity ? (movingBlocks(t) > 0 ? 1 : 0) : -1);
+        local("windmill", t -> t instanceof WindmillBearingTileEntity
+                ? (movingBlocks(t) > 0 && t.getGeneratedSpeed() != 0 ? 1 : 0) : -1);
+        local("water_wheel", t -> t instanceof WaterWheelTileEntity
+                ? (t.getGeneratedSpeed() != 0 && t.getSpeed() != 0 ? 1 : 0) : -1);
+        local("generated_su", t -> localStress(t, true));
+        local("consumed_su", t -> localStress(t, false));
+
         local("rpm", t -> Math.abs((long)t.getSpeed()));
         local("positive_rpm", t -> Math.max(0, (long)t.getSpeed()));
         local("negative_rpm", t -> Math.max(0, -(long)t.getSpeed()));
@@ -109,5 +112,23 @@ public final class LegacyMetrics {
             KineticTileEntity kinetic = (KineticTileEntity) tile;
             return kinetic.hasNetwork() && !kinetic.networkDirty ? probe.applyAsLong(kinetic) : -1;
         });
+    }
+
+    private static long movingBlocks(KineticTileEntity t) {
+        if (!(t instanceof MechanicalBearingTileEntity)) return -1;
+        MechanicalBearingTileEntity bearing =
+                (MechanicalBearingTileEntity)t;
+        com.simibubi.create.content.contraptions.components.structureMovement.ControlledContraptionEntity assembly =
+                ((dev.nstut.questweft.create.mixin.BearingSnapshot)t).questweft$assembly();
+        return bearing.isRunning() && t.getSpeed() != 0 && assembly != null && assembly.isAlive()
+                && !assembly.isStalled() && assembly.getContraption() != null
+                ? assembly.getContraption().getBlocks().size() : 0;
+    }
+
+    // Use the network's committed member coefficients without creating or recalculating a network.
+    private static long localStress(KineticTileEntity tile, boolean supply) {
+        KineticNetwork snapshot = network(tile);
+        if (snapshot == null || supply && !snapshot.sources.containsKey(tile)) return -1;
+        return Units.whole(supply ? snapshot.getActualCapacityOf(tile) : snapshot.getActualStressOf(tile));
     }
 }

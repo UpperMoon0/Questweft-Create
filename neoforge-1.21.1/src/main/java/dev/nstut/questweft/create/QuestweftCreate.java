@@ -1,5 +1,9 @@
 package dev.nstut.questweft.create;
 
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
+import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity;
+import com.simibubi.create.content.kinetics.KineticNetwork;
+
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
@@ -52,12 +56,15 @@ public final class QuestweftCreate {
         network("utilization", "comparator", n -> Units.utilization(n.questweft$stress(), n.questweft$capacity()));
         network("members", "chain", KineticSnapshot::questweft$size);
 
-        task("moving_blocks", "stick", MechanicalBearingBlockEntity.class, bearing -> {
-            var moved = bearing.getMovedContraption();
-            if (!bearing.isRunning() || bearing.getSpeed() == 0 || moved == null || !moved.isAlive()
-                    || moved.isStalled() || moved.getContraption() == null) return 0;
-            return moved.getContraption().getBlocks().size();
-        });
+        kinetic("moving_blocks", "stick", QuestweftCreate::movingBlocks);
+        kinetic("bearing", "stick", t -> t instanceof MechanicalBearingBlockEntity ? (movingBlocks(t) > 0 ? 1 : 0) : -1);
+        kinetic("windmill", "white_wool", t -> t instanceof WindmillBearingBlockEntity
+                ? (movingBlocks(t) > 0 && t.getGeneratedSpeed() != 0 ? 1 : 0) : -1);
+        kinetic("water_wheel", "water_bucket", t -> t instanceof WaterWheelBlockEntity
+                ? (t.getGeneratedSpeed() != 0 && t.getSpeed() != 0 ? 1 : 0) : -1);
+        kinetic("generated_su", "gold_ingot", t -> localStress(t, true));
+        kinetic("consumed_su", "iron_pickaxe", t -> localStress(t, false));
+
         task("steam_rpm", "blaze_rod", PoweredShaftBlockEntity.class, shaft ->
             shaft.enginePos != null && shaft.engineEfficiency > 0 && shaft.getSpeed() != 0
                 ? Units.whole(Math.abs(shaft.getGeneratedSpeed())) : 0);
@@ -133,5 +140,20 @@ public final class QuestweftCreate {
                     target.getBlockState().getBlock()).toString())) return -1;
             return measure.applyAsLong(type.cast(target));
         }, identity);
+    }
+
+    private static long movingBlocks(KineticBlockEntity t) {
+        if (!(t instanceof MechanicalBearingBlockEntity bearing)) return -1;
+        var moved = bearing.getMovedContraption();
+        if (!bearing.isRunning() || bearing.getSpeed() == 0 || moved == null || !moved.isAlive()
+                || moved.isStalled() || moved.getContraption() == null) return 0;
+        return moved.getContraption().getBlocks().size();
+    }
+
+    // Use the network's committed member coefficients without creating or recalculating a network.
+    static long localStress(KineticBlockEntity tile, boolean supply) {
+        KineticNetwork snapshot = (KineticNetwork) networkIdentity(tile);
+        if (snapshot == null || supply && !snapshot.sources.containsKey(tile)) return -1;
+        return Units.whole(supply ? snapshot.getActualCapacityOf(tile) : snapshot.getActualStressOf(tile));
     }
 }

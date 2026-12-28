@@ -13,6 +13,12 @@ public final class PressCredit {
         return copy;
     }
 
+    public static void cut(TileEntity saw, ItemStack input, EntityItem result, boolean accepted) {
+        if (accepted && !input.isEmpty() && saw.getWorld() != null && !saw.getWorld().isRemote
+                && !result.isDead && !result.getItem().isEmpty())
+            Processing.record(saw, LegacyMetrics.ID + ":cutting", new Object(), null, input, capture(result.getItem()));
+    }
+
     public static void milled(TileEntity mill, ItemStack input) {
         if (!input.isEmpty() && mill.getWorld() != null && !mill.getWorld().isRemote)
             Processing.record(mill, LegacyMetrics.ID + ":milling", new Object(), null, input, ItemStack.EMPTY);

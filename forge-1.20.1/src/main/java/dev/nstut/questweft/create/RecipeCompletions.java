@@ -35,6 +35,7 @@ public final class RecipeCompletions {
         Processing.register("questweft_create:blasting", "minecraft:item/blaze_powder");
         Processing.register("questweft_create:smoking", "minecraft:item/coal");
         Processing.register("questweft_create:haunting", "minecraft:item/bone");
+        Processing.register("questweft_create:cutting", "minecraft:item/iron_axe");
         Processing.register(MILL, "minecraft:item/wheat");
         Processing.register(MIX, "minecraft:item/bowl");
         Processing.register(COMPACT, "minecraft:item/brick");

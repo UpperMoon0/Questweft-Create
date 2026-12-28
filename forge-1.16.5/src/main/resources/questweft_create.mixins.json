@@ -6,6 +6,7 @@
   "mixins": [
     "BearingSnapshot",
     "MillstoneCompletion",
+    "SawCompletion",
     "BasinCompletion",
     "CrushingCompletion",
     "BeltCompletion",

@@ -63,6 +63,8 @@ Task IDs below use the `questweft_create` namespace. Numeric tasks compare **who
 | `turning` | 1 when turning and meeting the minimum rotation requirement, otherwise 0. This says nothing about recipe inputs. |
 | `overstressed` | 1 when Create marks the network overloaded, otherwise 0. |
 | `generator_rpm` | Absolute generated speed of a turning source. Filter by `create:water_wheel` or `create:windmill_bearing`. |
+| `generated_su`, `consumed_su` | This component's contribution to capacity or stress. Create computes load at theoretical speed, even under overload. Non-sources have no supply reading. |
+| `water_wheel`, `windmill`, `bearing` | One per operating device. A wheel must generate and turn. A windmill must generate and carry a live turning assembly. A bearing requires a moving, unstalled assembly. |
 | `capacity`, `stress`, `spare_capacity` | Network SU capacity, load and nonnegative difference. Capacity can remain positive during overload. |
 | `utilization` | Load divided by capacity as a percentage. May exceed 100. Zero capacity makes it unavailable. |
 | `members` | Create's network size, including transmission blocks and unloaded members retained in its snapshot. |
@@ -103,6 +105,7 @@ Choose a count and optional recipe ID. The task credits one successful machine o
 | Task | Bind to | Item filters |
 | --- | --- | --- |
 | `milling` | Millstone | Input |
+| `cutting` | Upward-facing mechanical saw | Input and first retained output. Each consumed batch counts once. A failed roll may count as work with no output filter. |
 | `mixing` | Mechanical mixer above a basin | Neither |
 | `compacting` | Mechanical press above a basin | Neither |
 | `crushing` | Controller between crushing wheels | Input, one batch per operation including milling fallback |
@@ -116,6 +119,8 @@ Choose a count and optional recipe ID. The task credits one successful machine o
 | `washing`, `smoking`, `blasting`, `haunting` | Encased fan producing the conversion | Input and first nonempty result |
 | `package_pickup` | Outgoing packager | Package item ID only |
 | `unpacking` | Receiving packager | Package item ID only, leave output and recipe blank |
+
+For cutting on Create 6, opening packages earns nothing. An ingredient with a crafting remainder disables output matching because the returned container can occupy the first slot. On 1.21.1, cutting reads the selected recipe holder directly, including generated steps.
 
 Leave unsupported filters empty. A filter with no corresponding item never matches. Mixing, compacting and milling require the active recipe to have a unique object identity in the server recipe manager. Generated or stale recipes with no mapping are excluded. A sequenced press step may report the parent recipe ID. It counts a **step**, never an entire assembly.
 
@@ -136,7 +141,7 @@ Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinne
 Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. A fourth accessor reads the active network registry. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
 
 
-For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The seven fixtures also check team isolation with temporary FTB team data, package pickup and unpacking, drain retries, the two pressing stages of a sturdy sheet, an oak log craft and a fan smoking beef. The rail test supplies station docking and skips entity spawning. It runs both postbox transfers with a mounted barrel, moves a carriage along a straight track edge and checks that identical manual deposits earn no credit. A second rail fixture starts a scheduled train at the origin with a supplied conductor flag. Create navigates, stops at the destination and transfers the mail. Only the eligible bread order consumes a parcel. Mixed contents, wildcard addresses, excess quantities and manual deposits stay in the postbox. The assembly fixture seeds the intermediate item, the crafter restores an assembled grid and the fan fixture supplies rotation and accelerates air-current ticks. These checks exercise actual Create processing without constructing an entire production line. Full multiplayer, editor and the other processing types still need acceptance testing.
+For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The saw fixture selects shafts with the saw's filter, supplies rotation and shortens processing time. It checks one operation for six shafts, no second credit on the next tick and no credit for an invalid input or a package containing a shaft. The eight fixtures also check team isolation with temporary FTB team data, package pickup and unpacking, drain retries, the two pressing stages of a sturdy sheet, an oak log craft and a fan smoking beef. The rail test supplies station docking and skips entity spawning. It runs both postbox transfers with a mounted barrel, moves a carriage along a straight track edge and checks that identical manual deposits earn no credit. A second rail fixture starts a scheduled train at the origin with a supplied conductor flag. Create navigates, stops at the destination and transfers the mail. Only the eligible bread order consumes a parcel. Mixed contents, wildcard addresses, excess quantities and manual deposits stay in the postbox. The assembly fixture seeds the intermediate item, the crafter restores an assembled grid and the fan fixture supplies rotation and accelerates air-current ticks. These checks exercise actual Create processing without constructing an entire production line. Full multiplayer, editor and the other processing types still need acceptance testing.
 
 ### What consecutive ticks measure
 

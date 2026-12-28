@@ -154,4 +154,36 @@ public class PressTransformerTest {
         byte[] changed = write(node);
         assertSame(changed, hook.transform(null, name, changed));
     }
+    @Test public void pinnedSawVerifiesAndFailsClosedIfDebitChanges() throws Exception {
+        String name = SawTransformer.BLOCK;
+        SawTransformer hook = new SawTransformer();
+        ClassNode node = new ClassNode();
+        try (InputStream in = getClass().getResourceAsStream("/" + name.replace('.', '/') + ".class")) {
+            new ClassReader(in).accept(node, 0);
+        }
+        byte[] before = write(node);
+        byte[] after = hook.transform(null, name, before);
+        assertNotSame(before, after);
+        assertSame(after, hook.transform(null, name, after));
+        ClassNode checked = new ClassNode();
+        new ClassReader(after).accept(checked, 0);
+        int hooks = 0;
+        for (MethodNode method : checked.methods) {
+            new Analyzer<>(new BasicVerifier()).analyze(checked.name, method);
+            for (AbstractInsnNode i : method.instructions.toArray()) if (i instanceof MethodInsnNode) {
+                MethodInsnNode call = (MethodInsnNode)i;
+                if (call.name.equals("cut")) {
+                    assertEquals(Opcodes.ILOAD, i.getPrevious().getOpcode());
+                    hooks++;
+                }
+            }
+        }
+        assertEquals(1, hooks);
+        for (MethodNode method : node.methods) for (AbstractInsnNode i : method.instructions.toArray()) {
+            if (i instanceof MethodInsnNode && ((MethodInsnNode)i).name.equals("increaseIndex"))
+                ((MethodInsnNode)i).name = "changed";
+        }
+        byte[] changed = write(node);
+        assertSame(changed, hook.transform(null, name, changed));
+    }
 }

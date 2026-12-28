@@ -197,4 +197,13 @@ class CommitPointsTest {
         assertEquals(2, tokens.size());
         assertEquals(tokens.get(0), tokens.get(1));
     }
+
+    @Test void sawPackageAndNoRecipeBypassFinalReturn() throws IOException {
+        var saw = read("kinetics/saw/SawBlockEntity", "applyRecipe");
+        assertEquals(List.of("clear", "setStackInSlot", "return", "getRecipes", "return", "clear",
+                "rollResults", "setStackInSlot", "award", "return"),
+                trace(saw, "clear", "setStackInSlot", "getRecipes", "rollResults", "award"));
+        assertTrue(saw.localVariables.stream().anyMatch(v -> v.index == 1 && v.desc.equals("Lnet/minecraft/world/item/ItemStack;")));
+        assertEquals(1, saw.localVariables.stream().filter(v -> v.desc.equals("Lnet/minecraft/world/item/crafting/Recipe;")).count());
+    }
 }

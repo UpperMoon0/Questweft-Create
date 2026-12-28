@@ -21,3 +21,4 @@ ftbquests.task.questweft_create.spare_capacity=Create • Spare network capacity
 ftbquests.task.questweft_create.utilization=Create • Network utilization (%)
 ftbquests.task.questweft_create.members=Create • Network members
 ftbquests.task.questweft_create.overstressed=Create • Overstressed network
+ftbquests.task.questweft_create.cutting=Create • Mechanical saw batches

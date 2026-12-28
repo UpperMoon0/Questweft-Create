@@ -5,13 +5,15 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | Task IDs | 1.12.2 Legacy | 1.16.5 | 1.20.1 | 1.21.1 |
 | --- | --- | --- | --- | --- |
 | rpm, positive_rpm, negative_rpm, turning, generator_rpm | ✓ | ✓ | ✓ | ✓ |
-| generated_su, consumed_su, water_wheel, flywheel, bearing, press_motion, burner_ticks | ✓ | — | — | — |
+| generated_su, consumed_su, water_wheel, bearing | ✓ | ✓ | ✓ | ✓ |
+| windmill | — | ✓ | ✓ | ✓ |
+| flywheel, press_motion, burner_ticks | ✓ | — | — | — |
 | capacity, stress, spare_capacity, utilization, members, overstressed | ✓ | ✓ | ✓ | ✓ |
 | moving_blocks | — | ✓ | ✓ | ✓ |
 | steam_rpm, boiler_level, attached_engines, pressurized_faces | — | — | ✓ | ✓ |
 | docked_carriages, stock_link, queued_batches, satisfied_panels | — | — | ✓ | ✓ |
 | crank_workers, tier_rpm (optional extensions) | — | — | ✓ | ✓ |
-| milling, world_pressing | ✓ | ✓ | ✓ | ✓ |
+| milling, cutting, world_pressing | ✓ | ✓ | ✓ | ✓ |
 | depot_pressing | ✓ | — | — | — |
 | belt_pressing (includes depots), mixing, compacting, crushing | — | ✓ | ✓ | ✓ |
 | deploying, filling, draining | — | ✓ | ✓ | ✓ |
@@ -24,6 +26,10 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | package_pickup, unpacking | — | — | ✓ | ✓ |
 
 The stable 1.12.2 backport exposes both local multipliers and live network totals. Choose `overstressed` for the network flag. The fan supports depot washing and a combined furnace cooking mode. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
+
+## Saw a stack
+
+Use `cutting` on a linked mechanical saw. On Create 6 set the saw's filter to shafts. The machine cycles between several valid alloy recipes otherwise. In the quest editor set the recipe to `create:cutting/andesite_alloy` and output to `create:shaft`. One alloy yields six shafts and earns one operation. A bulk batch also earns one operation. An invalid ingredient or a package containing shafts earns nothing. Leave output blank for recipes with crafting remainders. On the backport, feed items by hand and leave recipe blank.
 
 ## Write a processing quest
 

@@ -70,7 +70,11 @@ public final class MillstoneGameTest {
                     || !mill.outputInv.getStackInSlot(0).is(AllItems.WHEAT_FLOUR.get())) {
                 helper.fail("The powered mill did not consume wheat and produce flour");
             }
-            var source = level.getBlockEntity(motor);
+            var source = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(motor);
+            helper.assertTrue(QuestweftCreate.localStress(source, true) == Units.whole(network.questweft$capacity())
+                            && QuestweftCreate.localStress(mill, false) == Units.whole(network.questweft$stress())
+                            && QuestweftCreate.localStress(mill, true) == -1,
+                    "Local motor capacity or mill stress differs from the two-block network");
             for (String name : new String[]{"capacity", "stress", "spare_capacity", "utilization", "members", "overstressed"}) {
                 var metric = ResourceLocation.parse("questweft_create:" + name);
                 var scope = Metrics.identity(metric, mill);
@@ -500,6 +504,58 @@ public final class MillstoneGameTest {
         } finally {
             bind(level.getServer(), owner.getTeamId(), null);
             task.deleteSelf();
+        }
+        helper.succeed();
+    }
+    @GameTest(template = "empty")
+    public static void mechanicalSaw(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var data = file.getOrCreateTeamData(UUID.randomUUID());
+        var other = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(51801, new Chapter(51802, file, new ChapterGroup(51803, file)));
+        var cutting = operation(helper, quest, 51804, "cutting", "create:shaft", "create:cutting/andesite_alloy");
+        var all = operation(helper, quest, 51805, "cutting", "", "");
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        try {
+            level.setBlock(pos, AllBlocks.MECHANICAL_SAW.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.UP), 3);
+            var saw = (com.simibubi.create.content.kinetics.saw.SawBlockEntity) level.getBlockEntity(pos);
+            bind(level.getServer(), data.getTeamId(), saw);
+            // First-tick kinetic validation clears speed on isolated tile entities.
+            // Let it run before driving the saw, then use Create's actual recipe and inventory code.
+            saw.tick();
+            // Alloy has multiple cutting recipes, so select shafts with the saw’s native filter.
+            saw.getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour.TYPE)
+                    .setFilter(new ItemStack(AllBlocks.SHAFT.get()));
+            var stacks = List.of(new ItemStack(Items.BREAD), PackageItem.containing(
+                    List.of(new ItemStack(AllBlocks.SHAFT.get()))), new ItemStack(AllItems.ANDESITE_ALLOY.get()));
+            for (int i = 0; i < stacks.size(); i++) {
+                saw.setSpeed(128);
+                saw.inventory.clear();
+                saw.inventory.setStackInSlot(0, stacks.get(i));
+                saw.start(stacks.get(i));
+                saw.inventory.remainingTime = 1;
+                saw.tick();
+                saw.tick();
+                helper.assertTrue(saw.inventory.appliedRecipe, "Saw did not reach its processing tick");
+                if (i == 0) helper.assertTrue(saw.inventory.getStackInSlot(0).is(Items.BREAD), "Invalid input lost");
+                if (i == 1) helper.assertTrue(saw.inventory.getStackInSlot(1).is(AllBlocks.SHAFT.get().asItem()),
+                        "Package did not unpack");
+                int expected = i == 2 ? 1 : 0;
+                helper.assertTrue(data.getProgress(cutting) == expected && data.getProgress(all) == expected,
+                        "Invalid saw credit at step " + i + " filtered=" + data.getProgress(cutting)
+                                + " all=" + data.getProgress(all) + " input=" + saw.inventory.getStackInSlot(0)
+                                + " result=" + saw.inventory.getStackInSlot(1) + " speed=" + saw.getSpeed());
+                helper.assertTrue(other.getProgress(all) == 0, "Saw operation escaped its team");
+            }
+            var product = saw.inventory.getStackInSlot(1);
+            helper.assertTrue(product.is(AllBlocks.SHAFT.get().asItem()) && product.getCount() == 6, "Incorrect saw yield");
+            System.out.println("Questweft saw recipe, package bypass and no-match passed");
+        } finally {
+            bind(level.getServer(), data.getTeamId(), null);
+            cutting.deleteSelf();
+            all.deleteSelf();
         }
         helper.succeed();
     }

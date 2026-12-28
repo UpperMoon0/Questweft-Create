@@ -1,4 +1,10 @@
 {
+  "ftbquests.task.questweft_create.generated_su": "Create • Generator capacity (SU)",
+  "ftbquests.task.questweft_create.consumed_su": "Create • Local stress impact (SU)",
+  "ftbquests.task.questweft_create.water_wheel": "Create • Working water wheel",
+  "ftbquests.task.questweft_create.windmill": "Create • Working windmill",
+  "ftbquests.task.questweft_create.bearing": "Create • Turning assembled bearing",
+  "ftbquests.task.questweft_create.cutting": "Create • Mechanical saw batches",
   "ftbquests.task.questweft_create.milling": "Create • Millstone operations",
   "ftbquests.task.questweft_create.mixing": "Create • Mixer operations",
   "ftbquests.task.questweft_create.compacting": "Create • Basin compactions",

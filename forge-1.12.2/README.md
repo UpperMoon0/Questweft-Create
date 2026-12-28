@@ -30,6 +30,10 @@ Generator measurements support water wheels, hand cranks, fans and furnace flywh
 
 Link the fan and use `washing` or `cooking`. Pass the air current through water or a cooking catalyst to a depot with a valid input. The backport uses furnace recipes for cooking. It has no separate smoking, blasting or working haunting modes. One depot conversion counts once regardless of stack size. An output filter selects the first nonempty result. Leave recipe blank. Empty rolls and loose items do not qualify.
 
+## Cutting
+
+Link a mechanical saw, turn it in the positive direction at 64 RPM or faster, then right-click it with a valid ingredient. Choose `cutting`, input and optionally output. Leave the recipe ID empty. The backport processes one input per player interaction and credits the linked team when the result spawns and the saw consumes the input. A cancelled spawn can still cost the input upstream. It earns no credit.
+
 ## Milling
 
 Link a millstone and select **Millstone operations** (`milling`). Filter by input item and leave output and recipe blank. The backport rolls up to three results before consuming one input. A completed roll counts once even when no output appears. Item pickup and output transfers never count. See the [task matrix](../docs/tasks.md).

@@ -1,6 +1,15 @@
 {
   tasks: [
     {
+      id: "310A0100000101EF"
+      type: "questweft_create:cutting"
+      scope: "SINGLE"
+      input: "create:andesite_alloy"
+      output: "create:shaft"
+      recipe: "create:cutting/andesite_alloy"
+      count: 10L
+    }
+    {
       id: "310A010000010101"
       type: "questweft_create:milling"
       scope: "LINKED"
