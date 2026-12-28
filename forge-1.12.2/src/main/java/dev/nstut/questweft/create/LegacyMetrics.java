@@ -74,7 +74,7 @@ public final class LegacyMetrics {
             if (!(tile instanceof AbstractTileEntityKinetic) || !matches(tile, filter)) return -1;
             Networks.Snapshot state = Networks.request(tile);
             return state == null ? -1 : read.applyAsLong(state);
-        }, Networks::request);
+        }, Networks::identity);
     }
 
     private static void kinetic(RegistryEvent.Register<TaskType> event, String name,

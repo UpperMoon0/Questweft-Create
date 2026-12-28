@@ -1,6 +1,7 @@
 package dev.nstut.questweft.create;
 
 import com.melonstudios.createapi.network.NetworkContext;
+import java.lang.ref.WeakReference;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -16,7 +17,10 @@ public final class Networks {
 
         Snapshot request(long tick) {
             requested = tick;
-            return snapshot != null && snapshot.tick == tick ? snapshot : null;
+            // FTB's player tick is before this dimension's tile updates in World.updateEntities.
+            // A dimension already ticked this frame may have a current result instead.
+            return snapshot != null && (snapshot.tick == tick
+                    || tick > snapshot.tick && snapshot.tick == tick - 1) ? snapshot : null;
         }
 
         boolean active(long tick) {
@@ -24,12 +28,36 @@ public final class Networks {
         }
     }
 
+    /** Compare the observed members by instance. The upstream map uses tile keys. */
+    static final class Topology {
+        private final WeakReference<?>[] members;
+
+        Topology(Map<?, ?> machines) {
+            members = new WeakReference<?>[machines.size()];
+            int index = 0;
+            for (Object machine : machines.keySet()) members[index++] = new WeakReference<>(machine);
+        }
+
+        boolean matches(Map<?, ?> machines) {
+            if (machines.size() != members.length) return false;
+            for (WeakReference<?> member : members) {
+                Object tile = member.get();
+                if (tile == null || !machines.containsKey(tile)) return false;
+            }
+            return true;
+        }
+    }
+
     static final class Snapshot {
+        final Topology identity;
         final long tick, capacity, stress, spare, utilization, members, overloaded;
 
-        Snapshot(long tick, double supplied, double used, boolean infinite, boolean overloaded, int members) {
+        Snapshot(long tick, double supplied, double used, boolean infinite, boolean overloaded,
+                 Map<?, ?> machines, Snapshot prior) {
+            identity = prior != null && (prior.tick == tick || prior.tick == tick - 1)
+                    && prior.identity.matches(machines) ? prior.identity : new Topology(machines);
             this.tick = tick;
-            this.members = members;
+            this.members = machines.size();
             this.overloaded = overloaded ? 1 : 0;
             capacity = infinite ? -1 : Units.whole(supplied);
             stress = Units.whole(used);
@@ -42,11 +70,17 @@ public final class Networks {
         return WATCHED.computeIfAbsent(tile, t -> new Watch()).request(tile.getWorld().getTotalWorldTime());
     }
 
+    static Object identity(TileEntity tile) {
+        Snapshot state = request(tile);
+        return state == null ? null : state.identity;
+    }
+
     public static void completed(NetworkContext context, Map<?, ?> machines) {
         if (context.getWorld().isRemote || WATCHED.isEmpty()) return;
         long tick = context.getWorld().getTotalWorldTime();
-        Snapshot shared = null;
-        // Avoid walking a whole factory when only a few endpoints have active subscribers.
+        java.util.ArrayList<Watch> targets = null;
+        Snapshot prior = null;
+        // Only compare membership once per observed network and never for unobserved networks.
         boolean subscriptionsFirst = WATCHED.size() < machines.size();
         Iterator<?> keys = (subscriptionsFirst ? WATCHED : machines).keySet().iterator();
         while (keys.hasNext()) {
@@ -59,9 +93,15 @@ public final class Networks {
                 else WATCHED.remove(machine);
                 continue;
             }
-            if (shared == null) shared = new Snapshot(tick, context.totalSU(), context.consumedSU(),
-                    context.hasInfiniteSU(), context.overstressed(), machines.size());
-            watch.snapshot = shared;
+            if (targets == null) targets = new java.util.ArrayList<>();
+            targets.add(watch);
+            // A newly linked probe must not reset existing observers of the same group.
+            if (watch.snapshot != null && (prior == null || watch.snapshot.tick > prior.tick))
+                prior = watch.snapshot;
         }
+        if (targets == null) return;
+        Snapshot shared = new Snapshot(tick, context.totalSU(), context.consumedSU(),
+                context.hasInfiniteSU(), context.overstressed(), machines, prior);
+        for (Watch watch : targets) watch.snapshot = shared;
     }
 }

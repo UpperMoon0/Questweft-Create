@@ -24,7 +24,7 @@ All task IDs start with `questweft_create:`. Leave filter blank or specify an ex
 | press_motion | 1 when press stroke progress is positive and the drive is turning |
 | burner_ticks | Remaining fuel ticks, excluding locked burners |
 
-Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. Use `capacity` for network supply and `generated_su` for one generator. A linked network contributes once even with multiple endpoints. A reading requires an upstream network update in the current tick after subscription. Disconnected machines cannot provide stale totals. Infinite sources disable finite capacity, spare capacity and utilization readings. The backport has no trains or packages.
+Generator measurements support water wheels, hand cranks, fans and furnace flywheels. Flywheels and fans require their three-block neighborhood loaded to avoid loading chunks during checks. Readings round down to whole units. Press motion cannot establish recipe completion. Use `capacity` for network supply and `generated_su` for one generator. A linked network contributes once even with multiple endpoints. A reading requires a recent network update after subscription. Infinite sources disable finite capacity, spare capacity and utilization readings. The backport has no trains or packages.
 
 ## Fan operations
 
@@ -33,6 +33,10 @@ Link the fan and use `washing` or `cooking`. Pass the air current through water 
 ## Milling
 
 Link a millstone and select **Millstone operations** (`milling`). Filter by input item and leave output and recipe blank. The backport rolls up to three results before consuming one input. A completed roll counts once even when no output appears. Item pickup and output transfers never count. See the [task matrix](../docs/tasks.md).
+
+## Network timing
+
+A generator reports its completed network calculation once it runs. The first subscription waits for that calculation. FTB Quests can sample before tile updates, so the reading may be one tick old. Older values expire. Linking two components in the same network counts the network once. Splits, merges and replaced members restart timed network conditions.
 
 ## Press operations
 
