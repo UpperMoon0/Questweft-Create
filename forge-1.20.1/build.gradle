@@ -99,8 +99,8 @@ if (providers.gradleProperty('createGameTests').isPresent()) {
         }
         doLast {
             if (!log.isFile() || log.lastModified() < started ||
-                    !log.getText('UTF-8').contains('All 1 required tests passed')) {
-                throw new GradleException("Missing successful scheduled train result in ${log}")
+                    !log.getText('UTF-8').contains('All 2 required tests passed')) {
+                throw new GradleException("Missing successful scheduled train and saw results in ${log}")
             }
         }
     }

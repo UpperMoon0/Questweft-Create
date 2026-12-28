@@ -2,6 +2,8 @@
 
 ## 0.0.1 (unreleased)
 
+- Added opt-in integrated worlds for Create Legacy milling and 0.3.2g cutting. Modern GameTests now exercise full saw timing and assemble a working train with a mounted blaze and a live carriage entity.
+
 - Added mechanical saw operations on all four versions. Added local supply and stress, active water wheels and bearings, and generating windmills from 1.16.5 onward.
 
 - Added cumulative rail delivery contracts with explicit address consent on both Create 6 versions and scheduled train tests on Forge 1.20.1 and NeoForge 1.21.1.

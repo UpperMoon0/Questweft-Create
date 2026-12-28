@@ -80,8 +80,10 @@ tasks.withType(JavaExec).configureEach {
 // ForgeGradle 3 does not apply FMLAT from classpath dependencies in userdev.
 // SRG-named FMLAT fields in development mods also need remapping into MCP names.
 if (gradle.startParameter.taskNames.any { it.endsWith('runClient') || it.endsWith('runServer') }) {
-    def library = configurations.detachedConfiguration(dependencies.create('curse.maven:ftb-library-237167:2985811'))
-    def inputs = [library.singleFile] + fileTree('run/mods').matching { include '*.jar' }.files.sort()
+    def libraries = curseFiles.collect { mod, id ->
+        configurations.detachedConfiguration(dependencies.create("curse.maven:${mod}:${id}")).singleFile
+    }
+    def inputs = libraries + fileTree('run/mods').matching { include '*.jar' }.files.sort()
     def rules = file("$buildDir/devAccess/dependencies_at.cfg")
     rules.parentFile.mkdirs()
     rules.withWriter('UTF-8') { writer ->
@@ -103,5 +105,16 @@ jar.manifest.attributes('FMLCorePlugin': 'dev.nstut.questweft.create.coremod.Pre
 tasks.withType(JavaExec).configureEach {
     if (name == 'runClient' || name == 'runServer') {
         systemProperty 'fml.coreMods.load', 'dev.nstut.questweft.create.coremod.PressPlugin'
+        if (name == 'runClient' && project.hasProperty('createLegacyTest')) {
+            systemProperty 'questweft.createLegacyTest', 'true'
+        }
     }
+}
+
+// This profile creates disposable worlds. Never package or publish its client hooks.
+if (project.hasProperty('createLegacyTest')) {
+    sourceSets.main.java.srcDir 'src/acceptance/java'
+    tasks.withType(Jar).configureEach { enabled = false }
+    tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenRepository).configureEach { enabled = false }
+    tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenLocal).configureEach { enabled = false }
 }

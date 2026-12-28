@@ -21,7 +21,11 @@ minecraft {
             mods { questweft_create { source sourceSets.main } }
         }
         server { arg '--nogui' }
-        client {}
+        client {
+            if (project.hasProperty('createLegacyTest')) {
+                args '--mixin.config', 'questweft.mixins.json'
+            }
+        }
     }
 }
 
@@ -76,3 +80,11 @@ publishing {
     }
 }
 jar.manifest.attributes('MixinConfigs': 'questweft_create.mixins.json')
+
+// This profile creates disposable worlds. Never package or publish its client hooks.
+if (project.hasProperty('createLegacyTest')) {
+    sourceSets.main.java.srcDir 'src/acceptance/java'
+    tasks.withType(Jar).configureEach { enabled = false }
+    tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenRepository).configureEach { enabled = false }
+    tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenLocal).configureEach { enabled = false }
+}

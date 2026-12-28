@@ -1,0 +1,61 @@
+# In-world checks
+
+Build the matching Questweft 0.0.1 core and publish it to Maven Local once. Start each check in a clean development directory with the game assets installed. The test worlds and team data are disposable. Keep these profiles separate from release builds.
+
+## Forge 1.12.2
+
+Use Java 8, Forge 14.23.5.2864, [Create Legacy 0.2.0a](../forge-1.12.2/README.md) and FTB Quests 1202.9.0.15. The legacy client needs a display, which can be Xvfb with software OpenGL.
+
+```sh
+cd forge-1.12.2
+./gradlew -PcreateLegacyTest runClient
+```
+
+[LegacyCreateFixture](../forge-1.12.2/src/acceptance/java/dev/nstut/questweft/LegacyCreateFixture.java) binds a placed millstone to the local player's team. Wool waits in the unpowered mill without progress. The fixture activates the installed hand crank through its normal timer. The real server ticks produce two string for a single milling operation. Removing the crank stops the mill without extra progress.
+
+An integrated client run under Xvfb printed the following marker. The development launcher applied the pinned dependency access rules to the mapped client and loaded both core plugins. We stopped the process after the completion marker while the client was shutting down. This run does not verify a clean client exit or the Gradle launch wrapper.
+
+```text
+QUESTWEFT_CREATE_LEGACY_OK idle, 16 RPM crank, two string, one operation and stopped mill
+```
+
+## Forge 1.16.5
+
+Use Java 8 for Minecraft with Forge 36.2.42, [Create 0.3.2g](../forge-1.16.5/README.md) and FTB Quests 1605.3.7-build.199. Run Gradle with a supported modern JDK and make Java 8 available to its toolchain.
+
+```sh
+cd forge-1.16.5
+../gradlew -PcreateLegacyTest -PquestweftMaven="file://$HOME/.m2/repository" runClient
+```
+
+[LegacySawFixture](../forge-1.16.5/src/acceptance/java/dev/nstut/questweft/LegacySawFixture.java) assembles a motor, shaft and upwards-facing saw and filters for shafts. It breaks and replaces the shaft during cutting, checks no progress while stopped, then checks the result stack, bound team and unrelated team. The pass marker is `QUESTWEFT_CREATE_16_OK`.
+
+## Create 6
+
+| Target | Loader | Create | FTB Quests | Required GameTests passed |
+| --- | --- | --- | --- | --- |
+| [Forge 1.20.1](../forge-1.20.1/src/gameTest/java/dev/nstut/questweft/create/RailGameTest.java) | 47.4.21 | 6.0.8-289 | 2001.4.22 | 2/2 |
+| [NeoForge 1.21.1](../neoforge-1.21.1/src/gameTest/java/dev/nstut/questweft/create/MillstoneGameTest.java) | 21.1.240 | 6.0.10-280 | 2101.1.42 | 9/9 |
+
+Run the following from the repository root. Use JDK 17 for Forge and JDK 21 for NeoForge.
+
+```sh
+(cd forge-1.20.1 && ../gradlew -PquestweftMaven="file://$HOME/.m2/repository" -PcreateGameTests runGameTestServer -x downloadAssets)
+./gradlew -PquestweftMaven="file://$HOME/.m2/repository" -PcreateGameTests :neoforge-1.21.1:runGameTestServer
+```
+
+Both server runs printed these lines.
+
+```text
+Questweft assembled and moved a carriage entity with a blaze conductor
+Questweft scheduled train delivered three bread and preserved ineligible parcels
+Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal, six shafts and one credit passed
+```
+
+- **Cutting** uses a 16 RPM motor. The 200-tick andesite alloy recipe starts normally and pauses on shaft removal. Reconnecting the line produces six shafts and one operation for the bound team. Reversing the motor to −32 RPM verifies the signed speed after reconnection. A separate accelerated NeoForge test checks a package bypass and a recipe miss.
+- **Scheduled rail delivery** places the bogey, attachments, controls, barrel and blaze burner. Create assembles the contraption, detects the conductor and moves the carriage entity. The fixture supplies the initial station and an isolated track graph, then advances Create's train ticks within a bounded loop. It verifies delivery, the surviving entity, rejected parcels, manual deposits and team isolation. This does not cover player-laid rail, chunk transitions or real-time trip interruptions.
+- **Additional NeoForge checks** exercise a powered millstone, an unpacker, a full item drain retry, two pressing stages of a seeded sturdy sheet, a restored crafter grid, accelerated fan smoking and a lower-level postbox test with explicit docking.
+
+## Remaining scope
+
+The [source review](upstreams.md) and [matrix](tasks.md) describe which operations exist per release. Additional gameplay checks are needed for overload and reloading, processing families beyond these fixtures, full assembly lines, working steam and fluid systems, player-built routes, stock links and gauges, optional Create Tiers and Create Horse Power CE, and multiplayer. An unrelated FTB team in these tests is a separate data record. It does not substitute for a second connected client.

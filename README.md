@@ -4,7 +4,7 @@
 
 Add Create engineering goals to the FTB Quests editor. Challenge a team to sustain a 128 RPM mixer, keep a level-nine boiler supplied or dock a train with six carriages.
 
-[Task matrix and examples](docs/tasks.md) · [Source review and version matrix](docs/upstreams.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/UpperMoon0/Questweft-Create/issues) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
+[Task matrix and examples](docs/tasks.md) · [Source review and version matrix](docs/upstreams.md) · [In-world checks](docs/acceptance.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/UpperMoon0/Questweft-Create/issues) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
 
 
 ## Minecraft targets
@@ -35,7 +35,7 @@ This development build targets Minecraft 1.21.1 and NeoForge 21.1.240 with Java 
 | Architectury API | 13.0.11 |
 | Optional Create Tiers / Create Horse Power CE | 0.4.0 / 1.3.2 |
 
-A dedicated NeoForge GameTest verified a powered millstone and its shutdown. Multiplayer, editor and broader machine acceptance remain pending. For Forge 1.12.2, see the [Create Legacy adapter](forge-1.12.2/README.md) for its task list, exact dependencies and kinetic semantics. The [matrix](docs/upstreams.md) covers other targets.
+The [in-world checks](docs/acceptance.md) cover powered processing, shaft interruption and scheduled rail deliveries. Multiplayer, editor and broader machine acceptance remain pending. For Forge 1.12.2, see the [Create Legacy adapter](forge-1.12.2/README.md) for its task list, exact dependencies and kinetic semantics. The [matrix](docs/upstreams.md) covers other targets.
 
 ## Author a quest
 
@@ -141,7 +141,7 @@ Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinne
 Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. A fourth accessor reads the active network registry. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
 
 
-For an isolated server check run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer`. The fixture installs a creative motor beneath a millstone, processes wheat into flour, verifies the speed and stress snapshot, then removes the motor and checks that rotation stops. The saw fixture selects shafts with the saw's filter, supplies rotation and shortens processing time. It checks one operation for six shafts, no second credit on the next tick and no credit for an invalid input or a package containing a shaft. The eight fixtures also check team isolation with temporary FTB team data, package pickup and unpacking, drain retries, the two pressing stages of a sturdy sheet, an oak log craft and a fan smoking beef. The rail test supplies station docking and skips entity spawning. It runs both postbox transfers with a mounted barrel, moves a carriage along a straight track edge and checks that identical manual deposits earn no credit. A second rail fixture starts a scheduled train at the origin with a supplied conductor flag. Create navigates, stops at the destination and transfers the mail. Only the eligible bread order consumes a parcel. Mixed contents, wildcard addresses, excess quantities and manual deposits stay in the postbox. The assembly fixture seeds the intermediate item, the crafter restores an assembled grid and the fan fixture supplies rotation and accelerates air-current ticks. These checks exercise actual Create processing without constructing an entire production line. Full multiplayer, editor and the other processing types still need acceptance testing.
+Run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer` for the isolated NeoForge server checks. The [acceptance guide](docs/acceptance.md) includes Forge instructions and explains which parts of each production line are supplied by the test.
 
 ### What consecutive ticks measure
 

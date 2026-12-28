@@ -48,4 +48,4 @@ Choose a completed operation in the editor, link the operating machine and set t
 
 Version 0.3.2g predates packages, trains, steam boilers and factory gauges. Keep those tasks in newer pack versions. The Mixins target this exact Create build. Recheck the callback tests before changing the dependency.
 
-See the [task matrix and examples](../docs/tasks.md) for input filters and rolling goals.
+See the [powered saw check](../docs/acceptance.md) and [task matrix and examples](../docs/tasks.md) for input filters and rolling goals.
