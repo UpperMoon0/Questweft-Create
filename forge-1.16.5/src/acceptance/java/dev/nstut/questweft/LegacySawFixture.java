@@ -25,7 +25,7 @@ import java.util.UUID;
 /** Test-only integrated world. Let the actual saw inventory advance once per server tick. */
 @Mod.EventBusSubscriber(value = Dist.CLIENT)
 public final class LegacySawFixture {
-    private static boolean started;
+    private static volatile boolean started;
     private static volatile boolean done;
     private static int clientTicks, ticks;
     private static TeamData owner, other;
@@ -97,10 +97,11 @@ public final class LegacySawFixture {
             check(Bindings.of(level.getServer()).bind(owner.uuid, saw), "Failed to bind saw");
         }
         if (ticks == 10) {
-            check(saw.getSpeed() == 16, "Disconnected saw");
+            check(saw.getSpeed() == 16, "Expected 16 RPM but measured " + saw.getSpeed());
             saw.getBehaviour(FilteringBehaviour.TYPE).setFilter(new ItemStack(AllBlocks.SHAFT.get()));
             check(saw.inventory.insertItem(0, new ItemStack(AllItems.ANDESITE_ALLOY.get()), false).isEmpty(), "Input rejected");
-            check(saw.inventory.recipeDuration == 200, "Unexpected recipe duration");
+            check(saw.inventory.recipeDuration == 200, "Unexpected recipe duration " + saw.inventory.recipeDuration);
+            System.out.println("Questweft placed 16 RPM saw and started native 200 tick recipe");
         }
         if (ticks == 30) {
             check(saw.inventory.remainingTime < 200 && saw.inventory.remainingTime > 160, "Saw timer did not advance");
@@ -110,6 +111,7 @@ public final class LegacySawFixture {
         if (ticks == 60) {
             check(saw.getSpeed() == 0 && paused == saw.inventory.remainingTime && owner.getProgress(task) == 0, "Idle credit");
             connect(level);
+            System.out.println("Questweft reconnected idle saw with " + paused + " work remaining");
         }
         ItemStack result = saw.inventory.getStackInSlot(1);
         if (result.getItem() == AllBlocks.SHAFT.get().asItem() && result.getCount() == 6) produced = true;

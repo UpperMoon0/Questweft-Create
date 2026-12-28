@@ -28,7 +28,13 @@ cd forge-1.16.5
 ../gradlew -PcreateLegacyTest -PquestweftMaven="file://$HOME/.m2/repository" runClient
 ```
 
-[LegacySawFixture](../forge-1.16.5/src/acceptance/java/dev/nstut/questweft/LegacySawFixture.java) assembles a motor, shaft and upwards-facing saw and filters for shafts. It breaks and replaces the shaft during cutting, checks no progress while stopped, then checks the result stack, bound team and unrelated team. The pass marker is `QUESTWEFT_CREATE_16_OK`.
+[LegacySawFixture](../forge-1.16.5/src/acceptance/java/dev/nstut/questweft/LegacySawFixture.java) assembles a motor, shaft and upwards-facing saw and filters for shafts. It breaks and replaces the shaft during cutting, checks no progress while stopped, then checks the result stack, bound team and unrelated team. The integrated client running the mapped Forge development classes under Xvfb saved all dimensions and exited with status 0. The run used Forge’s development launcher directly. The Gradle wrapper invocation remains a separate check.
+
+```text
+Questweft placed 16 RPM saw and started native 200 tick recipe
+Questweft reconnected idle saw with 180.0 work remaining
+QUESTWEFT_CREATE_16_OK saw interrupted, resumed, six shafts and one owner credit
+```
 
 ## Create 6
 
