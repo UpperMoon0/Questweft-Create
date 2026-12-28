@@ -80,3 +80,28 @@ publishing {
         }
     }
 }
+
+if (providers.gradleProperty('createGameTests').isPresent()) {
+    sourceSets.main.java.srcDir 'src/gameTest/java'
+    sourceSets.main.resources.srcDir 'src/gameTest/resources'
+    minecraft.runs.create('gameTestServer') {
+        property 'forge.enabledGameTestNamespaces', 'questweft_create'
+    }
+    tasks.withType(Jar).configureEach { enabled = false }
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+        def log = project.file('build/run-gameTestServer/logs/latest.log')
+        long started
+        doFirst {
+            def settings = project.file('build/run-gameTestServer/server.properties')
+            settings.parentFile.mkdirs()
+            if (!settings.exists()) settings.text = "level-type=flat\n"
+            started = System.currentTimeMillis()
+        }
+        doLast {
+            if (!log.isFile() || log.lastModified() < started ||
+                    !log.getText('UTF-8').contains('All 1 required tests passed')) {
+                throw new GradleException("Missing successful scheduled train result in ${log}")
+            }
+        }
+    }
+}

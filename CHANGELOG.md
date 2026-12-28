@@ -2,7 +2,7 @@
 
 ## 0.0.1 (unreleased)
 
-- Added cumulative rail delivery contracts with explicit address consent on both Create 6 versions and a scheduled train test on NeoForge.
+- Added cumulative rail delivery contracts with explicit address consent on both Create 6 versions and scheduled train tests on Forge 1.20.1 and NeoForge 1.21.1.
 - Added shared kinetic network measurements and depot fan washing and cooking on Create Legacy.
 
 - Added twenty Create state measurements for kinetics, bearings, steam, trains and factory gauges.

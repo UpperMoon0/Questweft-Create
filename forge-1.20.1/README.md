@@ -4,7 +4,7 @@ This development target uses Java 17, Forge 47.4.21, Create 6.0.8-289, MixinExtr
 
 Use the full Forge distribution of Create. The build compiles against the slim artifact, Ponder 1.0.91, Flywheel 1.0.5 and Registrate MC1.20-1.3.3. Recipe IDs come from the matched Forge recipe. The kinetic network and local machine scopes follow the main task reference.
 
-Bind the destination postbox for [railway freight](../README.md#railway-freight). Forge uses the same receipt rules as NeoForge. The Forge tests check the upstream bytecode and shipment rules. In-game freight validation on Forge is pending.
+Bind the destination postbox for [railway freight](../README.md#railway-freight). Forge uses the same receipt rules as NeoForge. The Forge tests check the upstream bytecode and shipment rules. The scheduled train fixture uses a real track graph, timetable, carriage storage and destination postbox. It supplies the initial station and conductor flag, and skips carriage entity spawning.
 
 Use the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) to select team links, dimension, area, radius or claims. Read the [task reference](../README.md) for units and supported operations.
 
@@ -12,6 +12,7 @@ Build and publish the Forge core to Maven Local once. Then run the following fro
 
 ```sh
 ../gradlew build -PquestweftMaven="file://$HOME/.m2/repository"
+../gradlew -PcreateGameTests runGameTestServer -x downloadAssets -PquestweftMaven="file://$HOME/.m2/repository"
 ```
 
 Dedicated server and combined pack acceptance remain necessary before release.
