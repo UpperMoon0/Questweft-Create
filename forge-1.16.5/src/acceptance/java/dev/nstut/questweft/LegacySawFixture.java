@@ -7,12 +7,15 @@ import com.simibubi.create.content.contraptions.components.saw.SawTileEntity;
 import com.simibubi.create.foundation.tileEntity.behaviour.filtering.FilteringBehaviour;
 import dev.ftb.mods.ftbquests.quest.*;
 import dev.ftb.mods.ftbquests.quest.task.*;
+import dev.nstut.questweft.api.EditorRules;
+import dev.nstut.questweft.api.Metrics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.MainMenuScreen;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.state.properties.BlockStateProperties;
 import net.minecraft.util.Direction;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.*;
 import net.minecraft.world.server.ServerWorld;
@@ -69,8 +72,8 @@ public final class LegacySawFixture {
         ServerWorld level = (ServerWorld) e.world;
         if (++ticks == 1) {
             ServerQuestFile file = ServerQuestFile.INSTANCE;
-            owner = file.getData(UUID.randomUUID());
-            other = file.getData(UUID.randomUUID());
+            owner = file.getData(new UUID(16, 1));
+            other = file.getData(new UUID(16, 2));
             Chapter chapter = new Chapter(file, file.defaultChapterGroup);
             chapter.id = file.newID();
             chapter.onCreated();
@@ -97,6 +100,10 @@ public final class LegacySawFixture {
             check(Bindings.of(level.getServer()).bind(owner.uuid, saw), "Failed to bind saw");
         }
         if (ticks == 10) {
+            EditorRules.Rule rpm = EditorRules.forMetric(new ResourceLocation("questweft_create:rpm"));
+            check(rpm.problem("create:mechanical_saw").isEmpty() && rpm.problem("create:shaft").isEmpty()
+                    && rpm.problem("minecraft:stone").equals("questweft.editor.kinetic"), "Kinetic target filter");
+            check(Metrics.identity(new ResourceLocation("questweft_create:members"), saw) != null, "Missing saw network");
             check(saw.getSpeed() == 16, "Expected 16 RPM but measured " + saw.getSpeed());
             saw.getBehaviour(FilteringBehaviour.TYPE).setFilter(new ItemStack(AllBlocks.SHAFT.get()));
             check(saw.inventory.insertItem(0, new ItemStack(AllItems.ANDESITE_ALLOY.get()), false).isEmpty(), "Input rejected");
@@ -110,8 +117,16 @@ public final class LegacySawFixture {
         if (ticks == 40) paused = saw.inventory.remainingTime;
         if (ticks == 60) {
             check(saw.getSpeed() == 0 && paused == saw.inventory.remainingTime && owner.getProgress(task) == 0, "Idle credit");
+            Metrics.Result<Object> stopped = Metrics.inspect(() ->
+                    Metrics.identity(new ResourceLocation("questweft_create:members"), saw));
+            check(stopped.value() == null && stopped.reason() == Metrics.Failure.NETWORK, "Missing disconnect reason");
             connect(level);
             System.out.println("Questweft reconnected idle saw with " + paused + " work remaining");
+        }
+        if (ticks == 80) {
+            Metrics.Result<Object> reconnected = Metrics.inspect(() ->
+                    Metrics.identity(new ResourceLocation("questweft_create:members"), saw));
+            check(reconnected.value() != null && reconnected.reason() == Metrics.Failure.UNKNOWN, "Stale disconnect reason");
         }
         ItemStack result = saw.inventory.getStackInSlot(1);
         if (result.getItem() == AllBlocks.SHAFT.get().asItem() && result.getCount() == 6) produced = true;

@@ -9,6 +9,7 @@ import com.simibubi.create.content.contraptions.TorquePropagator;
 import java.lang.reflect.Field;
 import java.util.Map;
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Metrics.Failure;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.registry.Registry;
 import net.minecraftforge.fml.common.Mod;
@@ -33,6 +34,7 @@ public final class LegacyMetrics {
     }
 
     private static void register() {
+        ProviderRules.register();
         for (String operation : new String[]{"milling", "cutting", "mixing", "compacting", "crushing", "world_pressing", "belt_pressing",
                 "deploying", "filling", "draining", "mechanical_crafting",
                 "sequenced_assembly", "washing", "smoking", "blasting"})
@@ -78,13 +80,13 @@ public final class LegacyMetrics {
     private static KineticNetwork network(TileEntity tile) {
         if (!(tile instanceof KineticTileEntity) || NETWORKS == null) return null;
         KineticTileEntity k = (KineticTileEntity) tile;
-        if (!k.hasNetwork() || k.networkDirty) return null;
+        if (!k.hasNetwork() || k.networkDirty) return Metrics.absent(Failure.NETWORK);
         try {
             Map<?, ?> worlds = (Map<?, ?>) NETWORKS.get(null);
             Map<?, ?> networks = (Map<?, ?>) worlds.get(k.getLevel());
-            if (networks == null) return null;
+            if (networks == null) return Metrics.absent(Failure.NETWORK);
             KineticNetwork n = (KineticNetwork) networks.get(k.network);
-            return n != null && n.initialized && n.members.containsKey(k) ? n : null;
+            return n != null && n.initialized && n.members.containsKey(k) ? n : Metrics.absent(Failure.NETWORK);
         } catch (IllegalAccessException unavailable) {
             return null;
         }
@@ -110,7 +112,7 @@ public final class LegacyMetrics {
         Metrics.register(ID + ":" + name, "minecraft:item/compass_00", (tile, filter) -> {
             if (!(tile instanceof KineticTileEntity) || !matches(tile, filter)) return -1;
             KineticTileEntity kinetic = (KineticTileEntity) tile;
-            return kinetic.hasNetwork() && !kinetic.networkDirty ? probe.applyAsLong(kinetic) : -1;
+            return kinetic.hasNetwork() && !kinetic.networkDirty ? probe.applyAsLong(kinetic) : Metrics.unavailable(Failure.NETWORK);
         });
     }
 

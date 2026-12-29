@@ -1,4 +1,11 @@
 {
+  "questweft.metric.questweft_create.rpm.unit": " RPM",
+  "questweft.metric.questweft_create.positive_rpm.unit": " RPM",
+  "questweft.metric.questweft_create.negative_rpm.unit": " RPM",
+  "questweft.metric.questweft_create.generator_rpm.unit": " RPM",
+  "questweft.metric.questweft_create.rpm.low": "Check shaft connections, speed and stress capacity.",
+  "questweft.metric.questweft_create.positive_rpm.low": "Check speed and the required direction of rotation.",
+  "questweft.metric.questweft_create.negative_rpm.low": "Check speed and the required direction of rotation.",
   "ftbquests.task.questweft_create.generated_su": "Create • Generator capacity (SU)",
   "ftbquests.task.questweft_create.consumed_su": "Create • Local stress impact (SU)",
   "ftbquests.task.questweft_create.water_wheel": "Create • Working water wheel",
