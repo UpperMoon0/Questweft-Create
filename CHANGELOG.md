@@ -2,6 +2,8 @@
 
 ## 0.0.1 · Unreleased
 
+- Included the quest book logo and MIT license in each runtime JAR. Builds resolve the matching Core 0.0.1 from the NsTut Maven repository by default.
+
 - Added a [workshop chapter](examples/README.md) for each supported quest book format, with migration steps and team checks.
 
 - Added opt-in integrated worlds for Create Legacy milling and 0.3.2g cutting. Modern GameTests now exercise full saw timing and assemble a working train with a mounted blaze and a live carriage entity.
