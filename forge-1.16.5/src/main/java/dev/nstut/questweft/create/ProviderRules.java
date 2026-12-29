@@ -7,6 +7,11 @@ final class ProviderRules {
     private ProviderRules() {}
 
     static void register() {
+        EditorRules.flag("questweft_create:turning");
+        EditorRules.flag("questweft_create:overstressed");
+        EditorRules.flag("questweft_create:bearing");
+        EditorRules.flag("questweft_create:windmill");
+        EditorRules.flag("questweft_create:water_wheel");
         for (String metric : new String[]{"rpm", "positive_rpm", "negative_rpm", "generator_rpm"})
             EditorRules.register("questweft_create:" + metric, EditorRules.Kind.BLOCK, true, false,
                     "questweft.editor.kinetic", id -> ForgeRegistries.BLOCKS.getValue(id) instanceof

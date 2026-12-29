@@ -100,6 +100,8 @@ public final class LegacySawFixture {
             check(Bindings.of(level.getServer()).bind(owner.uuid, saw), "Failed to bind saw");
         }
         if (ticks == 10) {
+            check(EditorRules.isFlag(new ResourceLocation("questweft_create:turning"))
+                    && !EditorRules.isFlag(new ResourceLocation("questweft_create:rpm")), "Boolean target constraints");
             EditorRules.Rule rpm = EditorRules.forMetric(new ResourceLocation("questweft_create:rpm"));
             check(rpm.problem("create:mechanical_saw").isEmpty() && rpm.problem("create:shaft").isEmpty()
                     && rpm.problem("minecraft:stone").equals("questweft.editor.kinetic"), "Kinetic target filter");
