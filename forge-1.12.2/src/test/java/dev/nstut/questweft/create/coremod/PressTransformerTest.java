@@ -76,11 +76,16 @@ public class PressTransformerTest {
         int recorded = 0;
         for (MethodNode m : instrumented.methods) if (m.name.equals("tick")) {
             new Analyzer<>(new BasicVerifier()).analyze(instrumented.name, m);
-            boolean consumed = false;
+            boolean consumed = false, snapshot = false;
             for (AbstractInsnNode i : m.instructions.toArray()) if (i instanceof MethodInsnNode) {
                 String method = ((MethodInsnNode)i).name;
                 if (method.equals("shrink") || method.equals("func_190918_g")) consumed = true;
+                if (method.equals("millCounts")) {
+                    assertFalse(consumed || snapshot);
+                    snapshot = true;
+                }
                 if (method.equals("milled")) {
+                    assertTrue(snapshot);
                     assertTrue(consumed);
                     recorded++;
                 }

@@ -1,0 +1,10 @@
+{
+    title: "Wool to string",
+    x: 0.0d,
+    y: 0.0d,
+    tasks: [
+        {uid: "00c11203", type: "questweft_create:rpm", scope: "LINKED", threshold: 16L, duration: 10},
+        {uid: "00c11204", type: "questweft_create:milling", scope: "LINKED", input: "minecraft:wool", output: "minecraft:string", count: 2L},
+        {uid: "00c11205", type: "questweft:item_production", scope: "LINKED", input: "minecraft:wool", output: "minecraft:string", count: 4L}
+    ]
+}

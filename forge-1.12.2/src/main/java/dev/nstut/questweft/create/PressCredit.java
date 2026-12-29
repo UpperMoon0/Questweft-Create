@@ -2,6 +2,8 @@ package dev.nstut.questweft.create;
 
 import com.melonstudios.createlegacy.tileentity.TileEntityDepot;
 import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.api.ResourceEvents;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -19,9 +21,26 @@ public final class PressCredit {
             Processing.record(saw, LegacyMetrics.ID + ":cutting", new Object(), null, input, capture(result.getItem()));
     }
 
-    public static void milled(TileEntity mill, ItemStack input) {
-        if (!input.isEmpty() && mill.getWorld() != null && !mill.getWorld().isRemote)
-            Processing.record(mill, LegacyMetrics.ID + ":milling", new Object(), null, input, ItemStack.EMPTY);
+    public static int[] millCounts(TileEntity mill) {
+        IInventory slots = (IInventory)mill;
+        int[] before = new int[3];
+        for (int i = 0; i < before.length; i++) before[i] = slots.getStackInSlot(i + 1).getCount();
+        return before;
+    }
+
+    public static void milled(TileEntity mill, ItemStack input, int[] before) {
+        if (input.isEmpty() || mill.getWorld() == null || mill.getWorld().isRemote) return;
+        ItemStack first = ItemStack.EMPTY;
+        for (int i = 0; i < before.length; i++) {
+            ItemStack result = ((IInventory)mill).getStackInSlot(i + 1);
+            int made = result.getCount() - before[i];
+            if (made <= 0) continue;
+            ItemStack delta = result.copy();
+            delta.setCount(made);
+            if (first.isEmpty()) first = delta;
+            ResourceEvents.produced(mill, new Object(), null, input, delta);
+        }
+        Processing.record(mill, LegacyMetrics.ID + ":milling", new Object(), null, input, first);
     }
 
     public static void fanned(TileEntity fan, int catalyst, TileEntityDepot depot, ItemStack input) {

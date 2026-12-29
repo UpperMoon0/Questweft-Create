@@ -36,7 +36,7 @@ Link a mechanical saw, turn it in the positive direction at 64 RPM or faster, th
 
 ## Milling
 
-Link a millstone and select **Millstone operations** (`milling`). Filter by input item and leave output and recipe blank. The backport rolls up to three results before consuming one input. A completed roll counts once even when no output appears. Item pickup and output transfers never count. See the [task matrix](../docs/tasks.md).
+Link a millstone and select **Millstone operations** (`milling`). Leave recipe blank. An optional output filter matches the first slot that actually gained items in this operation. Use an unfiltered output to count rolls with no results. For quantities, use `questweft:item_production` on the mill. Each output slot contributes only newly made units, including secondary rolls. The backport rolls up to three results before consuming one input. A completed roll counts once even when no output appears. Item pickup and output transfers never count. See the [task matrix](../docs/tasks.md).
 
 ## Network timing
 
@@ -55,3 +55,7 @@ Run `./gradlew --max-workers=1 build` here with JDK 8. The standalone build uses
 The [release-era source](https://github.com/Siepert123/create-legacy/tree/3d154348f256dbea7706e30fd27674c19220091c/create-legacy-mod) provides AbstractTileEntityKinetic.speed, capacityGoggleInfo and stressGoggleInfo. TileEntityWaterWheel and TileEntityFlywheel define generator checks, AbstractTileEntityBearing exposes assembly and TileEntityPress exposes the stroke counter. The released mod annotation adds a client CTM requirement absent in the source's development mode. The binary SHA-256 is `315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288`. An [integrated client check](../docs/acceptance.md) verifies crank-powered milling and shutdown. Dedicated multiplayer and editor acceptance remain separate.
 
 For ForgeGradle development launches, the build selects the official Forge 2864 Side enum and collects the dependencies' FMLAT access rules. The normal mod jar includes neither the Forge enum nor dependency access rules.
+
+## Import the wool chapter
+
+For a new FTB Quests v9 book, copy [chapters](examples/chapters) into `config/ftbquests/normal/` while the server is stopped. In an existing book, check IDs 00c11201 through 00c11205 for collisions, copy just the 00c11201 directory and append its quoted ID to the existing chapters index. Link the millstone, keep it spinning at 16 RPM for ten ticks, and mill two wool. Four string are sufficient even when both bonus rolls miss. [Dedicated test and scope](../docs/evidence/1.12.2/README.md).
