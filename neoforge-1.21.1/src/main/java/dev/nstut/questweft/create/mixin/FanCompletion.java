@@ -9,6 +9,7 @@ import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessing;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.create.FinishEvidence;
 import java.util.function.Function;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,8 @@ abstract class FanCompletion {
     private void questweft$fan(FanProcessingType type, ItemStack input, ItemStack output) {
         AirCurrent air = (AirCurrent)(Object)this;
         if (!(air.source instanceof EncasedFanBlockEntity) || output.isEmpty()) return;
+        if ((type == AllFanProcessingTypes.SPLASHING || type == AllFanProcessingTypes.HAUNTING)
+                && FinishEvidence.remainder(input, output)) return;
         String id;
         if (type == AllFanProcessingTypes.SPLASHING) id = "washing";
         else if (type == AllFanProcessingTypes.SMOKING) id = "smoking";
@@ -38,7 +41,7 @@ abstract class FanCompletion {
     private boolean questweft$ground(ItemEntity item, FanProcessingType type) {
         ItemStack input = item.getItem();
         boolean converted = FanProcessing.applyProcessing(item, type);
-        if (converted) questweft$fan(type, input, item.getItem());
+        if (converted && !item.isRemoved()) questweft$fan(type, input, item.getItem());
         return converted;
     }
 

@@ -19,8 +19,9 @@ abstract class DeployCompletion {
     @Inject(method = "activate", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD, require = 1, allow = 1)
     private static void questweft$finish(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler,
             DeployerBlockEntity machine, Recipe<?> recipe, CallbackInfo ci, List<TransportedItemStack> results) {
-        // On empty rolls Create keeps a remainder in the handler. Never report that remainder as output.
+        // The deployment executed, but a returned container alone is not a product.
         ItemStack output = results.isEmpty() ? ItemStack.EMPTY : results.get(0).stack;
+        if (FinishEvidence.remainder(transported.stack, output)) output = ItemStack.EMPTY;
         FinishEvidence.committed(machine, "questweft_create:deploying",
                 dev.nstut.questweft.create.RecipeCompletions.indexedId(recipe),
                 transported.stack, output);

@@ -17,6 +17,12 @@ public final class FinishEvidence {
         RECENT.get().remember(result, parent);
     }
 
+    /** RecipeApplier can append a returned container even when every product failed its roll. */
+    public static boolean remainder(ItemStack input, ItemStack output) {
+        return !output.isEmpty() && input.hasCraftingRemainingItem()
+                && ItemStack.isSameItemSameComponents(input.getCraftingRemainingItem(), output);
+    }
+
     public static void committed(BlockEntity source, String machineTask, ResourceLocation recipe,
                                  ItemStack input, ItemStack result) {
         emit(source, machineTask, recipe, input, result);

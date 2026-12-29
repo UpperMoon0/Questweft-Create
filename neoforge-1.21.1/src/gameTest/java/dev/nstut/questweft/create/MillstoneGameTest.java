@@ -22,6 +22,12 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
+import com.simibubi.create.content.kinetics.deployer.BeltDeployerCallbacks;
+import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
+import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
+import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import dev.ftb.mods.ftbquests.quest.*;
 import java.util.*;
@@ -438,6 +444,40 @@ public final class MillstoneGameTest {
             crafting.deleteSelf();
             assembly.deleteSelf();
         }
+        level.setBlock(pos, AllBlocks.DEPLOYER.getDefaultState(), 3);
+        var deployer = (DeployerBlockEntity) level.getBlockEntity(pos);
+        var bucket = operation(helper, quest, 51409, "deploying", "minecraft:bucket", "");
+        var diamond = operation(helper, quest, 51410, "deploying", "minecraft:diamond", "");
+        try {
+            bind(level.getServer(), data.getTeamId(), deployer);
+            deployer.initialize();
+            deployer.getPlayer().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STICK, 2));
+            for (boolean success : new boolean[]{false, true}) {
+                var roll = new ProcessingOutput(new ItemStack(Items.DIAMOND), 0.5F) {
+                    @Override public ItemStack rollOutput(net.minecraft.util.RandomSource random) {
+                        return success ? new ItemStack(Items.DIAMOND) : ItemStack.EMPTY;
+                    }
+                };
+                var application = new ItemApplicationRecipe.Builder<>(DeployerApplicationRecipe::new,
+                        ResourceLocation.parse("questweft_create:bucket_test"))
+                        .require(Items.WATER_BUCKET).require(Items.STICK).output(roll).build();
+                var transport = new TransportedItemStack(new ItemStack(Items.WATER_BUCKET));
+                var actual = new ArrayList<TransportedItemStack>();
+                var handler = new TransportedItemStackHandlerBehaviour(deployer,
+                        (distance, apply) -> actual.addAll(apply.apply(transport).getOutputs()));
+                BeltDeployerCallbacks.activate(transport, handler, deployer, application);
+                helper.assertTrue(actual.size() == (success ? 2 : 1) && actual.getLast().stack.is(Items.BUCKET),
+                        "Expected native water bucket remainder");
+                System.out.println("CREATE_DEPLOY success=" + success + " returned=1 bucketCredit="
+                        + data.getProgress(bucket) + " diamondCredit=" + data.getProgress(diamond));
+                helper.assertTrue(data.getProgress(bucket) == 0 && data.getProgress(diamond) == (success ? 1 : 0),
+                        "Returned container counted as product or missed actual drop");
+            }
+        } finally {
+            bind(level.getServer(), data.getTeamId(), null);
+            bucket.deleteSelf();
+            diamond.deleteSelf();
+        }
         helper.succeed();
     }
 
@@ -743,6 +783,12 @@ public final class MillstoneGameTest {
         var quest = new Quest(51901, new Chapter(51902, file, new ChapterGroup(51903, file)));
         var cutting = operation(helper, quest, 51904, "cutting", "create:shaft", "create:cutting/andesite_alloy");
         var units = operation(helper, quest, 51905, "questweft:item_production", "create:shaft", "create:cutting/andesite_alloy", 100);
+        var sequence = new Quest(51906, quest.getChapter());
+        var options = new CompoundTag();
+        options.putBoolean("require_sequential_tasks", true);
+        sequence.readData(options, level.registryAccess());
+        var prerequisite = operation(helper, sequence, 51907, "cutting", "create:shaft", "", 1);
+        var locked = operation(helper, sequence, 51908, "questweft:item_production", "create:shaft", "", 100);
         var motorPos = helper.absolutePos(new BlockPos(0, 1, 1));
         var shaftPos = motorPos.east();
         var machinePos = shaftPos.east();
@@ -791,11 +837,15 @@ public final class MillstoneGameTest {
                 helper.assertTrue(saw.getSpeed() == -32 && saw.inventory.isEmpty(), "Reverse rotation or ejection failed");
                 helper.assertTrue(owner.getProgress(cutting) == 1 && stranger.getProgress(cutting) == 0, "Saw credited twice");
                 helper.assertTrue(owner.getProgress(units) == 6 && stranger.getProgress(units) == 0, "Wrong saw manufacturing quantity");
-                System.out.println("CREATE_SAW operations=1 shafts=6 units=" + owner.getProgress(units) + " rival=0");
+                helper.assertTrue(owner.getProgress(prerequisite) == 1 && owner.getProgress(locked) == 0,
+                        "Same cut unlocked and advanced dependent production");
+                System.out.println("CREATE_SAW operations=1 shafts=6 locked=0 units=" + owner.getProgress(units) + " rival=0");
                 System.out.println("Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal, six shafts and one credit passed");
             } finally {
                 bind(level.getServer(), owner.getTeamId(), null);
                 cutting.deleteSelf();
+                locked.deleteSelf();
+                prerequisite.deleteSelf();
                 units.deleteSelf();
             }
             helper.succeed();
