@@ -53,6 +53,8 @@ public final class LegacyMetrics {
                 ? (((AbstractTileEntityBearing)t).isAssembled() && t.speed() != 0 ? 1 : 0) : -1);
         kinetic(event, "press_motion", t -> t instanceof TileEntityPress
                 ? (((TileEntityPress)t).getProgress() > 0 && t.speed() != 0 ? 1 : 0) : -1);
+        Objective.register(ID + ":burner_ticks", Picker.BLOCK, "ticks", tile -> Problem.UNKNOWN);
+        BlockFilters.register("burner_ticks");
         Metrics.register(event, ID + ":burner_ticks", "minecraft:items/blaze_powder", (tile, filter) -> {
             if (!(tile instanceof TileEntityBlazeBurner) || !matches(tile, filter)) return -1;
             TileEntityBlazeBurner burner = (TileEntityBlazeBurner)tile;
@@ -82,6 +84,7 @@ public final class LegacyMetrics {
     private static void network(RegistryEvent.Register<TaskType> event, String name,
                                 ToLongFunction<Networks.Snapshot> read) {
         Objective.register(ID + ":" + name, Picker.BLOCK, "", tile -> Problem.UNKNOWN);
+        BlockFilters.register(name);
         Metrics.register(event, ID + ":" + name, "minecraft:items/compass_16", (tile, filter) -> {
             if (!(tile instanceof AbstractTileEntityKinetic) || !matches(tile, filter)) return -1;
             Networks.Snapshot state = Networks.request(tile);
@@ -93,6 +96,7 @@ public final class LegacyMetrics {
                                 ToLongFunction<AbstractTileEntityKinetic> read) {
         Objective.register(ID + ":" + name, Picker.BLOCK, name.endsWith("rpm") ? "RPM"
                 : name.endsWith("_su") ? "SU" : "", tile -> Problem.UNKNOWN);
+        BlockFilters.register(name);
         Metrics.register(event, ID + ":" + name, "minecraft:items/compass_16", (tile, filter) -> {
             if (!(tile instanceof AbstractTileEntityKinetic) || !matches(tile, filter)) return -1;
             AbstractTileEntityKinetic kinetic = (AbstractTileEntityKinetic)tile;
