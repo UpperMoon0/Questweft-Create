@@ -66,6 +66,15 @@ public final class Networks {
         }
     }
 
+    static void expire() {
+        if (WATCHED.isEmpty()) return;
+        WATCHED.entrySet().removeIf(entry -> {
+            TileEntity tile = entry.getKey();
+            return tile == null || tile.isInvalid() || tile.getWorld() == null
+                    || !entry.getValue().active(tile.getWorld().getTotalWorldTime());
+        });
+    }
+
     static Snapshot request(TileEntity tile) {
         return WATCHED.computeIfAbsent(tile, t -> new Watch()).request(tile.getWorld().getTotalWorldTime());
     }

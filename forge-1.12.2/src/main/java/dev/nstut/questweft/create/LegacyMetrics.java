@@ -5,6 +5,9 @@ import com.melonstudios.createlegacy.tileentity.*;
 import com.melonstudios.createlegacy.tileentity.abstractions.AbstractTileEntityBearing;
 import com.melonstudios.createlegacy.tileentity.abstractions.AbstractTileEntityKinetic;
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Objective;
+import dev.nstut.questweft.api.Objective.Picker;
+import dev.nstut.questweft.api.Objective.Problem;
 import java.util.function.ToLongFunction;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.event.RegistryEvent;
@@ -55,6 +58,11 @@ public final class LegacyMetrics {
         });
     }
 
+    @SubscribeEvent
+    public static void endTick(net.minecraftforge.fml.common.gameevent.TickEvent.ServerTickEvent event) {
+        if (event.phase == net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) Networks.expire();
+    }
+
     private static boolean generator(AbstractTileEntityKinetic tile) {
         if (tile instanceof TileEntityFlywheel || tile instanceof TileEntityFan) return neighbors(tile);
         return tile instanceof TileEntityWaterWheel || tile instanceof TileEntityHandCrank;
@@ -80,6 +88,8 @@ public final class LegacyMetrics {
 
     private static void kinetic(RegistryEvent.Register<TaskType> event, String name,
                                 ToLongFunction<AbstractTileEntityKinetic> read) {
+        Objective.register(ID + ":" + name, Picker.BLOCK, name.endsWith("rpm") ? "RPM"
+                : name.endsWith("_su") ? "SU" : "", tile -> Problem.UNKNOWN);
         Metrics.register(event, ID + ":" + name, "minecraft:items/compass_16", (tile, filter) -> {
             if (!(tile instanceof AbstractTileEntityKinetic) || !matches(tile, filter)) return -1;
             AbstractTileEntityKinetic kinetic = (AbstractTileEntityKinetic)tile;
