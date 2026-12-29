@@ -28,7 +28,10 @@ def reference():
         names = re.sub(r' \([^)]*\)', '', keys).split(', ')
         for target, present in zip(TARGETS, cells):
             if present == '✓':
-                rows[target].update(names)
+                for name in names:
+                    if name in rows[target]:
+                        raise ValueError(f'{target} duplicate task {name}')
+                    rows[target].add(name)
     return rows
 
 
