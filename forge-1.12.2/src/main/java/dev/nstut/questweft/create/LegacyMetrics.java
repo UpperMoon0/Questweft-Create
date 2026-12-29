@@ -38,6 +38,8 @@ public final class LegacyMetrics {
         kinetic(event, "positive_rpm", t -> Rotation.rpm(t.speed(), 1));
         kinetic(event, "negative_rpm", t -> Rotation.rpm(t.speed(), -1));
         kinetic(event, "turning", t -> t.speed() == 0 ? 0 : 1);
+        Objective.flag(ID + ":turning");
+        Objective.flag(ID + ":overstressed");
         kinetic(event, "generator_rpm", t -> generator(t) ? Rotation.rpm(t.generatedRPM(), 0) : -1);
         kinetic(event, "generated_su", t -> generator(t)
                 ? Rotation.stress(t.generatedRPM(), t.generatedSUMarkiplier()) : -1);
@@ -79,6 +81,7 @@ public final class LegacyMetrics {
 
     private static void network(RegistryEvent.Register<TaskType> event, String name,
                                 ToLongFunction<Networks.Snapshot> read) {
+        Objective.register(ID + ":" + name, Picker.BLOCK, "", tile -> Problem.UNKNOWN);
         Metrics.register(event, ID + ":" + name, "minecraft:items/compass_16", (tile, filter) -> {
             if (!(tile instanceof AbstractTileEntityKinetic) || !matches(tile, filter)) return -1;
             Networks.Snapshot state = Networks.request(tile);
