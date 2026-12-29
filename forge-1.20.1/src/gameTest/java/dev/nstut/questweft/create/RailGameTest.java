@@ -30,6 +30,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import dev.ftb.mods.ftbquests.quest.task.TaskTypes;
+import dev.nstut.questweft.api.EditorRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -83,6 +84,10 @@ public final class RailGameTest {
     }
     @GameTest(template = "empty")
     public static void scheduledDelivery(GameTestHelper helper) {
+        var rule = EditorRules.forMetric(ResourceLocation.parse("questweft_create:rpm"));
+        helper.assertTrue(rule.problem("create:millstone").isEmpty(), "Valid kinetic target rejected");
+        helper.assertTrue(rule.problem("minecraft:stone").equals("questweft.editor.kinetic"), "Invalid kinetic target accepted");
+        helper.assertTrue(rule.problem("create:millstone@up").equals("questweft.editor.unsided"), "Side accepted");
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
         var owner = file.getOrCreateTeamData(UUID.randomUUID());

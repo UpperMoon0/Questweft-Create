@@ -16,6 +16,7 @@ import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Metrics.Failure;
 import dev.nstut.questweft.create.mixin.KineticSnapshot;
 import dev.nstut.questweft.create.mixin.TorqueNetworks;
 import java.util.function.Function;
@@ -39,6 +40,7 @@ public final class QuestweftCreate {
     }
 
     private static void register() {
+        ProviderRules.register();
         OptionalIntegrations.register();
         RecipeCompletions.register();
         RailFreight.register();
@@ -115,17 +117,17 @@ public final class QuestweftCreate {
     }
 
     private static Object networkIdentity(BlockEntity entity) {
-        if (!(entity instanceof KineticBlockEntity member) || member.isRemoved()
-                || !member.hasNetwork() || member.networkDirty) return null;
+        if (!(entity instanceof KineticBlockEntity member) || member.isRemoved()) return null;
+        if (!member.hasNetwork() || member.networkDirty) return Metrics.absent(Failure.NETWORK);
         var networks = TorqueNetworks.questweft$networks().get(member.getLevel());
-        if (networks == null) return null;
+        if (networks == null) return Metrics.absent(Failure.NETWORK);
         var network = networks.get(member.network);
-        return network != null && network.initialized && network.members.containsKey(member) ? network : null;
+        return network != null && network.initialized && network.members.containsKey(member) ? network : Metrics.absent(Failure.NETWORK);
     }
 
     private static void kinetic(String id, String icon, ToLongFunction<KineticBlockEntity> measure) {
         task(id, icon, KineticBlockEntity.class, k ->
-            k.hasNetwork() && !k.networkDirty ? measure.applyAsLong(k) : -1);
+            k.hasNetwork() && !k.networkDirty ? measure.applyAsLong(k) : Metrics.unavailable(Failure.NETWORK));
     }
 
     private static <T extends BlockEntity> void task(String id, String icon, Class<T> type, ToLongFunction<T> measure) {
