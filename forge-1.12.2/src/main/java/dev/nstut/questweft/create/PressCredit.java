@@ -30,6 +30,8 @@ public final class PressCredit {
 
     public static void milled(TileEntity mill, ItemStack input, int[] before) {
         if (input.isEmpty() || mill.getWorld() == null || mill.getWorld().isRemote) return;
+        ItemStack[] outputs = new ItemStack[before.length];
+        java.util.Arrays.fill(outputs, ItemStack.EMPTY);
         ItemStack first = ItemStack.EMPTY;
         for (int i = 0; i < before.length; i++) {
             ItemStack result = ((IInventory)mill).getStackInSlot(i + 1);
@@ -38,9 +40,12 @@ public final class PressCredit {
             ItemStack delta = result.copy();
             delta.setCount(made);
             if (first.isEmpty()) first = delta;
-            ResourceEvents.produced(mill, new Object(), null, input, delta);
+            outputs[i] = delta;
         }
-        Processing.record(mill, LegacyMetrics.ID + ":milling", new Object(), null, input, first);
+        // All three rolls and the operation share the eligibility at input consumption.
+        Object operation = new Object();
+        ResourceEvents.producedBatch(mill, operation, null, input, outputs);
+        Processing.record(mill, LegacyMetrics.ID + ":milling", operation, null, input, first);
     }
 
     public static void fanned(TileEntity fan, int catalyst, TileEntityDepot depot, ItemStack input) {

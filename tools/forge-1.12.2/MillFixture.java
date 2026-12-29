@@ -35,6 +35,23 @@ public final class MillFixture {
     private static final int TASK = 0x771003;
     private static TileEntityMillstone machine;
     private static int ticks;
+    private static int firstUnits;
+
+    private static Quest goal(Chapter chapter, int index, String type, int count, Quest prerequisite) {
+        Quest quest = new Quest(chapter);
+        quest.id = TASK + 100 + index;
+        if (prerequisite != null) quest.dependencies.add(prerequisite);
+        chapter.quests.add(quest);
+        Task task = TaskType.createTask(quest, type);
+        task.id = TASK + index;
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setString("input", "minecraft:wool");
+        tag.setLong("count", count);
+        task.readData(tag);
+        quest.tasks.add(task);
+        return quest;
+    }
+
     private static boolean finished;
     private static void check(boolean ok, String reason) {
         if (!ok) throw new AssertionError(reason);
@@ -65,6 +82,13 @@ public final class MillFixture {
             extra.readData(tag);
             quest.tasks.add(extra);
         }
+        String units = "questweft:item_production", milling = "questweft_create:milling";
+        Quest made = goal(chapter, 4, units, 1, null);
+        Quest milled = goal(chapter, 5, milling, 1, null);
+        goal(chapter, 6, milling, 1000, made);
+        goal(chapter, 7, units, 1000, made);
+        goal(chapter, 8, units, 1000, milled);
+        goal(chapter, 9, units, 1000, null);
         file.refreshIDMap();
         file.saveNow();
         for (short id : new short[]{TEAM, RIVAL}) {
@@ -72,7 +96,7 @@ public final class MillFixture {
             ForgeTeam team = new ForgeTeam(u, id, "factory" + id, TeamType.SERVER);
             u.addTeam(team);
             team.markDirty();
-            for (Task t : quest.tasks) file.getData(id).createTaskData(t);
+            for (Quest q : chapter.quests) for (Task t : q.tasks) file.getData(id).createTaskData(t);
         }
         world.setBlockState(POS, ModBlocks.MILLSTONE.getDefaultState());
         world.setBlockState(POS.down(), ModBlocks.HAND_CRANK.getDefaultState()
@@ -119,10 +143,19 @@ public final class MillFixture {
         long ops = progress(TEAM, 0);
         check(machine.getStackInSlot(0).getCount() + ops == 2 && ops * 2 == string
                 && progress(TEAM, 1) == ops && progress(TEAM, 2) == string + secondary && progress(TEAM, 3) == 0, "output ledger t=" + ticks + " wool=" + machine.getStackInSlot(0) + " string=" + string + " ops=" + ops + " filtered=" + progress(TEAM,1) + " units=" + progress(TEAM,2) + " secondary=" + secondary + " stick=" + progress(TEAM,3));
-        for (int i = 0; i < 4; i++) check(progress(RIVAL, i) == 0, "rival credit");
+        for (int i = 0; i < 10; i++) check(progress(RIVAL, i) == 0, "rival credit");
+        int units = string + secondary;
+        if (ops == 1) firstUnits = units;
+        check(progress(TEAM, 4) == Math.min(1, ops) && progress(TEAM, 5) == Math.min(1, ops), "prerequisites");
+        check(progress(TEAM, 9) == units, "unfiltered units");
+        int unlocked = ops > 1 ? units - firstUnits : 0;
+        String chain = " afterProductionOps=" + progress(TEAM, 6) + " afterProductionUnits=" + progress(TEAM, 7)
+                + " afterMillingUnits=" + progress(TEAM, 8) + " allUnits=" + progress(TEAM, 9);
+        check(progress(TEAM, 6) == Math.max(0, ops - 1) && progress(TEAM, 7) == unlocked
+                && progress(TEAM, 8) == unlocked, "prerequisite leakage ops=" + ops + chain);
         if (ticks % 10 == 0 || ticks == 15)
             System.out.println("PARITY tick=" + ticks + " rpm=" + machine.speed() + " string=" + string
-                    + " secondary=" + secondary + " operations=" + ops + " filtered=" + progress(TEAM, 1) + " units=" + progress(TEAM, 2));
+                    + " secondary=" + secondary + " operations=" + ops + " filtered=" + progress(TEAM, 1) + " units=" + progress(TEAM, 2) + chain);
         if (++ticks > 200) {
             check(ops == 2, "no output");
             System.out.println("PARITY PASS");

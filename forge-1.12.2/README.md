@@ -36,7 +36,7 @@ Link a mechanical saw, turn it in the positive direction at 64 RPM or faster, th
 
 ## Milling
 
-Link a millstone and select **Millstone operations** (`milling`). Leave recipe blank. An optional output filter matches the first slot that actually gained items in this operation. Use an unfiltered output to count rolls with no results. For quantities, use `questweft:item_production` on the mill. Each output slot contributes only newly made units, including secondary rolls. The backport rolls up to three results before consuming one input. A completed roll counts once even when no output appears. Item pickup and output transfers never count. See the [task matrix](../docs/tasks.md).
+Link a millstone and select **Millstone operations** (`milling`). Leave recipe blank. An optional output filter matches the first slot that actually gained items in this operation. Use an unfiltered output to count rolls with no results. For quantities, use `questweft:item_production` on the mill. Each output slot contributes only newly made units, including secondary rolls. Install this adapter with the matching Questweft core providing `ResourceEvents.producedBatch`. One input consumption shares one operation token across all results and the milling operation. If that operation unlocks a dependent quest, the dependent quest must wait for the next operation. The backport rolls up to three results before consuming one input. A completed roll counts once even when no output appears. Item pickup and output transfers never count. See the [task matrix](../docs/tasks.md).
 
 ## Network timing
 
