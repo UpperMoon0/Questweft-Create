@@ -1,9 +1,12 @@
 # Questweft Create for Forge 1.16.5
 
-Install the matching Questweft core, its FTB dependencies and Create 0.3.2g and Flywheel 1.16-0.2.4. This adapter is experimental. Use a separate test world. With a staged core, run `../gradlew build -PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1` from this directory.
+Install the matching Questweft core, its FTB dependencies and Create 0.3.2g and Flywheel 1.16-0.2.4.52. This adapter is experimental. Use a separate test world. With a staged core, run `../gradlew build -PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1` from this directory.
 
 The native tasks support team links and the core detection scopes. This target registers the following measurements.
 
+- `questweft_create:loaded_members`
+- `questweft_create:loaded_sources`
+- `questweft_create:flywheel`
 - `questweft_create:rpm`
 - `questweft_create:positive_rpm`
 - `questweft_create:negative_rpm`

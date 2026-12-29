@@ -132,7 +132,7 @@ Unpacking measures accepted operations on nonempty packages. A simulated, busy, 
 
 Choose **Finished sequenced assemblies** to require a final roll on a linked belt press, deployer or spout. Set output `create:precision_mechanism` to exclude failed rolls. A generic assembly task counts any nonempty final outcome. Fan tasks measure successful conversions of stacks on the ground, a belt or a depot. Link the fan producing the last conversion. Link the terminal crafter for a grid craft. Leave the recipe field blank for fans and mechanical crafters. A package pickup counts a successful extraction through the packager item handler. It cannot confirm delivery.
 
-Cumulative output quantities, fluid throughput and cumulative net deliveries remain outside this build. A transfer cannot count as manufacturing.
+The 1.21.1 guide covers operations and explicit freight contracts. On [Forge 1.16.5](docs/tasks.md#pump-water-on-forge-1165), use gross fluid throughput or count retained products from mills, saws and crushers. A circulating line can satisfy a gross flow goal. A transfer cannot count as manufacturing.
 
 ## Troubleshooting and development
 

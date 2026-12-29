@@ -7,7 +7,9 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | rpm, positive_rpm, negative_rpm, turning, generator_rpm | ✓ | ✓ | ✓ | ✓ |
 | generated_su, consumed_su, water_wheel, bearing | ✓ | ✓ | ✓ | ✓ |
 | windmill | — | ✓ | ✓ | ✓ |
-| flywheel, press_motion, burner_ticks | ✓ | — | — | — |
+| flywheel | ✓ | ✓ | — | — |
+| press_motion, burner_ticks | ✓ | — | — | — |
+| loaded_members, loaded_sources, fluid_throughput | — | ✓ | — | — |
 | capacity, stress, spare_capacity, utilization, members, overstressed | ✓ | ✓ | ✓ | ✓ |
 | moving_blocks | — | ✓ | ✓ | ✓ |
 | steam_rpm, boiler_level, attached_engines, pressurized_faces | — | — | ✓ | ✓ |
@@ -26,6 +28,12 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | package_pickup, unpacking | — | — | ✓ | ✓ |
 
 The stable 1.12.2 backport exposes both local multipliers and live network totals. Choose `overstressed` for the network flag. The fan supports depot washing and a combined furnace cooking mode. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
+
+## Pump water on Forge 1.16.5
+
+Import the [three-quest chapter](evidence/1.16.5/README.md) for Create 0.3.2g. Place a pump between two tanks and link the pump. For longer lines link the first pipe touching the source. Set `fluid_throughput` to 1,200 and select water. Only accepted fills count, in mB. A full receiver stalls the task. Recirculation can count the same water again.
+
+Use `loaded_members` and `loaded_sources` for current kinetic network counts. Unloaded entries retained in the network's size are excluded. Use `flywheel` to check a turning, generating flywheel. The pump, mill and saw were exercised on a dedicated server. Engine operation, kinetic unloading and branched fluid lines still need live checks.
 
 ## Saw a stack
 

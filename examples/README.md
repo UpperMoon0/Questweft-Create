@@ -28,3 +28,7 @@ Before completion, unload one linked chunk and check that the timed streak break
 ## Move between versions
 
 The first task uses legacy `uid` **61200011** and modern `id` **6120000000000011**. Recreate the objective in the destination editor and map references to the saved task IDs. See [fields and migration](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/migration.md) for conversion examples and [ownership](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) for link failures.
+
+## More on Forge 1.16.5
+
+The [pump, mill and saw chapter](../docs/evidence/1.16.5/README.md) uses a separate set of IDs. The dedicated fixture verified five tasks across three quests for the owner and zero progress for the rival. No clients connected during that run.
