@@ -4,5 +4,6 @@
   "description": "Create monitoring for FTB Quests",
   "version": "${version}",
   "mcversion": "1.12.2",
+  "logoFile": "questweft_create.png",
   "authorList": ["NsTut"]
 }]

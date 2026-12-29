@@ -1,0 +1,17 @@
+{
+  x: 0.0d,
+  y: 0.0d,
+  tasks: [
+    {
+      uid: "61200011",
+      type: "questweft_create:rpm",
+      scope: "LINKED",
+      aggregation: "HIGHEST",
+      filter: "create:millstone",
+      comparison: "MINIMUM",
+      threshold: 16L,
+      duration: 100,
+      grace: 0
+    }
+  ]
+}

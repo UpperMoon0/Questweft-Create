@@ -5,6 +5,7 @@ plugins {
 }
 
 group = 'dev.nstut.questweft'
+apply from: '../gradle/core.gradle'
 version = '0.0.1'
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(8)
@@ -31,7 +32,6 @@ minecraft {
 
 repositories {
     mavenCentral()
-    maven { url = providers.gradleProperty('questweftMaven').orElse('https://nstut.cloud/maven').get(); content { includeGroup 'dev.nstut.questweft' } }
     maven { url = 'https://modmaven.dev'; content { includeGroup 'appeng'; includeGroup 'mekanism' } }
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
     maven { url = 'https://www.cursemaven.com'; content { includeGroup 'curse.maven' } }
@@ -47,7 +47,7 @@ dependencies {
     compileOnly fg.deobf("dev.ftb.mods:ftb-chunks-forge:1605.3.4-build.220") { transitive = false }
     implementation fg.deobf('dev.ftb.mods:ftb-quests-forge:1605.3.7-build.199') { transitive = false }
     runtimeOnly fg.deobf('curse.maven:item-filters-309674:3376819') { transitive = false }
-    implementation fg.deobf('dev.nstut.questweft:questweft-forge-1.16.5:0.0.1') { transitive = false }
+    implementation fg.deobf("dev.nstut.questweft:questweft-forge-1.16.5:${coreVersion}") { transitive = false }
     implementation fg.deobf('curse.maven:create-328085:3536025') { transitive = false }
     implementation fg.deobf("curse.maven:flywheel-486392:3459739") { transitive = false }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
@@ -88,3 +88,13 @@ if (project.hasProperty('createLegacyTest')) {
     tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenRepository).configureEach { enabled = false }
     tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenLocal).configureEach { enabled = false }
 }
+
+processResources {
+    from('../LICENSE')
+    inputs.property('mod_version', project.version)
+    filesMatching('META-INF/mods.toml') {
+        filter { line -> line.replace('${file.jarVersion}', project.version.toString()) }
+    }
+}
+
+apply from: '../gradle/release.gradle'

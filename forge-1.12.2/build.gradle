@@ -9,6 +9,7 @@ def propertiesFile = new Properties()
 file('../gradle.properties').withInputStream { propertiesFile.load(it) }
 version = propertiesFile.mod_version
 group = 'dev.nstut.questweft'
+apply from: '../gradle/core.gradle'
 sourceCompatibility = targetCompatibility = '1.8'
 minecraft {
     mappings channel:'stable', version:'39-1.12'
@@ -21,10 +22,6 @@ def curseFiles = ['ftb-quests-289412': '3156637', 'ftb-library-237167': '2985811
                   'mysticallib-277064': '3483816', 'melonlib-1027035': '6110523', 'ctm-267602': '2915363']
 repositories {
     mavenCentral()
-    if (!project.hasProperty('coreRepo')) mavenLocal { content { includeVersion 'dev.nstut.questweft', 'questweft-forge-1.12.2', propertiesFile.core_version } }
-    if (project.hasProperty('coreRepo')) {
-        maven { url = project.property('coreRepo'); content { includeVersion 'dev.nstut.questweft', 'questweft-forge-1.12.2', propertiesFile.core_version } }
-    }
     maven {
         url = 'https://api.modrinth.com/maven'
         content { includeVersion 'maven.modrinth', 'KPid9MeX', 'FLd6AfVl' }
@@ -38,7 +35,7 @@ repositories {
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
     curseFiles.each { mod, id -> implementation fg.deobf("curse.maven:${mod}:${id}") }
-    implementation fg.deobf("dev.nstut.questweft:questweft-forge-1.12.2:${propertiesFile.core_version}")
+    implementation fg.deobf("dev.nstut.questweft:questweft-forge-1.12.2:${coreVersion}") { transitive = false }
     implementation fg.deobf('maven.modrinth:KPid9MeX:FLd6AfVl')
     testImplementation 'junit:junit:4.13.2'
 }
@@ -117,4 +114,14 @@ if (project.hasProperty('createLegacyTest')) {
     tasks.withType(Jar).configureEach { enabled = false }
     tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenRepository).configureEach { enabled = false }
     tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenLocal).configureEach { enabled = false }
+}
+
+apply from: '../gradle/release.gradle'
+
+publishing.publications.mod.pom.withXml {
+    def core = asNode().appendNode('dependencies').appendNode('dependency')
+    core.appendNode('groupId', 'dev.nstut.questweft')
+    core.appendNode('artifactId', 'questweft-forge-1.12.2')
+    core.appendNode('version', coreVersion)
+    core.appendNode('scope', 'runtime')
 }

@@ -1,11 +1,13 @@
 # Questweft Create
 
-![Project mark](mark.svg)
+<img src="project-icon.png" alt="Questweft Create" width="96" align="right">
 
 Add Create engineering goals to the FTB Quests editor. Challenge a team to sustain a 128 RPM mixer, keep a level-nine boiler supplied or dock a train with six carriages.
 
 [Task matrix and examples](docs/tasks.md) · [Source review and version matrix](docs/upstreams.md) · [In-world checks](docs/acceptance.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/UpperMoon0/Questweft-Create/issues) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
 
+
+**0.0.1 development preview** · [Import a workshop chapter](examples/README.md) · [Core dependencies](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/compatibility.md) · [MIT license](LICENSE)
 
 ## Minecraft targets
 
@@ -136,7 +138,7 @@ Cumulative output quantities, fluid throughput and cumulative net deliveries rem
 
 For idle tasks, confirm the team, dimension, coordinates, filter and controller position. Kinetic readings pause during network recalculation. Check that optional extensions expose the APIs listed in the [source review](docs/upstreams.md). Report issues with the exact mod versions, task settings and reproduction steps.
 
-Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinned Questweft artifact from the NsTut Maven repository by default. To test with a locally published candidate, pass `-PquestweftMaven=file://$HOME/.m2/repository`. The downstream build consumes the core binary. Output is under `neoforge-1.21.1/build/libs`.
+Run `./gradlew :neoforge-1.21.1:build` with JDK 21. The build resolves the pinned Questweft artifact from the NsTut Maven repository by default. To test with a locally published candidate, pass `-PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1`. The downstream build consumes the core binary. Output is under `neoforge-1.21.1/build/libs`.
 
 Add read-only probes in `QuestweftCreate`, provide a corresponding translation and test boundary values. Kinetic totals use three read-only Mixin accessors. A fourth accessor reads the active network registry. Avoid calling Create's recalculation methods from a probe. Optional integrations resolve methods once during setup. Before release, exercise the examples in a real pack, interrupt the input, unload the target, split the network and verify that unrelated teams receive no progress.
 
@@ -146,3 +148,7 @@ Run `./gradlew -PcreateGameTests :neoforge-1.21.1:runGameTestServer` for the iso
 ### What consecutive ticks measure
 
 A local reading follows the bound device. For a shared measurement the adapter supplies a network identity. A missing reading or changed measured source breaks continuity. A split or merge can retain that identity, so meeting a duration cannot certify unchanged topology. The default grace period is zero. A positive grace period pauses the timer during brief observed threshold misses. Those ticks earn no progress.
+
+## Build against Questweft Core
+
+Normal builds use the matching `dev.nstut.questweft:questweft-<loader>-<minecraft>:0.0.1` binary from `https://nstut.cloud/maven`. Until publication, follow the [staging instructions](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/api.md). Replace the example file URL with the absolute path to your verified Maven stage. Install the runtime JAR for the same loader and game version on both sides.

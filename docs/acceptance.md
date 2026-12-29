@@ -1,6 +1,6 @@
 # In-world checks
 
-Build the matching Questweft 0.0.1 core and publish it to Maven Local once. Start each check in a clean development directory with the game assets installed. The test worlds and team data are disposable. Keep these profiles separate from release builds.
+Use the [staged Questweft 0.0.1 binaries](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/api.md). Start each check in a clean development directory with the game assets installed. The test worlds and team data are disposable. Keep these profiles separate from release builds.
 
 ## Forge 1.12.2
 
@@ -25,7 +25,7 @@ Use Java 8 for Minecraft with Forge 36.2.42, [Create 0.3.2g](../forge-1.16.5/REA
 
 ```sh
 cd forge-1.16.5
-../gradlew -PcreateLegacyTest -PquestweftMaven="file://$HOME/.m2/repository" runClient
+../gradlew -PcreateLegacyTest -PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1 runClient
 ```
 
 [LegacySawFixture](../forge-1.16.5/src/acceptance/java/dev/nstut/questweft/LegacySawFixture.java) assembles a motor, shaft and upwards-facing saw and filters for shafts. It breaks and replaces the shaft during cutting, checks no progress while stopped, then checks the result stack, bound team and unrelated team. The integrated client running the mapped Forge development classes under Xvfb saved all dimensions and exited with status 0. The run used Forge’s development launcher directly. The Gradle wrapper invocation remains a separate check.
@@ -46,8 +46,8 @@ QUESTWEFT_CREATE_16_OK saw interrupted, resumed, six shafts and one owner credit
 Run the following from the repository root. Use JDK 17 for Forge and JDK 21 for NeoForge.
 
 ```sh
-(cd forge-1.20.1 && ../gradlew -PquestweftMaven="file://$HOME/.m2/repository" -PcreateGameTests runGameTestServer -x downloadAssets)
-./gradlew -PquestweftMaven="file://$HOME/.m2/repository" -PcreateGameTests :neoforge-1.21.1:runGameTestServer
+(cd forge-1.20.1 && ../gradlew -PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1 -PcreateGameTests runGameTestServer -x downloadAssets)
+./gradlew -PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1 -PcreateGameTests :neoforge-1.21.1:runGameTestServer
 ```
 
 Both server runs printed these lines.

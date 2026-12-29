@@ -50,7 +50,7 @@ A Forge loading plugin instruments the three input consumption paths of the pinn
 
 ## Development
 
-Run `./gradlew --max-workers=1 build` here with JDK 8. The standalone build uses Gradle 5.6.4, ForgeGradle 3.0.197, MCP stable 39 and the pinned Questweft Maven artifact from Maven local or `-PcoreRepo=https://your.maven.repository/`. Use the reobfuscated jar in `build/libs`.
+Run `./gradlew --max-workers=1 build` here with JDK 8. The standalone build uses Gradle 5.6.4, ForgeGradle 3.0.197, MCP stable 39 and the pinned Questweft Maven artifact from `https://nstut.cloud/maven` or the staging override `-PquestweftMaven=file:///absolute/path/to/new-stage`. Use the reobfuscated jar in `build/libs`.
 
 The [release-era source](https://github.com/Siepert123/create-legacy/tree/3d154348f256dbea7706e30fd27674c19220091c/create-legacy-mod) provides AbstractTileEntityKinetic.speed, capacityGoggleInfo and stressGoggleInfo. TileEntityWaterWheel and TileEntityFlywheel define generator checks, AbstractTileEntityBearing exposes assembly and TileEntityPress exposes the stroke counter. The released mod annotation adds a client CTM requirement absent in the source's development mode. The binary SHA-256 is `315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288`. An [integrated client check](../docs/acceptance.md) verifies crank-powered milling and shutdown. Dedicated multiplayer and editor acceptance remain separate.
 
