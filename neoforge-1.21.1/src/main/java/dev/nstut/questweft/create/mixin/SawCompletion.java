@@ -23,11 +23,9 @@ abstract class SawCompletion {
                                    @Local(ordinal = 1) List<RecipeHolder<?>> recipes) {
         var saw = (SawBlockEntity)(Object)this;
         if (input.isEmpty() || !saw.inventory.getStackInSlot(0).isEmpty()) return;
-        // A crafting remainder can occupy the first slot even when every result roll failed.
-        var primary = input.hasCraftingRemainingItem() ? ItemStack.EMPTY : saw.inventory.getStackInSlot(1);
         if (recipeIndex < 0 || recipeIndex >= recipes.size()) return;
         var holder = recipes.get(recipeIndex);
         if (holder.value() == recipe)
-            FinishEvidence.committed(saw, "questweft_create:cutting", holder.id(), input, primary);
+            FinishEvidence.batch(saw, "questweft_create:cutting", holder.id(), input, saw.inventory, null);
     }
 }

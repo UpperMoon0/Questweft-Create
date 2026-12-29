@@ -16,6 +16,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /** Create discards the recipe holder for milling and basin operations. Resolve by object identity. */
 public final class RecipeCompletions {
+    public static final String TRANSFER = "questweft_create:fluid_transfer";
     public static final String MILL = "questweft_create:milling";
     public static final String MIX = "questweft_create:mixing";
     public static final String COMPACT = "questweft_create:compacting";
@@ -36,6 +37,7 @@ public final class RecipeCompletions {
         Processing.register("questweft_create:smoking", "minecraft:item/coal");
         Processing.register("questweft_create:haunting", "minecraft:item/bone");
         Processing.register("questweft_create:cutting", "minecraft:item/iron_axe");
+        Processing.registerOutput(TRANSFER, "minecraft:item/water_bucket", true);
         Processing.register(MILL, "minecraft:item/wheat");
         Processing.register(MIX, "minecraft:item/bowl");
         Processing.register(COMPACT, "minecraft:item/brick");

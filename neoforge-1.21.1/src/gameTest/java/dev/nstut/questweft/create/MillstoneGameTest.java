@@ -49,7 +49,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("questweft_create")
 @PrefixGameTestTemplate(false)
 public final class MillstoneGameTest {
-    @GameTest(template = "empty", timeoutTicks = 300)
+    @GameTest(template = "empty", timeoutTicks = 1000)
     public static void millWheatThenDisconnect(GameTestHelper helper) {
         if (!TaskTypes.TYPES.containsKey(ResourceLocation.parse(RecipeCompletions.MILL))) {
             helper.fail("FTB Quests did not register milling");
@@ -60,6 +60,15 @@ public final class MillstoneGameTest {
             .setValue(BlockStateProperties.FACING, Direction.UP), 3);
         level.setBlock(motor.above(), AllBlocks.MILLSTONE.getDefaultState(), 3);
         var mill = (MillstoneBlockEntity) level.getBlockEntity(motor.above());
+        var file = ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(52101, new Chapter(52102, file, new ChapterGroup(52103, file)));
+        var ops = operation(helper, quest, 52104, "milling", "create:wheat_flour", "create:milling/wheat", 100);
+        var flour = operation(helper, quest, 52105, "questweft:item_production", "create:wheat_flour", "create:milling/wheat", 100);
+        var seeds = operation(helper, quest, 52106, "questweft:item_production", "minecraft:wheat_seeds", "create:milling/wheat", 100);
+        var all = operation(helper, quest, 52107, "questweft:item_production", "", "create:milling/wheat", 100);
+        bind(level.getServer(), owner.getTeamId(), mill);
         mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT));
         helper.runAtTickTime(210, () -> {
             var network = (KineticSnapshot) mill;
@@ -93,7 +102,94 @@ public final class MillstoneGameTest {
             if (Metrics.identity(ResourceLocation.parse("questweft_create:capacity"), mill) != null) {
                 helper.fail("The disconnected mill retained a live network identity");
             }
-            helper.succeed();
+            level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.UP), 3);
+            var replacement = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(motor);
+            replacement.generatedSpeed.setValue(-128);
+            mill.inputInv.setStackInSlot(0, new ItemStack(Items.BARRIER));
+        });
+        var held = new ArrayList<ItemStack>();
+        helper.runAtTickTime(300, () -> {
+            helper.assertTrue(mill.getSpeed() == -128 && mill.inputInv.getStackInSlot(0).is(Items.BARRIER)
+                    && owner.getProgress(ops) == 1, "Replacement motor or no-recipe path");
+            // NeoForge's absolute slot limit exceeds stone's stack size. All nine
+            // stacks are full but Create still consumes the input and discards excess.
+            for (int i = 0; i < mill.outputInv.getSlots(); i++) {
+                held.add(mill.outputInv.getStackInSlot(i).copy());
+                mill.outputInv.setStackInSlot(i, new ItemStack(Items.STONE, 64));
+            }
+            mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT));
+        });
+        helper.runAtTickTime(350, () -> {
+            helper.assertTrue(mill.inputInv.getStackInSlot(0).isEmpty() && owner.getProgress(ops) == 1
+                    && owner.getProgress(all) == held.stream().mapToInt(ItemStack::getCount).sum(),
+                    "Rejected results counted as products");
+            for (int i = 0; i < held.size(); i++) mill.outputInv.setStackInSlot(i, held.get(i));
+            mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT, 11));
+        });
+        helper.runAtTickTime(680, () -> {
+            try {
+                int f = 0, s = 0;
+                for (int i = 0; i < mill.outputInv.getSlots(); i++) {
+                    var stack = mill.outputInv.getStackInSlot(i);
+                    if (stack.is(AllItems.WHEAT_FLOUR.get())) f += stack.getCount();
+                    if (stack.is(Items.WHEAT_SEEDS)) s += stack.getCount();
+                }
+                helper.assertTrue(mill.inputInv.getStackInSlot(0).isEmpty() && owner.getProgress(ops) == 12
+                        && f >= 12 && owner.getProgress(flour) == f && owner.getProgress(seeds) == s
+                        && owner.getProgress(all) == f + s && rival.getProgress(all) == 0 && rival.getProgress(ops) == 0,
+                        "Roll mismatch ops=" + owner.getProgress(ops) + " flour=" + f + "/" + owner.getProgress(flour)
+                                + " seeds=" + s + "/" + owner.getProgress(seeds) + " total=" + owner.getProgress(all));
+                System.out.println("CREATE_MILL rpm=16/0/-128 no_recipe=0 full_yield=0 flour_ops=12 flour=" + f
+                        + " seeds=" + s + " credited=" + owner.getProgress(all) + " rival=0");
+            } finally {
+                bind(level.getServer(), owner.getTeamId(), null);
+                for (var task : List.of(ops, flour, seeds, all)) task.deleteSelf();
+            }
+            for (int i = 0; i < mill.outputInv.getSlots(); i++) mill.outputInv.setStackInSlot(i, ItemStack.EMPTY);
+            level.removeBlock(motor.above(), false);
+            level.removeBlock(motor, false);
+            crushGravel(helper, motor);
+        });
+    }
+
+    private static void crushGravel(GameTestHelper helper, BlockPos center) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(52201, new Chapter(52202, file, new ChapterGroup(52203, file)));
+        var ops = operation(helper, quest, 52204, "crushing", "minecraft:sand", "create:crushing/gravel", 100);
+        var sand = operation(helper, quest, 52205, "questweft:item_production", "minecraft:sand", "create:crushing/gravel", 100);
+        var all = operation(helper, quest, 52206, "questweft:item_production", "", "create:crushing/gravel", 100);
+        for (var side : List.of(Direction.WEST, Direction.EAST)) {
+            var wheel = center.relative(side);
+            level.setBlock(wheel.north(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.SOUTH), 3);
+            var drive = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(wheel.north());
+            drive.generatedSpeed.setValue(side == Direction.WEST ? -128 : 128);
+            level.setBlock(wheel, AllBlocks.CRUSHING_WHEEL.getDefaultState()
+                    .setValue(BlockStateProperties.AXIS, Direction.Axis.Z), 3);
+        }
+        helper.runAfterDelay(30, () -> {
+            var machine = (com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity) level.getBlockEntity(center);
+            helper.assertTrue(machine != null && machine.crushingspeed > 0, "Counter-rotating wheels failed to form");
+            bind(level.getServer(), owner.getTeamId(), machine);
+            helper.assertTrue(machine.inventory.insertItem(0, new ItemStack(Items.GRAVEL, 16), false).isEmpty(),
+                    "Rejected gravel");
+            helper.succeedWhen(() -> {
+                helper.assertTrue(machine.inventory.appliedRecipe, "No crushing commit");
+                int total = 0;
+                for (int i = 1; i < machine.inventory.getSlots(); i++) total += machine.inventory.getStackInSlot(i).getCount();
+                helper.assertTrue(owner.getProgress(ops) == 1 && owner.getProgress(sand) == 16
+                                && machine.inventory.getStackInSlot(1).is(Items.SAND)
+                                && machine.inventory.getStackInSlot(1).getCount() == 16
+                                && owner.getProgress(all) == total && rival.getProgress(all) == 0,
+                        "Crushing count mismatch");
+                System.out.println("CREATE_CRUSH input=16 ops=1 sand=16 all=" + total + " rival=0");
+                bind(level.getServer(), owner.getTeamId(), null);
+                for (var task : List.of(ops, sand, all)) task.deleteSelf();
+            });
         });
     }
 
@@ -177,7 +273,7 @@ public final class MillstoneGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", timeoutTicks = 260)
     public static void drainBucketAndRetryWhenFull(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -216,14 +312,61 @@ public final class MillstoneGameTest {
             bind(level.getServer(), data.getTeamId(), null);
             task.deleteSelf();
         }
-        helper.succeed();
+        var motor = pos.above().west();
+        level.setBlock(pos.west(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        level.setBlock(pos.east(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        level.setBlock(pos, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        level.setBlock(pos.above(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
+        level.setBlock(motor, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        var pump = (com.simibubi.create.content.fluids.pump.PumpBlockEntity) level.getBlockEntity(pos);
+        var source = ((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pos.west())).getTankInventory();
+        var sink = ((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pos.east())).getTankInventory();
+        var execute = net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var transferred = operation(helper, quest, 51305, "fluid_transfer", "minecraft:water", "", 1000);
+        var wrong = operation(helper, quest, 51306, "fluid_transfer", "minecraft:lava", "", 1000);
+        bind(level.getServer(), data.getTeamId(), pump);
+        helper.runAtTickTime(10, () -> {
+            helper.assertTrue(Math.abs(pump.getSpeed()) == 16, "Pump not driven by cogwheel");
+            source.fill(new net.neoforged.neoforge.fluids.FluidStack(water, 321), execute);
+            sink.fill(new net.neoforged.neoforge.fluids.FluidStack(water, sink.getCapacity()), execute);
+        });
+        helper.runAtTickTime(75, () -> {
+            helper.assertTrue(source.getFluidAmount() == 321 && data.getProgress(transferred) == 0, "Full tank retry counted");
+            sink.drain(13, execute);
+        });
+        helper.runAtTickTime(110, () -> {
+            helper.assertTrue(source.getFluidAmount() == 308 && sink.getFluidAmount() == sink.getCapacity()
+                    && data.getProgress(transferred) == 13, "Partial flow mismatch source=" + source.getFluidAmount()
+                    + " credited=" + data.getProgress(transferred));
+            sink.drain(308, execute);
+        });
+        helper.runAtTickTime(225, () -> {
+            try {
+                helper.assertTrue(source.isEmpty() && sink.getFluidAmount() == sink.getCapacity()
+                        && data.getProgress(transferred) == 321 && data.getProgress(wrong) == 0
+                        && other.getProgress(transferred) == 0, "Incorrect flow balance or credit");
+                System.out.println("CREATE_PUMP rpm=" + pump.getSpeed() + " blocked=0 partial=13 total="
+                        + data.getProgress(transferred) + " lava=0 rival=0");
+            } finally {
+                bind(level.getServer(), data.getTeamId(), null);
+                transferred.deleteSelf();
+                wrong.deleteSelf();
+            }
+            helper.succeed();
+        });
     }
 
     private static dev.ftb.mods.ftbquests.quest.task.Task operation(GameTestHelper test, Quest quest, long id,
             String key, String output, String recipe) {
-        var task = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:" + key)).createTask(id, quest);
+        return operation(test, quest, id, key, output, recipe, 3);
+    }
+
+    private static dev.ftb.mods.ftbquests.quest.task.Task operation(GameTestHelper test, Quest quest, long id,
+            String key, String output, String recipe, long count) {
+        var task = TaskTypes.TYPES.get(ResourceLocation.parse(key.contains(":") ? key : "questweft_create:" + key)).createTask(id, quest);
         var settings = new CompoundTag();
-        settings.putLong("count", 3);
+        settings.putLong("count", count);
         settings.putString("recipe", recipe);
         settings.putString("output", output);
         task.readData(settings, test.getLevel().registryAccess());
@@ -599,6 +742,7 @@ public final class MillstoneGameTest {
         var stranger = file.getOrCreateTeamData(UUID.randomUUID());
         var quest = new Quest(51901, new Chapter(51902, file, new ChapterGroup(51903, file)));
         var cutting = operation(helper, quest, 51904, "cutting", "create:shaft", "create:cutting/andesite_alloy");
+        var units = operation(helper, quest, 51905, "questweft:item_production", "create:shaft", "create:cutting/andesite_alloy", 100);
         var motorPos = helper.absolutePos(new BlockPos(0, 1, 1));
         var shaftPos = motorPos.east();
         var machinePos = shaftPos.east();
@@ -646,10 +790,13 @@ public final class MillstoneGameTest {
             try {
                 helper.assertTrue(saw.getSpeed() == -32 && saw.inventory.isEmpty(), "Reverse rotation or ejection failed");
                 helper.assertTrue(owner.getProgress(cutting) == 1 && stranger.getProgress(cutting) == 0, "Saw credited twice");
+                helper.assertTrue(owner.getProgress(units) == 6 && stranger.getProgress(units) == 0, "Wrong saw manufacturing quantity");
+                System.out.println("CREATE_SAW operations=1 shafts=6 units=" + owner.getProgress(units) + " rival=0");
                 System.out.println("Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal, six shafts and one credit passed");
             } finally {
                 bind(level.getServer(), owner.getTeamId(), null);
                 cutting.deleteSelf();
+                units.deleteSelf();
             }
             helper.succeed();
         });

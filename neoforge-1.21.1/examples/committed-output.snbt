@@ -1,0 +1,36 @@
+{
+    tasks: [
+        {
+            id: "456AA10200000121"
+            type: "questweft_create:fluid_transfer"
+            scope: "LINKED"
+            output: "minecraft:water"
+            count: 321L
+        }
+        {
+            id: "456AA10200000122"
+            type: "questweft_create:milling"
+            scope: "LINKED"
+            recipe: "create:milling/wheat"
+            input: "minecraft:wheat"
+            output: "create:wheat_flour"
+            count: 12L
+        }
+        {
+            id: "456AA10200000123"
+            type: "questweft:item_production"
+            scope: "LINKED"
+            recipe: "create:milling/wheat"
+            output: "minecraft:wheat_seeds"
+            count: 1L
+        }
+        {
+            id: "456AA10200000124"
+            type: "questweft:item_production"
+            scope: "LINKED"
+            recipe: "create:crushing/gravel"
+            output: "minecraft:sand"
+            count: 16L
+        }
+    ]
+}

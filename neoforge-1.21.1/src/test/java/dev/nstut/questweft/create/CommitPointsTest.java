@@ -35,6 +35,12 @@ class CommitPointsTest {
         return result;
     }
 
+    @Test void fluidNetworkUsesOneDestinationFillAfterBothDrainPaths() throws IOException {
+        var method = read("fluids/FluidNetwork", "tick");
+        var calls = trace(method, "drain", "fill").stream().filter(s -> !s.equals("return")).toList();
+        assertEquals(List.of("drain", "drain", "fill"), calls);
+    }
+
     @Test void millstoneExitsEarlyBeforeConsumption() throws IOException {
         var method = read("kinetics/millstone/MillstoneBlockEntity", "process");
         assertEquals(List.of("return", "shrink", "rollResults", "setChanged", "return"),
@@ -172,7 +178,7 @@ class CommitPointsTest {
         try (java.io.InputStream in = getClass().getResourceAsStream("FinishEvidence.class")) {
             new ClassReader(in).accept(type, 0);
         }
-        MethodNode commit = type.methods.stream().filter(m -> m.name.equals("committed")).findFirst().get();
+        MethodNode commit = type.methods.stream().filter(m -> m.name.equals("emit")).findFirst().get();
         List<Integer> tokens = new ArrayList<>();
         int allocations = 0;
         for (org.objectweb.asm.tree.AbstractInsnNode instruction : commit.instructions) {
