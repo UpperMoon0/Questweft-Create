@@ -37,6 +37,19 @@ class CommitPointsTest {
         assertTrue(method.localVariables.stream().anyMatch(v -> v.index == slot && v.desc.equals("Ljava/util/Optional;")));
     }
 
+    @Test void oneSinkFillAndOneMillInsertionCallSite() throws Exception {
+        MethodNode network = method("fluids/FluidNetwork", "tick");
+        List<String> calls = new ArrayList<>();
+        for (AbstractInsnNode i : network.instructions.toArray()) {
+            if (!(i instanceof MethodInsnNode)) continue;
+            MethodInsnNode call = (MethodInsnNode)i;
+            if (call.owner.endsWith("/IFluidHandler") && (call.name.equals("drain") || call.name.equals("fill")))
+                calls.add(call.name);
+        }
+        assertEquals(Arrays.asList("drain", "drain", "fill"), calls);
+        check(method("components/millstone/MillstoneTileEntity", "lambda$process$1"), "insertItemStacked", "return");
+    }
+
     @Test void millNoRecipeDoesNotReachTail() throws Exception {
         check(method("components/millstone/MillstoneTileEntity", "process"), "return", "shrink", "rollResults", "return");
     }

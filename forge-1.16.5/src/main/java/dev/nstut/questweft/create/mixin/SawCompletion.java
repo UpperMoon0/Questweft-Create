@@ -34,6 +34,12 @@ abstract class SawCompletion {
         if (input != null && !input.isEmpty() && saw.inventory.getStackInSlot(0).isEmpty()) {
             FinishEvidence.committed(saw, "questweft_create:cutting", recipe.getId(), input,
                     saw.inventory.getStackInSlot(1));
+            // FinishEvidence publishes slot 1 with the operation token.
+            for (int slot = 2; slot < saw.inventory.getSlots(); slot++) {
+                ItemStack retained = saw.inventory.getStackInSlot(slot);
+                if (!retained.isEmpty()) dev.nstut.questweft.api.ResourceEvents.produced(
+                        saw, new Object(), recipe.getId(), input, retained);
+            }
         }
     }
 }

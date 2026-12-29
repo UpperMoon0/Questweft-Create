@@ -22,5 +22,8 @@ public final class FinishEvidence {
         if (parent != null)
             Processing.record(source, "questweft_create:sequenced_assembly", operation, parent, input, result);
         Processing.record(source, machineTask, operation, recipe, input, result);
+        if (parent != null || machineTask.equals("questweft_create:cutting"))
+            dev.nstut.questweft.api.ResourceEvents.produced(source, operation,
+                    parent == null ? recipe : parent, input, result);
     }
 }

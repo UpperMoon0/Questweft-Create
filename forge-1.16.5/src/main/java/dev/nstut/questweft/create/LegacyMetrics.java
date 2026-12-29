@@ -39,6 +39,11 @@ public final class LegacyMetrics {
                 "deploying", "filling", "draining", "mechanical_crafting",
                 "sequenced_assembly", "washing", "smoking", "blasting"})
             dev.nstut.questweft.api.Processing.register(ID + ":" + operation, "minecraft:item/iron_ingot");
+        dev.nstut.questweft.api.Processing.register(ID + ":fluid_throughput", "minecraft:item/water_bucket");
+        local("flywheel", t -> t instanceof com.simibubi.create.content.contraptions.components.flywheel.FlywheelTileEntity
+                ? (t.isSource() && t.getGeneratedSpeed() != 0 && t.getSpeed() != 0 ? 1 : 0) : -1);
+        shared("loaded_members", (t, n) -> n.members.size());
+        shared("loaded_sources", (t, n) -> n.sources.size());
         local("moving_blocks", LegacyMetrics::movingBlocks);
         local("bearing", t -> t instanceof MechanicalBearingTileEntity ? (movingBlocks(t) > 0 ? 1 : 0) : -1);
         local("windmill", t -> t instanceof WindmillBearingTileEntity

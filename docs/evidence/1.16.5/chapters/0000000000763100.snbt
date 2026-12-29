@@ -1,0 +1,71 @@
+{
+    id: "0000000000763100"
+    group: ""
+    order_index: 0
+    filename: "0000000000763100"
+    title: "Create workshop"
+    quests: [
+        {
+            id: "0000000000763101"
+            x: 0.0d
+            y: 0.0d
+            title: "Moving water"
+            description: ["Link the mechanical pump between two tanks. Supply water and turn the pump toward the empty tank."]
+            tasks: [
+                {
+                    id: "0000000000763110"
+                    type: "questweft_create:fluid_throughput"
+                    scope: "LINKED"
+                    output: "minecraft:water"
+                    count: 1200L
+                }
+            ]
+        }
+        {
+            id: "0000000000763102"
+            x: 2.0d
+            y: 0.0d
+            title: "From stone to gravel"
+            description: ["Link a powered millstone. Mill two cobblestone and keep both gravel outputs."]
+            tasks: [
+                {
+                    id: "0000000000763111"
+                    type: "questweft_create:milling"
+                    scope: "LINKED"
+                    output: ""
+                    count: 2L
+                }
+                {
+                    id: "0000000000763112"
+                    type: "questweft:item_production"
+                    scope: "LINKED"
+                    output: "minecraft:gravel"
+                    count: 2L
+                }
+            ]
+        }
+        {
+            id: "0000000000763103"
+            x: 4.0d
+            y: 0.0d
+            title: "Six shafts"
+            description: ["Link an upward-facing mechanical saw, set its filter to shafts and insert one andesite alloy."]
+            tasks: [
+                {
+                    id: "0000000000763113"
+                    type: "questweft_create:cutting"
+                    scope: "LINKED"
+                    output: "create:shaft"
+                    count: 1L
+                }
+                {
+                    id: "0000000000763114"
+                    type: "questweft:item_production"
+                    scope: "LINKED"
+                    output: "create:shaft"
+                    count: 6L
+                }
+            ]
+        }
+    ]
+}

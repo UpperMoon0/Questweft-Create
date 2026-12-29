@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "BearingSnapshot",
+    "FluidTransfer",
     "MillstoneCompletion",
     "SawCompletion",
     "BasinCompletion",

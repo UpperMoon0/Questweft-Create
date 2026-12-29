@@ -20,9 +20,17 @@ abstract class CrushingCompletion {
 
     @Inject(method = "applyRecipe", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD, require = 1, allow = 1)
     private void questweft$finish(CallbackInfo ci, Optional<? extends IRecipe<?>> recipe) {
-        if (recipe.isPresent() && !questweft$batch.isEmpty())
-            Processing.record((CrushingWheelControllerTileEntity)(Object)this, "questweft_create:crushing",
-                    new Object(), recipe.get().getId(), questweft$batch, ItemStack.EMPTY);
+        if (recipe.isPresent() && !questweft$batch.isEmpty()) {
+            CrushingWheelControllerTileEntity crusher = (CrushingWheelControllerTileEntity)(Object)this;
+            Object batch = new Object();
+            Processing.record(crusher, "questweft_create:crushing",
+                    batch, recipe.get().getId(), questweft$batch, crusher.inventory.getStackInSlot(1));
+            for (int slot = 1; slot < crusher.inventory.getSlots(); slot++) {
+                ItemStack retained = crusher.inventory.getStackInSlot(slot);
+                if (!retained.isEmpty()) dev.nstut.questweft.api.ResourceEvents.produced(
+                        crusher, slot == 1 ? batch : new Object(), recipe.get().getId(), questweft$batch, retained);
+            }
+        }
         questweft$batch = null;
     }
 }

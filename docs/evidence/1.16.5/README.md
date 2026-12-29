@@ -1,0 +1,39 @@
+# Create workshop · Forge 1.16.5
+
+## Play the chapter
+
+Install Forge 36.2.42, Create 0.3.2g, Flywheel 1.16-0.2.4.52, Questweft and its Create adapter 0.0.1 with FTB Quests 1605.3.7-build.199 and dependencies. Back up the stopped server. Copy [0000000000763100.snbt](chapters/0000000000763100.snbt) into `config/ftbquests/quests/chapters/` without overwriting an existing chapter or reusing its IDs. Start the server. Use the Quest Linker on the working blocks for your team.
+
+| Quest | Setup and outcome |
+| --- | --- |
+| Moving water | Place the pump directly between two tanks. Link the pump. Move 1,200 mB of water from one tank into the other. A full receiver stalls progress. On longer lines link the first fluid pipe touching the source. |
+| From stone to gravel | Link a turning millstone. Supply two cobblestone and leave output space. One milling operation per cobblestone must produce two gravel total. |
+| Six shafts | Link an upward-facing mechanical saw with the shaft filter. Feed one andesite alloy. The saw counts one cutting operation and six manufactured items. |
+
+## Dedicated run for #2 and #3
+
+Starting revision `85dc89c`, plus the Forge changes accompanying this evidence. The release module build passed 19 tests. The disposable build adds [FlowCheck.java](../../../tools/forge-1.16.5/acceptance/FlowCheck.java) to a temporary adapter copy. The fixture ran without Tiers or Horse Power CE. [Jar hashes](flow/mods.sha256), [server events](flow/events.txt) and [owner ledger](flow/7bbdb0b1-1967-335b-be5d-3c1a10fe3328.snbt) refer to the test build. Its adapter jar must stay out of packs.
+
+The server loaded the three authored quests before the fixture added uncapped controls. The fixture placed physical blocks, populated tanks and input slots, linked endpoints and let upstream server ticks move and process resources. It used the offline UUIDs of WeftA and WeftB as separate team IDs. No clients connected. It compared quest progress with physical outputs every tick and checked the example completion flags for both teams.
+
+* A 16 RPM creative motor and cog drove a pump at −16 RPM. Two endpoints shared a network identity. A full 8,000 mB receiver held credit at zero for 40 ticks. Removing the cog stopped rotation at 104 mB moved. Replacing it resumed movement. The tank gain and owner credit ended at 1,200 mB each, with zero lava and rival credit.
+* A separate +16 RPM motor powered the millstone. It credited two operations and two gravel. The saw used its native 200-tick recipe duration and yielded one operation and six shafts.
+* All five example tasks completed for the owner. The extra controls used 10,000-unit targets so excess credits could not hide behind a completed progress cap.
+
+To repeat with a clean, EULA-accepted Forge template and a locally built matching core, use the repository root. The server template needs the dependency filenames in the hash list, excluding Questweft jars. Set `JAVA8` to the Java 8 home. Use a Gradle-compatible JDK for the build. Keep port 25718 free.
+
+~~~sh
+bash tools/forge-1.16.5/acceptance/run.sh "$server" "$new_directory" "$core_jar" \
+  -Porg.gradle.java.installations.paths="$JAVA8" -PquestweftMaven="$local_maven_url"
+~~~
+
+## Source and limits
+
+The [0.3.2g release](https://www.curseforge.com/minecraft/mc-mods/create/files/3536025) is authoritative. The following references point to the [release-era branch](../../upstreams.md). The hook tests also inspect the pinned binary.
+
+* [FluidNetwork.tick](https://github.com/Creators-of-Create/Create/blob/dfe2f41b59d91bd9bbf11fb6bca7b260dc1c47fe/src/main/java/com/simibubi/create/content/contraptions/fluids/FluidNetwork.java#L176-L249) simulates and executes fills through the same call site. Only positive accepted execution amounts count, once per receiving fill. Gross throughput includes recirculation. It does not establish production, permanent delivery or a parcel identity.
+* [KineticNetwork](https://github.com/Creators-of-Create/Create/blob/dfe2f41b59d91bd9bbf11fb6bca7b260dc1c47fe/src/main/java/com/simibubi/create/content/contraptions/KineticNetwork.java#L15-L57) tracks unloaded members separately from the live maps. See also [getSize](https://github.com/Creators-of-Create/Create/blob/dfe2f41b59d91bd9bbf11fb6bca7b260dc1c47fe/src/main/java/com/simibubi/create/content/contraptions/KineticNetwork.java#L190-L192).
+* [Millstone insertion](https://github.com/Creators-of-Create/Create/blob/dfe2f41b59d91bd9bbf11fb6bca7b260dc1c47fe/src/main/java/com/simibubi/create/content/contraptions/components/millstone/MillstoneTileEntity.java#L121-L138), [saw output slots](https://github.com/Creators-of-Create/Create/blob/dfe2f41b59d91bd9bbf11fb6bca7b260dc1c47fe/src/main/java/com/simibubi/create/content/contraptions/components/saw/SawTileEntity.java#L326-L352) and [crusher output slots](https://github.com/Creators-of-Create/Create/blob/dfe2f41b59d91bd9bbf11fb6bca7b260dc1c47fe/src/main/java/com/simibubi/create/content/contraptions/components/crusher/CrushingWheelControllerTileEntity.java#L291-L314) distinguish retained output from rolls.
+* The [block registry](https://github.com/Creators-of-Create/Create/blob/dfe2f41b59d91bd9bbf11fb6bca7b260dc1c47fe/src/main/java/com/simibubi/create/AllBlocks.java#L1089-L1105) includes the furnace engine and flywheel. This release has minecart couplings but lacks scheduled train stations, steam boilers, factory gauges and package logistics. See [version pins for both optional add-ons](../../upstreams.md#measurement-boundaries).
+
+Remaining live cases include overload, kinetic unload/replacement, engine and contraption operation, branched fluid lines, secondary output rolls, final sequenced assembly and the other individual processing families. Prior separate tests include [saw reconnection](../../acceptance.md) and [mill restart](https://github.com/UpperMoon0/Questweft/blob/8e92c79/docs/evidence/1.16.5/machines.md).

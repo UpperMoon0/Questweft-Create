@@ -31,11 +31,11 @@ Choose a completed operation in the editor, link the operating machine and set t
 
 | Task | Link | Item filters |
 | --- | --- | --- |
-| `milling` | Millstone | Input |
+| `milling` | Millstone | Input and first retained output |
 | `cutting` | Upward-facing mechanical saw | Input and first retained output. Each consumed batch counts once. A failed roll may count as work with no output filter. |
 | `mixing` | Mechanical mixer | Leave both blank |
 | `compacting` | Mechanical press over basin | Leave both blank |
-| `crushing` | Crushing controller | Input |
+| `crushing` | Crushing controller | Input and first retained output |
 | `world_pressing` | Mechanical press over loose items | Input. Output is available only when the original entity holds the new item |
 | `belt_pressing` | Mechanical press over belt or depot | Input and first output |
 | `deploying` | Deployer above belt or depot | Transported input and first result |
@@ -49,3 +49,9 @@ Choose a completed operation in the editor, link the operating machine and set t
 Version 0.3.2g predates packages, trains, steam boilers and factory gauges. Keep those tasks in newer pack versions. The Mixins target this exact Create build. Recheck the callback tests before changing the dependency.
 
 See the [powered saw check](../docs/acceptance.md) and [task matrix and examples](../docs/tasks.md) for input filters and rolling goals.
+
+## Workshop and throughput
+
+The [importable three-quest workshop](../docs/evidence/1.16.5/README.md) uses the core item production task for retained outputs from mills and saws. Crusher outputs and completed sequenced products also publish retained units. Each operation task counts one batch, including rolls without retained output when no output filter is set.
+
+Choose `fluid_throughput` for gross mB accepted by a Create fluid network. Link the first pipe or pump touching the source and optionally filter by a fluid ID. Simulation and blocked fills earn nothing. Loops can count the fluid again. Choose `loaded_members` and `loaded_sources` to inspect the current kinetic maps without retained unloaded totals. Choose `flywheel` on a turning, generating flywheel.

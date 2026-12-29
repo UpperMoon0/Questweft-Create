@@ -1,4 +1,9 @@
 {
+  "ftbquests.task.questweft_create.fluid_throughput": "Create • Fluid transferred (gross mB)",
+  "questweft.metric.questweft_create.fluid_throughput.low": "Link the source-side pipe or pump. Check the fluid, pressure and destination space.",
+  "ftbquests.task.questweft_create.flywheel": "Create • Generating flywheel",
+  "ftbquests.task.questweft_create.loaded_members": "Create • Loaded kinetic members",
+  "ftbquests.task.questweft_create.loaded_sources": "Create • Loaded kinetic sources",
   "questweft.metric.questweft_create.rpm.unit": " RPM",
   "questweft.metric.questweft_create.positive_rpm.unit": " RPM",
   "questweft.metric.questweft_create.negative_rpm.unit": " RPM",
