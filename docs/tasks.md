@@ -51,3 +51,7 @@ Use the [task fragments](../examples/processing.snbt) as editor examples. They u
 A filling and draining loop can repeatedly operate the same containers. Use these tasks to measure machine operation only. For a stored reserve, use the core stock task. A deployer step never proves final assembly completion. Rail freight verifies an origin and destination with carriage movement between them. Only `rail_delivery` counts cumulative surrendered items. None of the rail tasks certify the exact path or who packed the box.
 
 Run `python3 tools/check_tasks.py` from the repository root to check the matrix against all four English language files and verify unique IDs and known types in the examples.
+
+## Count legacy mill output
+
+Try the [wool chapter](../forge-1.12.2/README.md#import-the-wool-chapter). On Forge 1.12.2 `milling` counts a completed roll once, even if an unfiltered roll yields nothing. Its optional output filter selects the first slot that gained items. For quantity goals use `questweft:item_production` with output `minecraft:string` and link the mill. Only newly made items count, including secondary slots. In the [server trial](evidence/1.12.2/README.md) two wool yielded four main and three bonus string. Budget for four because bonus rolls vary. Use `-PquestweftMaven` for the staged repository when repeating that historical run with current builds.
