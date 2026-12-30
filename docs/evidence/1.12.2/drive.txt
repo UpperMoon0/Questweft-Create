@@ -1,0 +1,35 @@
+Pilot, expected native bearing assembly
+[04:44:45] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:require:48]: DRIVE FAIL reverse and assembled
+java.lang.AssertionError: DRIVE failures=1
+Bearing negative control and production checks
+315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288  mods/KPid9MeX.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+1539b9c706519c5bd6e1dcc84fdb6fd7169888296de279187cc86c5a29ed03e7  mods/melonlib-1027035.jar
+9293907825d431db479afd87fcc70b5d09b672231c2f66db2f41e74de02e4891  mods/mysticallib-277064.jar
+036ddb63310d7ef76ef6fd04cb7ce6dc8000be3afeda0269b86b24a4d0724d0b  mods/probe.jar
+fc4efdc8a78d424b1b46fb98560152c287f7d2b56e36b9e15990ef0be52dc2c9  mods/questweft-create-forge-1.12.2-0.0.1.jar
+0c19e84dfc62e8049f03b89bfa9799582d2aeee3db295fb94e32b4c968292314  mods/questweft-forge-1.12.2-0.0.1.jar
+[04:46:43] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:setup:108]: DRIVE pressing create:ingredient -> create:ingredient
+[04:46:45] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:158]: DRIVE tick=40 shaftMembers=4 pos=64 neg=0 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=1xitem.create.ingredient@29/64xtile.bedrock@0 fan=3xtile.oreIron@0/64xtile.bedrock@0 credits=0,0,0
+[04:46:47] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:158]: DRIVE tick=80 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=1xitem.create.ingredient@29/64xtile.bedrock@0 fan=3xtile.oreIron@0/64xtile.bedrock@0 credits=0,0,0
+[04:46:47] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:173]: DRIVE bearing assembled=false structure=null contraption=null front=minecraft:stone[variant=stone]
+[04:46:49] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:158]: DRIVE tick=120 shaftMembers=-1 pos=0 neg=0 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/1xitem.create.ingredient@18 fan=3xtile.oreIron@0/1xtile.air@0 credits=1,1,0
+[04:46:51] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:158]: DRIVE tick=160 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/1xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=1,1,1
+[04:46:53] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:158]: DRIVE tick=200 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/1xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=1,1,1
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:158]: DRIVE tick=240 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/1xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=1,1,1
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=0 owner=1 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=1 owner=1 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=2 owner=1 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=3 owner=0 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=4 owner=0 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=5 owner=0 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=6 owner=0 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=7 owner=0 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=8 owner=0 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=9 owner=1 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=10 owner=1 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:196]: DRIVE task=11 owner=1 rival=0
+[04:46:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:202]: PARITY PASS drive
+[04:46:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'world'/overworld

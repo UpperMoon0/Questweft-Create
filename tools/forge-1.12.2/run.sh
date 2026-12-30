@@ -11,6 +11,7 @@ echo "$dir"
 mkdir "$dir/classes" "$dir/mods"
 fixture=MillFixture.java
 if [[ ${1:-mill} == saw ]]; then fixture=saw/SawTrial.java; fi
+if [[ ${1:-mill} == drive ]]; then fixture=saw/DriveTrial.java; fi
 "$JAVA_HOME/bin/javac" -proc:none -cp "$cp" -d "$dir/classes" "$fixture"
 "$JAVA_HOME/bin/jar" cf "$dir/dev.jar" -C "$dir/classes" .
 "$JAVA_HOME/bin/java" -Xmx512m -cp "$cp" net.md_5.specialsource.SpecialSource --in-jar "$dir/dev.jar" \
@@ -41,6 +42,6 @@ done
 if [[ -n ${CORE_JAR:-} ]]; then cp "$CORE_JAR" mods/; fi
 sha256sum mods/*.jar
 if [[ $fixture == saw/* ]]; then touch saw-test; fi
-timeout 150 "$JAVA_HOME/bin/java" -XX:TieredStopAtLevel=1 -Xms512m -Xmx1300m -jar forge-*.jar nogui > trial.log 2>&1
+timeout "${TRIAL_TIMEOUT:-150}" "$JAVA_HOME/bin/java" -XX:TieredStopAtLevel=1 -Xms512m -Xmx1300m -jar forge-*.jar nogui > trial.log 2>&1
 grep 'PARITY ' trial.log
 grep -q 'PARITY PASS' trial.log
