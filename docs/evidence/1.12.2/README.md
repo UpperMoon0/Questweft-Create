@@ -35,3 +35,7 @@ The other Forge 1.12.2 Create hooks were checked in source. Saw cutting, depot f
 [Replacement run](replacement.txt) uses the same runner with core 169c856. After two physical operations and seven actual output units, the RPM probe read 16 on the live mill. The server queued the chunk for unloading. Ten ticks later the probe on the retired mill returned -1, the chunk remained absent and the persistent chunk count was zero. Explicitly loading the chunk created a new tile. The old object still returned -1. Removing the crank and replacing the mill at the same location gave -1 on the retired object and zero on the new stopped mill. After 30 ticks the owner's operation count was still two and rival progress was zero.
 
 Kinetic readings and cached topology requests now check chunk residency and exact tile identity before accessing the block or network. A stopped current mill is a valid zero. An unloaded or stale mill cannot satisfy an exact-zero goal. This test extends the earlier scope to unloaded and replaced millstones. It does not induce a stress overload.
+
+## Saw and shaft load
+
+The [separate saw trial](saw.md) covers output cancellation, a newly unlocked cutting task, team isolation, overload and recovery on a separate shaft. It includes the earlier gearbox failure.

@@ -9,7 +9,9 @@ cp="$cp:$module/build/classes/java/main"
 dir=$(mktemp -d "$PWD/.trial.XXXXXX")
 echo "$dir"
 mkdir "$dir/classes" "$dir/mods"
-"$JAVA_HOME/bin/javac" -proc:none -cp "$cp" -d "$dir/classes" *.java
+fixture=MillFixture.java
+if [[ ${1:-mill} == saw ]]; then fixture=saw/SawTrial.java; fi
+"$JAVA_HOME/bin/javac" -proc:none -cp "$cp" -d "$dir/classes" "$fixture"
 "$JAVA_HOME/bin/jar" cf "$dir/dev.jar" -C "$dir/classes" .
 "$JAVA_HOME/bin/java" -Xmx512m -cp "$cp" net.md_5.specialsource.SpecialSource --in-jar "$dir/dev.jar" \
     --out-jar "$dir/mods/probe.jar" --srg-in "$module/build/createMcpToSrg/output.tsrg" --live
@@ -24,6 +26,12 @@ sed 's/^server-port=.*/server-port=25592/' "$tools/server.properties" > server.p
 grep -Fxq 'server-ip=127.0.0.1' server.properties
 grep -Fxq 'online-mode=false' server.properties
 for jar in "$tools"/mods/*.jar; do
+    if [[ $fixture == saw/* ]]; then
+        case $(basename "$jar") in
+            KPid9MeX.jar|melonlib-*.jar|mysticallib-*.jar|ftb-library-*.jar|ftb-quests-*.jar|item-filters-*.jar) ;;
+            *) continue ;;
+        esac
+    fi
     case $(basename "$jar") in
         questweft-create*|questweft-mekanism*|factory.jar|create.jar) continue ;;
         OFVYKsAk.jar) if [[ ${GENERATORS:-1} = 0 ]]; then continue; fi ;;
@@ -32,6 +40,7 @@ for jar in "$tools"/mods/*.jar; do
 done
 if [[ -n ${CORE_JAR:-} ]]; then cp "$CORE_JAR" mods/; fi
 sha256sum mods/*.jar
-timeout 100 "$JAVA_HOME/bin/java" -XX:TieredStopAtLevel=1 -Xms512m -Xmx1300m -jar forge-*.jar nogui > trial.log 2>&1
+if [[ $fixture == saw/* ]]; then touch saw-test; fi
+timeout 150 "$JAVA_HOME/bin/java" -XX:TieredStopAtLevel=1 -Xms512m -Xmx1300m -jar forge-*.jar nogui > trial.log 2>&1
 grep 'PARITY ' trial.log
 grep -q 'PARITY PASS' trial.log

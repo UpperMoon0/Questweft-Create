@@ -1,0 +1,46 @@
+Gearbox layout
+315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288  mods/KPid9MeX.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+1539b9c706519c5bd6e1dcc84fdb6fd7169888296de279187cc86c5a29ed03e7  mods/melonlib-1027035.jar
+9293907825d431db479afd87fcc70b5d09b672231c2f66db2f41e74de02e4891  mods/mysticallib-277064.jar
+41f7e0b2b85f97498b5cf6f0bde3504c2ee2468f81b2b7dd6faf9140d50a4cfd  mods/probe.jar
+fc4efdc8a78d424b1b46fb98560152c287f7d2b56e36b9e15990ef0be52dc2c9  mods/questweft-create-forge-1.12.2-0.0.1.jar
+0515d43cc18c6ec1ebe86dcb496775ce97acc24cd10fc3c108dbf0cb7e315449  mods/questweft-forge-1.12.2-0.0.1.jar
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:setup:71]: PARITY sample chapter loaded with three tasks
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:setup:98]: PARITY saw input=3xtile.create.framed_glass@0
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:129]: PARITY saw tick=10 rpm=0.0 held=3 accepted=0 first=0 dependent=0 open=0 rival=0
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:116]: PARITY spawned=1xtile.create.framed_glass@1 cancelled=true
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:129]: PARITY saw tick=30 rpm=64.0 held=2 accepted=0 first=0 dependent=0 open=0 rival=0
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:116]: PARITY spawned=1xtile.create.framed_glass@2 cancelled=false
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:129]: PARITY saw tick=31 rpm=64.0 held=1 accepted=1 first=1 dependent=0 open=1 rival=0
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:116]: PARITY spawned=1xtile.create.framed_glass@3 cancelled=false
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:129]: PARITY saw tick=32 rpm=64.0 held=0 accepted=2 first=1 dependent=1 open=2 rival=0
+[04:24:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:163]: PARITY line tick=40 capacity=-1 stress=-1 rpm=0 overloaded=-1 members=-1
+java.lang.AssertionError: network
+java.lang.AssertionError: network
+
+Inline press layout
+315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288  mods/KPid9MeX.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+1539b9c706519c5bd6e1dcc84fdb6fd7169888296de279187cc86c5a29ed03e7  mods/melonlib-1027035.jar
+9293907825d431db479afd87fcc70b5d09b672231c2f66db2f41e74de02e4891  mods/mysticallib-277064.jar
+06b10837944dfe2ebb4963c2c8d652348bb1839739a553a6bda43c5a1dcc0b61  mods/probe.jar
+fc4efdc8a78d424b1b46fb98560152c287f7d2b56e36b9e15990ef0be52dc2c9  mods/questweft-create-forge-1.12.2-0.0.1.jar
+0515d43cc18c6ec1ebe86dcb496775ce97acc24cd10fc3c108dbf0cb7e315449  mods/questweft-forge-1.12.2-0.0.1.jar
+[04:26:07] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:setup:64]: PARITY sample chapter loaded with three tasks
+[04:26:07] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:setup:91]: PARITY saw input=3xtile.create.framed_glass@0
+[04:26:08] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:119]: PARITY saw tick=10 rpm=0.0 held=3 accepted=0 first=0 dependent=0 open=0 rival=0
+[04:26:08] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:106]: PARITY spawned=1xtile.create.framed_glass@1 cancelled=true
+[04:26:08] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:119]: PARITY saw tick=30 rpm=64.0 held=2 accepted=0 first=0 dependent=0 open=0 rival=0
+[04:26:08] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:106]: PARITY spawned=1xtile.create.framed_glass@2 cancelled=false
+[04:26:09] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:119]: PARITY saw tick=31 rpm=64.0 held=1 accepted=1 first=1 dependent=0 open=1 rival=0
+[04:26:09] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:106]: PARITY spawned=1xtile.create.framed_glass@3 cancelled=false
+[04:26:09] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:119]: PARITY saw tick=32 rpm=64.0 held=0 accepted=2 first=1 dependent=1 open=2 rival=0
+[04:26:09] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:153]: PARITY line tick=40 capacity=256 stress=256 rpm=16 overloaded=0 members=2
+[04:26:11] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:153]: PARITY line tick=80 capacity=256 stress=512 rpm=0 overloaded=1 members=3
+[04:26:13] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:153]: PARITY line tick=120 capacity=256 stress=256 rpm=16 overloaded=0 members=2
+[04:26:13] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:162]: PARITY PASS
