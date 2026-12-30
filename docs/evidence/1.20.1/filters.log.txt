@@ -1,0 +1,23 @@
+[04:27:13] [main/INFO] [CreateTiers/]: Tier registry frozen with 0 tiers registered
+[04:27:33] [Server thread/INFO] [FTB Quests/]: Loaded 1 chapter groups, 1 chapters, 2 quests, 0 reward tables
+Questweft optional registrations tiers=true horse power=true
+[04:27:34] [Server thread/INFO] [CreateTiers/]: Tier registry frozen with 1 tiers registered
+Questweft 10 recipe-free selectors and deploying control passed NBT and wire
+Questweft assembled and moved a carriage entity with a blaze conductor
+Questweft scheduled train delivered three bread and preserved ineligible parcels
+Questweft empty horse crank grants no worker credit
+Questweft moving tier [createtiers:gametest_attachment] at 16 RPM
+Questweft deployed and splashed container inputs, wildcard=0 bucket=0 rival=0
+Questweft deployed and splashed container inputs, wildcard=1 bucket=0 rival=0
+Questweft reloaded datapacks during milling after 7 wheat
+Questweft imported create_sawmill progress 6/0, rival 0
+Questweft saw unlocked dependent cutting task at 0 while existing cutting task reached 1
+Questweft pump 500 mB water and saw 6 shaft units, zero wrong resource or rival progress
+Questweft blocked mill and 16 wheat -> 24 flour, 3 seeds, rival 0
+Questweft failed milk roll returned one bucket, filtered and unfiltered production 0
+Questweft imported create_sawmill progress 6/1, rival 0
+Questweft second saw batch advanced dependent to 1, existing to 2, rival 0
+Questweft real hand crank stalled on press + saw and recovered on saw alone
+Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal and two separate credits passed
+[04:27:41] [Server thread/INFO] [minecraft/GameTestServer]: All 2 required tests passed :)
+BUILD SUCCESSFUL in 1m 16s

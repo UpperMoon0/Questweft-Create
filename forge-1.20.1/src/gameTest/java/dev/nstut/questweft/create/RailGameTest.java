@@ -64,10 +64,48 @@ public final class RailGameTest {
         settings.putLong("count", key.equals("pumped_fluid") ? 2000 : key.equals("cutting_output") ? 6 : key.startsWith("questweft:") ? 128 : key.startsWith("mill") ? 64 : 3);
         settings.putString("scope", "LINKED");
         settings.putString("recipe", recipe);
+        if (key.equals("pumped_fluid")) {
+            settings.putString("recipe", "example:old_pump");
+            settings.putString("input", "minecraft:stone");
+        }
         settings.putString("output", output);
         task.readData(settings);
         task.onCreated();
         return task;
+    }
+
+    private static void staleFilters(GameTestHelper test, Quest quest) {
+        var saved = new CompoundTag();
+        saved.putString("recipe", "example:old");
+        saved.putString("input", "minecraft:iron_ingot");
+        saved.putString("output", "minecraft:diamond");
+        saved.putLong("count", 5);
+        var sender = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:deploying")).createTask(51930, quest);
+        sender.readData(saved);
+        for (var id : List.of("mechanical_crafting", "washing", "blasting", "smoking", "haunting",
+                "draining", "filling", "package_pickup", "unpacking", "pumped_fluid", "deploying")) {
+            var target = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:" + id)).createTask(51931, quest);
+            var expectedInput = id.equals("mechanical_crafting") || id.equals("pumped_fluid") ? "" : "minecraft:iron_ingot";
+            for (boolean wire : new boolean[]{false, true}) {
+                if (wire) {
+                    var packet = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+                    try {
+                        sender.writeNetData(packet);
+                        target.readNetData(packet);
+                        test.assertTrue(!packet.isReadable(), "Unexpected processing data");
+                    } finally {
+                        packet.release();
+                    }
+                } else target.readData(saved);
+                var data = new CompoundTag();
+                target.writeData(data);
+                test.assertTrue(data.getString("recipe").equals(id.equals("deploying") ? "example:old" : "")
+                        && data.getString("input").equals(expectedInput)
+                        && data.getString("output").equals("minecraft:diamond") && data.getLong("count") == 5,
+                        "Incorrect filters on " + id + " wire=" + wire);
+            }
+        }
+        System.out.println("Questweft 10 recipe-free selectors and deploying control passed NBT and wire");
     }
 
     private static PostboxBlockEntity postbox(GameTestHelper helper, BlockPos pos, String address, GlobalStation station) {
@@ -243,8 +281,9 @@ public final class RailGameTest {
         file.refreshIDMap();
         helper.assertTrue(!dependent.areDependenciesComplete(owner), "Dependent task started unlocked");
         OptionalChecks.install(helper, quest);
+        staleFilters(helper, quest);
         var deployed = operation(quest, 51925, "deploying", "", "");
-        var washed = operation(quest, 51926, "washing", "", "");
+        var washed = operation(quest, 51926, "washing", "", "example:old_fan");
         var deployBucket = operation(quest, 51927, "deploying", "minecraft:bucket", "");
         var fanBucket = operation(quest, 51928, "washing", "minecraft:bucket", "");
         file.refreshIDMap();

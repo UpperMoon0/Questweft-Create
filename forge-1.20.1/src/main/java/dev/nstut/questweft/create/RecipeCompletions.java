@@ -1,5 +1,6 @@
 package dev.nstut.questweft.create;
 
+import dev.nstut.questweft.api.EditorRules;
 import dev.nstut.questweft.api.Processing;
 import com.google.common.collect.MapMaker;
 import java.util.Optional;
@@ -32,6 +33,13 @@ public final class RecipeCompletions {
     private static final Map<Recipe<?>, Optional<ResourceLocation>> IDS = new MapMaker().weakKeys().makeMap();
 
     static void register() {
+        // These callbacks publish a commit but never a recipe identifier. Only the
+        // pump and completed crafter also lack an individually observable input item.
+        for (String id : java.util.List.of("washing", "blasting", "smoking", "haunting",
+                "draining", "filling", "package_pickup", "unpacking"))
+            EditorRules.noRecipe("questweft_create:" + id, true);
+        EditorRules.noRecipe("questweft_create:mechanical_crafting", false);
+        EditorRules.noRecipe("questweft_create:pumped_fluid", false);
         Processing.registerFluid("questweft_create:pumped_fluid", "minecraft:item/water_bucket");
         Processing.registerUnits("questweft_create:cutting_output", "minecraft:item/iron_axe");
         Processing.registerUnits("questweft_create:assembly_output", "minecraft:item/clock_00");

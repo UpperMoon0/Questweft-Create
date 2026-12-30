@@ -68,14 +68,21 @@ Use the released Forge JARs below for the second launch. Verify the originals be
 
 After the first launch, set `FART` to ForgeAutoRenamingTool 1.0.2-all, `SRG` to the Forge 1.20.1-47.4.21-srg JAR in ForgeGradle's cache, `CREATE` to the original Create 6.0.8-289 slim JAR and `INPUT` to the original mods directory. Prepare a new working directory as above and insert this step before Gradle runs.
 
+The [development helper](../../../tools/forge-1.20.1/optional.sh) applies ForgeGradle's mappings, including the `level` and `player` field names on Horse Power's `GinBreakPacketMixin`. That mixin targets `ServerPlayerGameMode` without inheriting its class. The unaugmented remapper leaves `f_9244_` and `f_9245_` unresolved at launch. The helper writes only to the development build directory.
+
 ```sh
-mkdir -p "$wd/mods"
-for mod in "$INPUT"/create-tiers-forge-1.20.1-0.4.0.jar "$INPUT"/createhorsepower-forge-1.20.1-1.3.2.jar; do
-    java -jar "$FART" --input "$mod" --output "$wd/mods/${mod##*/}" \
-        --map forge-1.20.1/build/createSrgToMcp/output.srg --threads 2 --lib "$SRG" --lib "$CREATE"
-done
+export INPUT FART SRG CREATE
+bash tools/forge-1.20.1/optional.sh
 ```
 
 The [full regression run](remainders.log.txt) passed both GameTests. Each deployer and fan returned one bucket on a failed roll and credited zero wildcard and zero bucket objectives. Each guaranteed roll returned a bucket and a diamond, with one wildcard credit and zero bucket credit. The mill reloaded datapacks at seven wheat and completed all 16, producing 21 flour and three seeds. The test also required 24 items for unrestricted core production and three for seed-only production. The first and second saw batches credited the dependent core production task zero and six respectively.
 
 The base logs use the original chapter filename `weft_sawmill`. The example and test now use `create_sawmill` to avoid a collision when importing the AE2 workshop in the same pack. The chapter, quest and task IDs are unchanged.
+
+The [optional profile](optional.log.txt) passed both GameTests with both add-ons installed. Create Tiers starts with zero tiers in this installation. In this disposable test the upstream `GameTestSupport.ensureAttachmentTier()` registered its material. The test attached it to a regular shaft via `IAttachedTierBlockEntity.setAttachedTier`. The metric read 16 RPM only for `createtiers:gametest_attachment` and rejected an unrelated material. A placed empty horse crank gave no worker credit. A working animal and its fatigue cycle remain untested. Both task types were absent on the base profile. The renamed workshop progressed from 6/0 to 6/1.
+
+## Unsupported selectors
+
+With the matching core that provides `EditorRules.noRecipe`, ten event types clear an obsolete recipe ID when loading a chapter or syncing a task. These events have no stable recipe identifier. Washing, blasting, smoking, haunting, draining, filling, package pickup and unpacking retain the observable item input. A pump has only a fluid and a mechanical crafter reports the finished grid result, so both also remove stale input items. Deployer operations retain their recipe and input. Output selectors and counts are preserved. Back up older chapters before saving changes.
+
+The [selector regression](filters.log.txt) passed 2/2 GameTests with both add-ons. All ten event types and the deployer control passed NBT and packet round trips. The actual pump moved and credited 500 mB despite obsolete recipe and item selectors. A stale washing recipe no longer blocked the guaranteed diamond. The regular build passed all 29 JUnit checks.
