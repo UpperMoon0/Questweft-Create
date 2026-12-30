@@ -74,9 +74,20 @@ public final class MillstoneGameTest {
         var flour = operation(helper, quest, 52105, "questweft:item_production", "create:wheat_flour", "create:milling/wheat", 100);
         var seeds = operation(helper, quest, 52106, "questweft:item_production", "minecraft:wheat_seeds", "create:milling/wheat", 100);
         var all = operation(helper, quest, 52107, "questweft:item_production", "", "create:milling/wheat", 100);
+        var started = new Quest(52108, quest.getChapter());
+        var options = new CompoundTag();
+        options.putString("dependency_requirement", "all_started");
+        started.readData(options, level.registryAccess());
+        started.addDependency(quest);
+        var dependent = operation(helper, started, 52109, "questweft:item_production", "", "create:milling/wheat", 100);
+        helper.assertTrue(!owner.canStartTasks(started), "Mill dependency started before input");
         bind(level.getServer(), owner.getTeamId(), mill);
         mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT));
         helper.runAtTickTime(210, () -> {
+            System.out.println("CREATE_STARTED operations=" + owner.getProgress(ops) + " open=" + owner.getProgress(all)
+                    + " dependent=" + owner.getProgress(dependent) + " unlocked=" + owner.canStartTasks(started));
+            helper.assertTrue(owner.getProgress(ops) == 1 && owner.getProgress(all) > 0 && owner.getProgress(dependent) == 0
+                    && owner.canStartTasks(started), "First mill batch advanced a newly started dependency");
             var network = (KineticSnapshot) mill;
             if (!mill.hasNetwork() || Units.whole(Math.abs(mill.getSpeed())) != 16
                     || network.questweft$capacity() <= 0 || network.questweft$stress() <= 0
@@ -130,7 +141,7 @@ public final class MillstoneGameTest {
             helper.assertTrue(mill.inputInv.getStackInSlot(0).isEmpty() && owner.getProgress(ops) == 1
                     && owner.getProgress(all) == held.stream().mapToInt(ItemStack::getCount).sum(),
                     "Rejected results counted as products");
-            for (int i = 0; i < held.size(); i++) mill.outputInv.setStackInSlot(i, held.get(i));
+            for (int i = 0; i < held.size(); i++) mill.outputInv.setStackInSlot(i, held.get(i).copy());
             mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT, 11));
         });
         helper.runAtTickTime(680, () -> {
@@ -146,11 +157,15 @@ public final class MillstoneGameTest {
                         && owner.getProgress(all) == f + s && rival.getProgress(all) == 0 && rival.getProgress(ops) == 0,
                         "Roll mismatch ops=" + owner.getProgress(ops) + " flour=" + f + "/" + owner.getProgress(flour)
                                 + " seeds=" + s + "/" + owner.getProgress(seeds) + " total=" + owner.getProgress(all));
+                int initial = held.stream().mapToInt(ItemStack::getCount).sum();
+                helper.assertTrue(owner.getProgress(dependent) == f + s - initial, "Missed later batches initial=" + initial + " open=" + owner.getProgress(all) + " dependent=" + owner.getProgress(dependent));
+                System.out.println("CREATE_NEXT initial=" + initial + " open=" + owner.getProgress(all)
+                        + " dependent=" + owner.getProgress(dependent));
                 System.out.println("CREATE_MILL rpm=16/0/-128 no_recipe=0 full_yield=0 flour_ops=12 flour=" + f
                         + " seeds=" + s + " credited=" + owner.getProgress(all) + " rival=0");
             } finally {
                 bind(level.getServer(), owner.getTeamId(), null);
-                for (var task : List.of(ops, flour, seeds, all)) task.deleteSelf();
+                for (var task : List.of(ops, flour, seeds, all, dependent)) task.deleteSelf();
             }
             for (int i = 0; i < mill.outputInv.getSlots(); i++) mill.outputInv.setStackInSlot(i, ItemStack.EMPTY);
             level.removeBlock(motor.above(), false);
@@ -218,13 +233,20 @@ public final class MillstoneGameTest {
         }
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", timeoutTicks = 540)
     public static void unpackingAndPressing(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
         var data = file.getOrCreateTeamData(UUID.randomUUID());
         var other = file.getOrCreateTeamData(UUID.randomUUID());
         var quest = new Quest(51201, new Chapter(51202, file, new ChapterGroup(51203, file)));
+        for (String name : List.of("mechanical_crafting", "washing", "smoking", "blasting", "haunting", "draining",
+                "filling", "package_pickup", "unpacking")) {
+            helper.assertTrue(dev.nstut.questweft.api.Processing.withoutRecipe(ResourceLocation.parse("questweft_create:" + name)),
+                    "Unobservable recipe field for " + name);
+        }
+        helper.assertTrue(!dev.nstut.questweft.api.Processing.withoutRecipe(ResourceLocation.parse(RecipeCompletions.MILL)),
+                "Mill lost recipe filter");
         var unpack = TaskTypes.TYPES.get(ResourceLocation.parse(RecipeCompletions.UNPACK)).createTask(51204, quest);
         var pickup = operation(helper, quest, 51206, "package_pickup", "", "");
         var belt = TaskTypes.TYPES.get(ResourceLocation.parse(RecipeCompletions.BELT)).createTask(51205, quest);
@@ -280,7 +302,80 @@ public final class MillstoneGameTest {
             pickup.deleteSelf();
             unpack.deleteSelf();
         }
-        helper.succeed();
+        compactAndMix(helper, pos);
+    }
+
+    private static void compactAndMix(GameTestHelper helper, BlockPos pos) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(52501, new Chapter(52502, file, new ChapterGroup(52503, file)));
+        var compact = operation(helper, quest, 52504, "compacting", "", "create:compacting/andesite_from_flint");
+        var mix = operation(helper, quest, 52505, "mixing", "", "create:mixing/andesite_alloy");
+        var wrong = operation(helper, quest, 52506, "mixing", "", "create:mixing/andesite_alloy_from_zinc");
+        level.removeBlock(pos, false);
+        level.removeBlock(pos.below(), false);
+        level.setBlock(pos.below(), AllBlocks.BASIN.getDefaultState(), 3);
+        var basin = (com.simibubi.create.content.processing.basin.BasinBlockEntity) level.getBlockEntity(pos.below());
+        var operator = pos.above();
+        level.setBlock(operator, AllBlocks.MECHANICAL_PRESS.getDefaultState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3);
+        var press = (MechanicalPressBlockEntity) level.getBlockEntity(operator);
+        bind(level.getServer(), owner.getTeamId(), press);
+        var input = basin.getInputInventory();
+        var output = basin.getOutputInventory();
+        input.setStackInSlot(0, new ItemStack(Items.FLINT, 2));
+        input.setStackInSlot(1, new ItemStack(Items.GRAVEL));
+        var tank = basin.inputTank.getPrimaryHandler();
+        var execute = net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        var lava = net.minecraft.world.level.material.Fluids.LAVA;
+        tank.fill(new net.neoforged.neoforge.fluids.FluidStack(lava, 99), execute);
+        helper.runAtTickTime(10, () -> level.setBlock(operator.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST), 3));
+        helper.runAtTickTime(90, () -> {
+            helper.assertTrue(Math.abs(press.getSpeed()) == 16 && tank.getFluidAmount() == 99 && output.isEmpty()
+                    && owner.getProgress(compact) == 0, "Incomplete compaction counted");
+            tank.fill(new net.neoforged.neoforge.fluids.FluidStack(lava, 1), execute);
+        });
+        helper.runAtTickTime(230, () -> {
+            helper.assertTrue(tank.getFluidAmount() == 0 && input.getStackInSlot(0).isEmpty() && input.getStackInSlot(1).isEmpty() && output.getStackInSlot(0).is(Items.ANDESITE)
+                    && owner.getProgress(compact) == 1, "Compaction input=" + input.getStackInSlot(0)
+                    + " fluid=" + tank.getFluidAmount() + " output=" + output.getStackInSlot(0) + " ops=" + owner.getProgress(compact));
+            // Feed the actual result back into the basin after changing the operator.
+            var product = output.extractItem(0, 1, false);
+            level.removeBlock(operator.west(), false);
+            level.setBlock(operator, AllBlocks.MECHANICAL_MIXER.getDefaultState(), 3);
+            bind(level.getServer(), owner.getTeamId(), level.getBlockEntity(operator));
+            level.setBlock(operator.west(), AllBlocks.COGWHEEL.getDefaultState()
+                    .setValue(BlockStateProperties.AXIS, Direction.Axis.Y), 3);
+            level.setBlock(pos.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.UP), 3);
+            input.setStackInSlot(0, product);
+            input.setStackInSlot(1, new ItemStack(Items.IRON_NUGGET));
+        });
+        helper.runAtTickTime(305, () -> {
+            var mixer = (com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity) level.getBlockEntity(operator);
+            helper.assertTrue(Math.abs(mixer.getSpeed()) == 16 && output.isEmpty() && owner.getProgress(mix) == 0,
+                    "Slow mixer completed");
+            var motor = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(pos.west());
+            motor.generatedSpeed.setValue(128);
+        });
+        helper.runAtTickTime(495, () -> {
+            try {
+                var mixer = (com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity) level.getBlockEntity(operator);
+                helper.assertTrue(Math.abs(mixer.getSpeed()) == 128 && input.getStackInSlot(0).isEmpty() && input.getStackInSlot(1).isEmpty() && output.getStackInSlot(0).getCount() == 1
+                        && AllItems.ANDESITE_ALLOY.isIn(output.getStackInSlot(0)) && owner.getProgress(compact) == 1
+                        && owner.getProgress(mix) == 1 && owner.getProgress(wrong) == 0 && rival.getProgress(mix) == 0
+                        && rival.getProgress(compact) == 0, "Mixer rpm=" + mixer.getSpeed() + " output=" + output.getStackInSlot(0)
+                        + " ops=" + owner.getProgress(mix));
+                System.out.println("CREATE_BASIN lava=99/100 compact=0/1 mixerRPM=16/128 mix=0/1 alloy=1 wrong=0 rival=0");
+            } finally {
+                bind(level.getServer(), owner.getTeamId(), null);
+                for (var task : List.of(compact, mix, wrong)) task.deleteSelf();
+            }
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty", timeoutTicks = 615)
