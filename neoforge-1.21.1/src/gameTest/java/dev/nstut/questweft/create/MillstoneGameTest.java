@@ -1157,7 +1157,7 @@ public final class MillstoneGameTest {
         var owner = file.getOrCreateTeamData(UUID.randomUUID());
         var stranger = file.getOrCreateTeamData(UUID.randomUUID());
         var quest = new Quest(51701, new Chapter(51702, file, new ChapterGroup(51703, file)));
-        var task = operation(helper, quest, 51704, "rail_delivery", "minecraft:bread", "");
+        var task = operation(helper, quest, 51704, "rail_delivery", "minecraft:bread", "", 6);
         var pos = helper.absolutePos(new BlockPos(1, 1, 1));
         // Build a carriage in the world. The Create assembly pass must find the burner,
         // controls and mounted barrel through the bogey and honey attachments.
@@ -1222,14 +1222,18 @@ public final class MillstoneGameTest {
             var parcel = PackageItem.containing(List.of(new ItemStack(Items.BREAD, 3)));
             PackageItem.addAddress(parcel, "questweft:bakery");
             destination.inventory.setStackInSlot(0, parcel.copy());
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 6; i++) {
                 var mail = switch (i) {
-                    case 0 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD, 4)));
+                    case 0 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD, 7)));
                     case 1 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD), new ItemStack(Items.PAPER)));
                     case 2 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD)));
                     default -> parcel.copy();
                 };
-                PackageItem.addAddress(mail, i == 2 ? "questweft:bak*" : "questweft:bakery");
+                PackageItem.addAddress(mail, switch (i) {
+                    case 2 -> "questweft:bak*";
+                    case 5 -> "questweft:elsewhere";
+                    default -> "questweft:bakery";
+                });
                 source.inventory.setStackInSlot(i, mail);
             }
             origin.reserveFor(train);
@@ -1239,23 +1243,39 @@ public final class MillstoneGameTest {
             instruction.getData().putString("Text", target.name);
             var schedule = new Schedule(List.of(new ScheduleEntry(instruction, List.of())), false, 0);
             train.runtime.setSchedule(schedule, true);
+            train.runtime.paused = true;
+            double atFarm = rear.position;
+            for (int i = 0; i < 40; i++) train.tick(level);
+            helper.assertTrue(atFarm == rear.position && owner.getProgress(task) == 0,
+                    "Paused train moved or credited mail");
+            train.runtime.paused = false;
             for (int i = 0; i < 500 && train.getCurrentStation() != target; i++) train.tick(level);
             helper.assertTrue(train.getCurrentStation() == target && rear.position > 9, "Scheduled train never reached bakery");
             helper.assertTrue(entity.isAlive() && carriage.anyAvailableEntity() == entity
                     && entity.getX() > initialX + 5, "Carriage entity did not travel with the train");
             System.out.println("Questweft assembled and moved a carriage entity with a blaze conductor");
-            helper.assertTrue(owner.getProgress(task) == 3 && stranger.getProgress(task) == 0, "Incorrect team delivery");
+            var cargo = carriage.storage.getAllItems();
+            int left = 0;
+            for (int i = 0; i < cargo.getSlots(); i++) {
+                var mail = cargo.getStackInSlot(i);
+                if (mail.isEmpty()) continue;
+                helper.assertTrue(PackageItem.getAddress(mail).equals("questweft:elsewhere"), "Unexpected undelivered parcel");
+                left++;
+            }
+            System.out.println("CREATE_MAIL paused=40 identical=2 wrongRemaining=" + left + " credited=" + owner.getProgress(task)
+                    + " rival=" + stranger.getProgress(task));
+            helper.assertTrue(left == 1 && owner.getProgress(task) == 6 && stranger.getProgress(task) == 0, "Incorrect team delivery");
             var mirror = target.connectedPorts.get(destination.getBlockPos()).offlineBuffer;
-            for (int i = 0; i <= 4; i++) {
+            for (int i = 0; i <= 5; i++) {
                 var actual = destination.inventory.getStackInSlot(i);
-                helper.assertTrue(actual.isEmpty() == (i == 4) && ItemStack.matches(actual, mirror.getStackInSlot(i)),
+                helper.assertTrue(actual.isEmpty() == (i >= 4) && ItemStack.matches(actual, mirror.getStackInSlot(i)),
                     "Incorrect inventory or mirror in slot " + i);
             }
             helper.assertTrue(RailFreight.retained(destination, "", true) == 3, "Consumed or manual parcel counted as retained");
             owner.setProgress(task, 0);
             target.runMailTransfer();
             helper.assertTrue(owner.getProgress(task) == 0, "Consumed parcel was credited again");
-            System.out.println("Questweft scheduled train delivered three bread and preserved ineligible parcels");
+            System.out.println("Questweft scheduled train delivered six bread and preserved ineligible parcels");
         } finally {
             entity.discard();
             bind(level.getServer(), owner.getTeamId(), null);
@@ -1316,7 +1336,7 @@ public final class MillstoneGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 330)
+    @GameTest(template = "empty", timeoutTicks = 880)
     public static void interruptedShaftProduction(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -1334,6 +1354,7 @@ public final class MillstoneGameTest {
         var motorPos = helper.absolutePos(new BlockPos(0, 1, 1));
         var shaftPos = motorPos.east();
         var machinePos = shaftPos.east();
+        steamBearing(helper, shaftPos.above(22));
         var shaft = AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
         level.setBlock(motorPos, AllBlocks.CREATIVE_MOTOR.getDefaultState()
                 .setValue(BlockStateProperties.FACING, Direction.EAST), 3);
@@ -1390,6 +1411,85 @@ public final class MillstoneGameTest {
                 prerequisite.deleteSelf();
                 units.deleteSelf();
             }
+        });
+    }
+
+    private static void steamBearing(GameTestHelper helper, BlockPos base) {
+        var level = helper.getLevel();
+        var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var file = ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(52601, new Chapter(52602, file, new ChapterGroup(52603, file)));
+        var engine = base.east();
+        var axle = engine.east(2);
+        var bearingPos = axle.south();
+        var load = axle.south(2);
+        var burner = AllBlocks.BLAZE_BURNER.getDefaultState().setValue(
+                com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL,
+                com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.SMOULDERING);
+        level.setBlock(base.below(), burner, 3);
+        var coal = new ItemStack(Items.COAL);
+        com.simibubi.create.content.processing.burner.BlazeBurnerBlock.tryInsert(
+                burner, level, base.below(), coal, false, false, false);
+        helper.assertTrue(coal.isEmpty(), "Blaze burner refused coal");
+        for (int i = 0; i < 4; i++) level.setBlock(base.above(i), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        var tank = (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(base);
+        level.setBlock(axle, AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), 3);
+        level.setBlock(engine, AllBlocks.STEAM_ENGINE.getDefaultState()
+                .setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3);
+        var shaft = (com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity) level.getBlockEntity(axle);
+        level.setBlock(bearingPos, AllBlocks.MECHANICAL_BEARING.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.SOUTH), 3);
+        var bearing = (com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity) level.getBlockEntity(bearingPos);
+        level.setBlock(load, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        bind(level.getServer(), owner.getTeamId(), tank);
+        bind(level.getServer(), owner.getTeamId(), shaft, "add");
+        bind(level.getServer(), owner.getTeamId(), bearing, "add");
+        var power = measure(helper, quest, 52604, ResourceLocation.parse("questweft_create:steam_rpm"), "", 64);
+        var heat = measure(helper, quest, 52605, ResourceLocation.parse("questweft_create:boiler_level"), "", 1);
+        var drives = measure(helper, quest, 52606, ResourceLocation.parse("questweft_create:attached_engines"), "", 1);
+        var rotating = measure(helper, quest, 52607, ResourceLocation.parse("questweft_create:moving_blocks"), "", 1);
+        var tasks = List.of(power, heat, drives, rotating);
+        helper.runAfterDelay(60, () -> {
+            power.submitTask(owner, fake, ItemStack.EMPTY);
+            helper.assertTrue(shaft.getSpeed() == 0 && owner.getProgress(power) == 0, "Dry engine ran");
+        });
+        for (int t = 65; t < 230; t += 20) helper.runAfterDelay(t, () -> {
+            var water = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, base, Direction.WEST);
+            water.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250),
+                    net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        });
+        helper.runAfterDelay(145, () -> {
+            System.out.println("CREATE_STEAM tanks=" + tank.getTotalTankSize() + " heat=" + tank.boiler.activeHeat
+                    + " water=" + tank.boiler.waterSupply + " engines=" + tank.boiler.attachedEngines + " rpm=" + shaft.getSpeed());
+            helper.assertTrue(tank.getTotalTankSize() == 4 && Math.abs(shaft.getSpeed()) == 64
+                    && Math.abs(bearing.getSpeed()) == 64, "Steam bearing did not run");
+            if (!bearing.isRunning()) bearing.assemble();
+        });
+        helper.runAfterDelay(190, () -> {
+            for (var task : tasks) {
+                task.submitTask(owner, fake, ItemStack.EMPTY);
+                task.submitTask(rival, fake, ItemStack.EMPTY);
+            }
+            System.out.println("CREATE_BEARING steam=" + owner.getProgress(power) + " level=" + owner.getProgress(heat)
+                    + " attached=" + owner.getProgress(drives) + " moving=" + owner.getProgress(rotating));
+            helper.assertTrue(level.isEmptyBlock(load) && tasks.stream().allMatch(task -> owner.isCompleted(task)
+                    && rival.getProgress(task) == 0), "Steam bearing totals mismatch");
+            bearing.disassemble();
+        });
+        helper.runAfterDelay(365, () -> {
+            var stopped = measure(helper, quest, 52608, ResourceLocation.parse("questweft_create:steam_rpm"), "", 64);
+            stopped.submitTask(owner, fake, ItemStack.EMPTY);
+            helper.assertTrue(shaft.getSpeed() == 0 && owner.getProgress(stopped) == 0
+                    && level.getBlockState(load).is(Blocks.OAK_PLANKS), "Water cutoff or disassembly failed");
+            System.out.println("CREATE_CUTOFF rpm=0 stopped=0 restored=1 rival=0");
+            stopped.deleteSelf();
+            tasks.forEach(task -> task.deleteSelf());
+            bind(level.getServer(), owner.getTeamId(), null);
+            for (var spot : List.of(load, bearingPos, engine, axle, base.above(3), base.above(2), base.above(), base, base.below()))
+                level.removeBlock(spot, false);
             helper.succeed();
         });
     }

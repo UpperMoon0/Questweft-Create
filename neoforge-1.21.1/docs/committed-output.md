@@ -111,3 +111,34 @@ BUILD SUCCESSFUL in 3m 49s
 78c4aec6a52c51efaaa75a5c00c4836ecb70feb24722ed222c5a2f82b2bef9f7  questweft_create-neoforge-1.21.1-0.0.1.jar
 daf46a56fe4f570eae8ba302ed486c71a83ff9b32fba90d9ed73f787414c8560  questweft-neoforge-1.21.1-0.0.1.jar
 ```
+
+### Steam, moving load and twin deliveries
+
+The base Create GameTest profile above ran again with the same production sources.
+In `interruptedShaftProduction`, a coal-fed blaze burner heats a four-tank boiler.
+A dry control stays still. Supplying water through the tank capability drives
+a shaft and a mechanical bearing moving one oak plank. The test samples the
+bound and rival teams, disassembles, then checks the restored plank and zero
+shaft speed and credit after water cutoff.
+
+`scheduledDelivery` advances a scheduled native train on a programmatically
+constructed graph with an assembled carriage. A 40-tick pause leaves position
+and credit unchanged. Two identical parcels of three bread each pay once
+apiece. A misaddressed parcel remains aboard and a repeat transfer cannot
+replay consumed parcels. This does not exercise laying the track by hand,
+unloading the route or restarting the server during transit.
+
+```text
+CREATE_MAIL paused=40 identical=2 wrongRemaining=1 credited=6 rival=0
+CREATE_STEAM tanks=4 heat=1 water=50.0 engines=1 rpm=-64.0
+CREATE_BEARING steam=64 level=1 attached=1 moving=1
+CREATE_SAW operations=1 shafts=6 locked=0 units=6 rival=0
+CREATE_CUTOFF rpm=0 stopped=0 restored=1 rival=0
+CREATE_ADDONS tiers=false horses=false
+CREATE_MILL_RELOAD tick=835 operations=3 input=9 retained=true
+CREATE_MILL_RELOAD tick=916 operations=7 input=5 retained=true
+CREATE_MILL rpm=16/0/-128 no_recipe=0 full_yield=0 flour_ops=12 flour=19 seeds=3 credited=22 rival=0
+CREATE_CRUSH input=16 ops=1 sand=16 all=18 rival=0
+[05:13:38] [Server thread/INFO] [minecraft/GameTestServer]: All 9 required tests passed :)
+BUILD SUCCESSFUL in 1m 39s
+```
