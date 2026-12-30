@@ -36,7 +36,7 @@ public final class FlowCheck {
     private static final BlockPos PUMP = new BlockPos(5, 100, 5), MILL = PUMP.east(5), SAW = MILL.south(4);
     private static final UUID A = id("WeftA"), B = id("WeftB");
     private static final Task[] tasks = new Task[8];
-    private static int time, injected, drained, stopped, finished, firstFlow;
+    private static int time, injected, drained, stopped, finished, firstFlow, returned;
     private static boolean done;
     private static UUID id(String s) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + s).getBytes(StandardCharsets.UTF_8));
@@ -149,7 +149,8 @@ public final class FlowCheck {
                 System.out.println("Q16_BLOCKED capacity=" + drained + " credit=" + credited);
             }
         } else {
-            int moved = dst.getFluidAmount() + other.getFluidAmount();
+            int retained = dst.getFluidAmount() + other.getFluidAmount();
+            int moved = retained + returned;
             long dependent = owner.getProgress(tasks[7]);
             if (moved > 0 && firstFlow == 0) {
                 check(dst.getFluidAmount() > 0 && other.getFluidAmount() > 0, "single sink");
@@ -158,7 +159,18 @@ public final class FlowCheck {
                         + " open=" + credited + " prerequisite=" + owner.getProgress(tasks[6]) + " dependent=" + dependent);
             }
             check(owner.getProgress(tasks[6]) == Math.min(1, moved) && dependent == moved - firstFlow, "split flow credit");
-            check(src.getFluidAmount() + moved == injected && credited == moved, "flow mismatch " + credited + "/" + moved);
+            check(src.getFluidAmount() + retained == injected && credited == moved, "flow mismatch " + credited + "/" + moved);
+            if (Boolean.getBoolean("q16.recycle") && returned == 0 && retained == injected) {
+                // Return both receiver contents externally. Only subsequent executed fills count.
+                for (IFluidTank receiver : new IFluidTank[]{dst, other}) {
+                    FluidStack water = receiver.drain(injected, FluidAction.EXECUTE);
+                    returned += src.fill(water, FluidAction.EXECUTE);
+                }
+                check(returned == injected && src.getFluidAmount() == injected, "return");
+                check(owner.getProgress(tasks[0]) == moved, "refill credited");
+                System.out.println("Q16_RETURN returned=" + returned + " net=0 gross=" + moved);
+                return;
+            }
             if (moved >= 100 && stopped == 0) {
                 w.removeBlock(PUMP.east(), false);
                 stopped = time;
@@ -181,8 +193,12 @@ public final class FlowCheck {
                 System.out.println("Q16_SAW operations=" + owner.getProgress(tasks[4]) + " shafts=" + owner.getProgress(tasks[5]));
                 check(owner.getProgress(tasks[4]) == 1 && owner.getProgress(tasks[5]) == 6, "saw");
             }
-            if (split && time > 350 && gravel == 2 && moved == injected && ++finished > 20) {
+            if (split && time > 350 && gravel == 2 && retained == injected && ++finished > 20) {
                 check(p.getSpeed() < 0 && stopped > 0, "restart");
+                if (Boolean.getBoolean("q16.recycle")) {
+                    check(moved == 2 * injected && returned == injected, "recirculation");
+                    System.out.println("Q16_LOOP net=" + retained + " gross=" + moved + " returned=" + returned);
+                }
                 System.out.println("Q16_FLOW open=" + credited + " dependent=" + dependent + " rival=0");
                 System.out.println("Q16_PASS rpm=" + p.getSpeed() + " moved=" + moved + " credit=" + credited + " lava=0 milling=2 gravel=2 rival=0");
                 for (long id = 0x763110; id < 0x763115; id++) {
