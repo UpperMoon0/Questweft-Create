@@ -69,3 +69,9 @@ Run with `Q16_BASINS=true` and the core that guards unsupported Create fields. T
 The same server separately gave the core matching synthetic inputs to exercise 13 stale fields across nine task types. Mixing and compacting reject input and output filters. Mechanical crafting and fluid throughput reject recipe and input filters. Washing, smoking, blasting, filling and draining reject recipe filters. Each type resumed tracking after clearing the fields. These checks test saved settings, independently of native machine coverage.
 
 In the pinned Create jar, `BasinOperatingTileEntity.applyBasinRecipe` returns at bytecode offset 45 on failure. The adapter observes `getProcessedRecipeTrigger` at 47 on success. This supplies a recipe ID. It cannot name a single representative input or output. In `BasinRecipe.apply`, container returns at offsets 325 and 371 precede rolled results at 636 and output acceptance at 684. The task measures one completed operation, irrespective of how many stacks enter the basin.
+
+## Four-loop cogwheel assembly
+
+Run with `Q16_ASSEMBLY=true`. The [fixture](../../../tools/forge-1.16.5/acceptance/AssemblyCheck.java) feeds one andesite alloy to a depot beneath a rotating deployer loaded with four oak buttons. It transfers actual stacks between that depot and a powered saw, preserving the recipe NBT. Transfer is scripted. The unchanged Create `data/create/recipes/sequenced_assembly/cogwheel.json` controls the four loops and weighted final roll.
+
+The first three cuts each produced an incomplete cogwheel and zero assembly progress. The fourth rolled 12 cogwheels. The team received four deployments, four cuts and one assembly. A different assembly selector and the rival remained at zero. The final item can vary across runs. See [server events](assembly/events.txt), [owner save](assembly/owner.snbt) and [jar hashes](assembly/mods.sha256).

@@ -108,7 +108,7 @@ public final class FlowCheck {
     }
 
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
-        if (Boolean.getBoolean("q16.basins") || done || event.phase != TickEvent.Phase.END || (time == 0 && !Files.isRegularFile(Paths.get("disposable-only")))) return;
+        if (Boolean.getBoolean("q16.assembly") || Boolean.getBoolean("q16.basins") || done || event.phase != TickEvent.Phase.END || (time == 0 && !Files.isRegularFile(Paths.get("disposable-only")))) return;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         check(server.isDedicatedServer() && !server.usesAuthentication() && server.getPlayerCount() == 0, "offline fixture only");
         if (++time == 5) server.overworld().setChunkForced(0, 0, true);
