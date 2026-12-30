@@ -2,6 +2,17 @@
 
 Use the [staged Questweft 0.0.1 binaries](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/api.md). Start each check in a clean development directory with the game assets installed. The test worlds and team data are disposable. Keep these profiles separate from release builds.
 
+## Recorded checks by version
+
+Each result applies to the fixture and revision linked here. The matrix checks editor labels separately. Neither check certifies a player-built pack or a multiplayer session.
+
+| Version | Recorded result | Coverage limit |
+| --- | --- | --- |
+| [Forge 1.12.2](evidence/1.12.2/README.md#millstone-unload-and-replacement) | The old mill remained unavailable after chunk reload and replacement. The new stopped mill read zero. Two operations stayed at two. | The unload trial used a millstone and did not induce overload. |
+| [Forge 1.16.5](evidence/1.16.5/README.md#two-receiving-tanks) | Two full tanks accepted zero. After clearing them, the first drain gave 4 mB to each and zero to the newly unlocked goal. | Unsealed branches can lose water. Guaranteed secondary outputs leave random rolls untested. |
+| [Forge 1.20.1](evidence/1.20.1/create.md#review-regressions) | A stalled crank recovered with less load. Mill recipe attribution survived reload. A returned bucket earned zero on a failed fan or deployer roll. | The fan and deployer used test transport handlers. A connected player and an interrupted train journey remain unchecked. |
+| [NeoForge 1.21.1](../neoforge-1.21.1/docs/committed-output.md#powered-basin-and-partial-quest-unlocks) | 29 JVM tests and nine GameTests passed. A first mill batch unlocked `all_started` with zero dependent credit. The next batches counted. | The basin fixture moved the andesite and relinked machines programmatically. It did not test automated handoff. |
+
 ## Forge 1.12.2
 
 Use Java 8, Forge 14.23.5.2864, [Create Legacy 0.2.0a](../forge-1.12.2/README.md) and FTB Quests 1202.9.0.15. The legacy client needs a display, which can be Xvfb with software OpenGL.
@@ -70,4 +81,4 @@ The [NeoForge run at 20704a7](../neoforge-1.21.1/docs/committed-output.md) passe
 
 ## Remaining scope
 
-The [source review](upstreams.md) and [matrix](tasks.md) describe which operations exist per release. Additional gameplay checks are needed for overload and reloading, processing families beyond these fixtures, full assembly lines, working steam systems and fluid lines across chunks, player-built routes, stock links and gauges, optional Create Tiers and Create Horse Power CE, and multiplayer. An unrelated FTB team in these tests is a separate data record. It does not substitute for a second connected client.
+The [source review](upstreams.md) and [matrix](tasks.md) describe which operations exist per release. Additional gameplay checks are needed for overload and reloading beyond the cases above, processing families beyond these fixtures, full assembly lines, working steam systems and fluid lines across chunks, player-built routes, stock links and gauges, optional Create Tiers and Create Horse Power CE, and multiplayer. An unrelated FTB team in these tests is a separate data record. It does not substitute for a second connected client.

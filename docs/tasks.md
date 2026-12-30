@@ -32,6 +32,22 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 
 The stable 1.12.2 backport exposes both local multipliers and live network totals. Choose `overstressed` for the network flag. The fan supports depot washing and a combined furnace cooking mode. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
 
+## Choosing fields and diagnosing zero progress
+
+Choose a task from your version’s column, then check the [binding and item tables](../README.md#processing-tasks). Use exact registry IDs. A block filter on a state check selects the linked block. Input and Output on an operation select resources at completion. Leave unsupported fields blank when moving a quest. Back up your book first and check the saved fields after reopening it.
+
+| Task family | Fields to set | If progress stays at zero |
+| --- | --- | --- |
+| Kinetic state | Block filter where applicable, comparison, threshold and duration in ticks | Check the linked block is loaded and current. An unloaded target cannot pass exact zero. A valid stopped shaft can. Check overload separately from available SU. |
+| Legacy 1.12.2 processing | Item IDs only, leave Recipe empty | Use a depot for fan work. Choose `depot_pressing` for the depot and `world_pressing` for loose items. A rejected spawn earns nothing. |
+| Mixing and compacting from 1.16.5 | Recipe, leave both item fields blank | Link the operator above the basin. Check fluid volume and drive speed. A spinning operator alone earns nothing. |
+| Forge 1.20.1 milling | Optional Input and Recipe, **leave Output blank** | The [operation callback](../forge-1.20.1/src/main/java/dev/nstut/questweft/create/RecipeCompletions.java) supplies no item output. Move a product goal to `milling_output` or `milling_extra` and change Count to items. |
+| Fan, drain, spout, mechanical crafter and package operations | Leave Recipe blank. The crafter uses Output only. Pickup and unpacking use the package in Input only. | Check the fan finished conversion, the drain has room, the spout completed a fill or the terminal crafter finished. Queued and simulated transfers earn nothing. |
+| Pump throughput | Fluid ID in Output and mB in Count, leave Recipe and Input blank | Check the version-specific link location below and make room in the receiving tank. Circulation can repeat. |
+| Rail delivery on Create 6 | Output item ID and Count. Use SINGLE or LINKED and a dedicated consent address. | Check for overlapping orders, mixed goods or an oversized final shipment. [Review consumption rules](../README.md#cumulative-railway-deliveries) before testing. Accepted parcels are destroyed. |
+
+On NeoForge 1.21.1 [nine operation types](../neoforge-1.21.1/docs/committed-output.md#powered-basin-and-partial-quest-unlocks) declare that they cannot supply a recipe. For a recipe-specific goal try the [basin tasks](../neoforge-1.21.1/examples/basin.snbt). Supply two flint, one gravel and 100 mB lava. Compact into andesite, move it back to the input and mix with an iron nugget at 128 RPM. The tested press waited at 99 mB and the mixer waited at 16 RPM.
+
 ## Workshop on Forge 1.20.1
 
 Import the [two-cut sawmill chapter](evidence/1.20.1/create.md#import-the-workshop). Link an upward-facing saw and filter it to shafts. Send two andesite alloys through separately. The first cut puts six shafts in the primary result slot and completes `cutting_output`. The newly unlocked `cutting` task waits for the second batch. Saw inputs with container remainders are excluded from item credit.

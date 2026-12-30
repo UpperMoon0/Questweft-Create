@@ -102,6 +102,8 @@ Capacity, load, spare capacity, utilization, member count and overload status de
 
 ## Processing tasks
 
+The table describes NeoForge 1.21.1. Check [field differences and failed conditions](docs/tasks.md#choosing-fields-and-diagnosing-zero-progress) before copying a task to Forge. On 1.20.1 leave Output blank for `milling`.
+
 Choose a count and optional recipe ID. The task credits one successful machine operation per callback, even when processing a stack. For example, bind a millstone, select **Millstone operations**, set the input to `minecraft:wheat` and set count to 100. Only wheat consumed in successful milling operations advances that goal.
 
 | Task | Bind to | Item filters |
@@ -119,7 +121,7 @@ Choose a count and optional recipe ID. The task credits one successful machine o
 | `mechanical_crafting` | Terminal crafter that assembles the grid | Output only |
 | `sequenced_assembly` | Final deployer, spout or belt press | Last input and final rolled output. Recipe is the parent assembly |
 | `washing`, `smoking`, `blasting`, `haunting` | Encased fan producing the conversion | Input and first nonempty result |
-| `package_pickup` | Outgoing packager | Package item ID only |
+| `package_pickup` | Outgoing packager | Package item ID in Input only, leave Recipe blank |
 | `unpacking` | Receiving packager | Package item ID only, leave output and recipe blank |
 
 For cutting on Create 6, opening packages earns nothing. An ingredient with a crafting remainder disables output matching because the returned container can occupy the first slot. On 1.21.1, cutting reads the selected recipe holder directly, including generated steps.
