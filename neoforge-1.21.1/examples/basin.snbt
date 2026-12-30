@@ -5,6 +5,8 @@
             type: "questweft_create:compacting"
             scope: "LINKED"
             recipe: "create:compacting/andesite_from_flint"
+            input: "minecraft:gravel"
+            output: "minecraft:andesite"
             count: 1L
         }
         {
@@ -12,6 +14,8 @@
             type: "questweft_create:mixing"
             scope: "LINKED"
             recipe: "create:mixing/andesite_alloy"
+            input: "minecraft:iron_nugget"
+            output: "create:andesite_alloy"
             count: 1L
         }
     ]

@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="wefttierfixture"
+version="0.0.1"
+displayName="Tier registration fixture"
+[[dependencies.wefttierfixture]]
+modId="createtiers"
+type="required"
+versionRange="[0.4.0]"
+ordering="AFTER"
+side="BOTH"

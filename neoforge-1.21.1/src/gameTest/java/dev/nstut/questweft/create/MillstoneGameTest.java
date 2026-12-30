@@ -55,7 +55,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("questweft_create")
 @PrefixGameTestTemplate(false)
 public final class MillstoneGameTest {
-    @GameTest(template = "empty", timeoutTicks = 1000)
+    @GameTest(template = "empty", timeoutTicks = 1450)
     public static void millWheatThenDisconnect(GameTestHelper helper) {
         if (!TaskTypes.TYPES.containsKey(ResourceLocation.parse(RecipeCompletions.MILL))) {
             helper.fail("FTB Quests did not register milling");
@@ -142,9 +142,31 @@ public final class MillstoneGameTest {
                     && owner.getProgress(all) == held.stream().mapToInt(ItemStack::getCount).sum(),
                     "Rejected results counted as products");
             for (int i = 0; i < held.size(); i++) mill.outputInv.setStackInSlot(i, held.get(i).copy());
-            mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT, 11));
         });
-        helper.runAtTickTime(680, () -> {
+        // Defer reload until the other fixtures have finished. Leave the mill
+        // continuously powered with an uninterrupted stack and a cached recipe.
+        helper.runAtTickTime(780, () -> mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT, 11)));
+        int[] previous = {1};
+        for (int tick : new int[]{835, 916}) helper.runAtTickTime(tick, () -> {
+            var server = level.getServer();
+            var wheat = ResourceLocation.parse("create:milling/wheat");
+            var old = server.getRecipeManager().byKey(wheat).orElseThrow().value();
+            int before = (int) owner.getProgress(ops);
+            helper.assertTrue(before > previous[0] && before < 12 && !mill.inputInv.getStackInSlot(0).isEmpty(),
+                    "Reload outside active production or lost credit: " + before);
+            var reload = server.reloadResources(server.getPackRepository().getSelectedIds());
+            server.managedBlock(reload::isDone);
+            reload.join();
+            var current = server.getRecipeManager().byKey(wheat).orElseThrow().value();
+            helper.assertTrue(old != current && wheat.equals(RecipeCompletions.indexedId(old))
+                    && wheat.equals(RecipeCompletions.indexedId(current)) && owner.getProgress(ops) == before,
+                    "Recipe identity lost or reload credited progress");
+            previous[0] = before;
+            System.out.println("CREATE_MILL_RELOAD tick=" + tick + " operations=" + before
+                    + " input=" + mill.inputInv.getStackInSlot(0).getCount() + " retained=true");
+
+        });
+        helper.runAtTickTime(1110, () -> {
             try {
                 int f = 0, s = 0;
                 for (int i = 0; i < mill.outputInv.getSlots(); i++) {
@@ -233,7 +255,7 @@ public final class MillstoneGameTest {
         }
     }
 
-    @GameTest(template = "empty", timeoutTicks = 540)
+    @GameTest(template = "empty", timeoutTicks = 880)
     public static void unpackingAndPressing(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -311,8 +333,8 @@ public final class MillstoneGameTest {
         var owner = file.getOrCreateTeamData(UUID.randomUUID());
         var rival = file.getOrCreateTeamData(UUID.randomUUID());
         var quest = new Quest(52501, new Chapter(52502, file, new ChapterGroup(52503, file)));
-        var compact = operation(helper, quest, 52504, "compacting", "", "create:compacting/andesite_from_flint");
-        var mix = operation(helper, quest, 52505, "mixing", "", "create:mixing/andesite_alloy");
+        var compact = filtered(helper, quest, 52504, "compacting", "minecraft:gravel", "minecraft:andesite", "create:compacting/andesite_from_flint");
+        var mix = filtered(helper, quest, 52505, "mixing", "minecraft:iron_nugget", "create:andesite_alloy", "create:mixing/andesite_alloy");
         var wrong = operation(helper, quest, 52506, "mixing", "", "create:mixing/andesite_alloy_from_zinc");
         level.removeBlock(pos, false);
         level.removeBlock(pos.below(), false);
@@ -370,11 +392,41 @@ public final class MillstoneGameTest {
                         && rival.getProgress(compact) == 0, "Mixer rpm=" + mixer.getSpeed() + " output=" + output.getStackInSlot(0)
                         + " ops=" + owner.getProgress(mix));
                 System.out.println("CREATE_BASIN lava=99/100 compact=0/1 mixerRPM=16/128 mix=0/1 alloy=1 wrong=0 rival=0");
+                output.extractItem(0, 1, false);
             } finally {
-                bind(level.getServer(), owner.getTeamId(), null);
                 for (var task : List.of(compact, mix, wrong)) task.deleteSelf();
             }
-            helper.succeed();
+            String id = "questweft_create:basin_trial";
+            var secondary = filtered(helper, quest, 52507, "mixing", "minecraft:paper", "minecraft:stick", id);
+            var units = filtered(helper, quest, 52508, "questweft:item_production", "minecraft:water_bucket", "minecraft:stick", id);
+            var total = filtered(helper, quest, 52509, "questweft:item_production", "", "", id);
+            var remainder = filtered(helper, quest, 52510, "mixing", "", "minecraft:bucket", id);
+            var rolled = filtered(helper, quest, 52511, "questweft:item_production", "", "minecraft:diamond", id);
+            var other = filtered(helper, quest, 52512, "mixing", "minecraft:bread", "", id);
+            var tasks = List.of(secondary, units, total, remainder, rolled, other);
+            input.setStackInSlot(0, new ItemStack(Items.WATER_BUCKET));
+            input.setStackInSlot(1, new ItemStack(Items.PAPER));
+            helper.runAtTickTime(735, () -> {
+                int sticks = 0, bricks = 0, buckets = 0, diamonds = 0;
+                for (int i = 0; i < output.getSlots(); i++) {
+                    var stack = output.getStackInSlot(i);
+                    if (stack.is(Items.STICK)) sticks += stack.getCount();
+                    else if (stack.is(Items.BRICK)) bricks += stack.getCount();
+                    else if (stack.is(Items.BUCKET)) buckets += stack.getCount();
+                    else if (stack.is(Items.DIAMOND)) diamonds += stack.getCount();
+                }
+                System.out.println("CREATE_BASIN_BATCH bricks=" + bricks + " sticks=" + sticks + " buckets=" + buckets
+                        + " secondary=" + owner.getProgress(secondary) + " stickUnits=" + owner.getProgress(units)
+                        + " total=" + owner.getProgress(total) + " returned=" + owner.getProgress(remainder)
+                        + " diamonds=" + diamonds + "/" + owner.getProgress(rolled) + " wrong=" + owner.getProgress(other));
+                helper.assertTrue(sticks == 3 && bricks == 2 && buckets == 0 && owner.getProgress(secondary) == 1
+                        && owner.getProgress(units) == 3 && owner.getProgress(total) == 5 + diamonds && owner.getProgress(remainder) == 0
+                        && owner.getProgress(rolled) == diamonds && owner.getProgress(other) == 0
+                        && tasks.stream().allMatch(task -> rival.getProgress(task) == 0), "Incorrect credited batch");
+                bind(level.getServer(), owner.getTeamId(), null);
+                tasks.forEach(task -> task.deleteSelf());
+                helper.succeed();
+            });
         });
     }
 
@@ -548,17 +600,28 @@ public final class MillstoneGameTest {
 
     private static dev.ftb.mods.ftbquests.quest.task.Task operation(GameTestHelper test, Quest quest, long id,
             String key, String output, String recipe, long count) {
+        return filtered(test, quest, id, key, "", output, recipe, count);
+    }
+
+    private static dev.ftb.mods.ftbquests.quest.task.Task filtered(GameTestHelper test, Quest quest, long id,
+            String key, String input, String output, String recipe, long... target) {
+        long count = target.length == 0 ? 100L : target[0];
         var task = TaskTypes.TYPES.get(ResourceLocation.parse(key.contains(":") ? key : "questweft_create:" + key)).createTask(id, quest);
         var settings = new CompoundTag();
         settings.putLong("count", count);
+        settings.putString("input", input);
         settings.putString("recipe", recipe);
         settings.putString("output", output);
         task.readData(settings, test.getLevel().registryAccess());
-        task.onCreated();
-        return task;
+        var saved = new CompoundTag();
+        task.writeData(saved, test.getLevel().registryAccess());
+        var reopened = TaskTypes.TYPES.get(ResourceLocation.parse(key.contains(":") ? key : "questweft_create:" + key)).createTask(id, quest);
+        reopened.readData(saved, test.getLevel().registryAccess());
+        reopened.onCreated();
+        return reopened;
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", timeoutTicks = 580)
     public static void finalAssemblyAndCrafter(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -566,7 +629,9 @@ public final class MillstoneGameTest {
         var quest = new Quest(51401, new Chapter(51402, file, new ChapterGroup(51403, file)));
         var parent = ResourceLocation.parse("create:sequenced_assembly/sturdy_sheet");
         var assembly = operation(helper, quest, 51404, "sequenced_assembly", "", parent.toString());
-        var crafting = operation(helper, quest, 51405, "mechanical_crafting", "minecraft:oak_planks", "");
+        var crafting = filtered(helper, quest, 51405, "mechanical_crafting", "minecraft:oak_log", "minecraft:oak_planks", "");
+        var planks = filtered(helper, quest, 51411, "questweft:item_production", "minecraft:oak_log", "minecraft:oak_planks", "");
+        var wrongLog = filtered(helper, quest, 51412, "mechanical_crafting", "minecraft:birch_log", "", "");
         var sequence = new Quest(51406, quest.getChapter());
         var options = new CompoundTag();
         options.putBoolean("require_sequential_tasks", true);
@@ -614,12 +679,37 @@ public final class MillstoneGameTest {
             terminal.loadWithComponents(saved, level.registryAccess());
             terminal.tick();
             terminal.tick();
-            helper.assertTrue(data.getProgress(crafting) == 1, "Crafting animation repeated or missed the output");
+            helper.assertTrue(data.getProgress(crafting) == 1 && data.getProgress(planks) == 4
+                    && data.getProgress(wrongLog) == 0, "Crafting animation repeated or missed the output");
+            System.out.println("CREATE_CRAFTER log=1 ops=1 planks=4 wrong=0");
+            var crafted = filtered(helper, quest, 51417, "mechanical_crafting", "minecraft:water_bucket", "minecraft:stick", "");
+            var bucketUnits = filtered(helper, quest, 51418, "questweft:item_production", "", "minecraft:bucket", "");
+            var allUnits = filtered(helper, quest, 51419, "questweft:item_production", "minecraft:water_bucket", "", "");
+            var fresh = new CompoundTag();
+            new com.simibubi.create.content.kinetics.crafter.RecipeGridHandler.GroupedItems(new ItemStack(Items.WATER_BUCKET))
+                    .write(fresh, level.registryAccess());
+            saved.put("GroupedItems", fresh);
+            terminal.loadWithComponents(saved, level.registryAccess());
+            terminal.tick();
+            var actual = terminal.saveWithoutMetadata(level.registryAccess()).getCompound("GroupedItems").getList("Grid", 10);
+            int sticks = 0, buckets = 0;
+            for (int slot = 0; slot < actual.size(); slot++) {
+                var stack = ItemStack.parseOptional(level.registryAccess(), actual.getCompound(slot).getCompound("item"));
+                if (stack.is(Items.STICK)) sticks += stack.getCount();
+                if (stack.is(Items.BUCKET)) buckets += stack.getCount();
+            }
+            System.out.println("CREATE_CRAFTER_BATCH sticks=" + sticks + " buckets=" + buckets + " ops="
+                    + data.getProgress(crafted) + " units=" + data.getProgress(allUnits) + " returned=" + data.getProgress(bucketUnits));
+            helper.assertTrue(sticks == 2 && buckets == 1 && data.getProgress(crafted) == 1
+                    && data.getProgress(allUnits) == 2 && data.getProgress(bucketUnits) == 0, "Returned container counted");
+            for (var task : List.of(crafted, bucketUnits, allUnits)) task.deleteSelf();
         } finally {
             bind(level.getServer(), data.getTeamId(), null);
             dependent.deleteSelf();
             prerequisite.deleteSelf();
             crafting.deleteSelf();
+            planks.deleteSelf();
+            wrongLog.deleteSelf();
             assembly.deleteSelf();
         }
         level.setBlock(pos, AllBlocks.DEPLOYER.getDefaultState(), 3);
@@ -639,6 +729,13 @@ public final class MillstoneGameTest {
                 var application = new ItemApplicationRecipe.Builder<>(DeployerApplicationRecipe::new,
                         ResourceLocation.parse("questweft_create:bucket_test"))
                         .require(Items.WATER_BUCKET).require(Items.STICK).output(roll).build();
+                var firstId = ResourceLocation.parse("questweft_create:first");
+                RecipeCompletions.remember(application, firstId);
+                RecipeCompletions.remember(application, firstId);
+                helper.assertTrue(firstId.equals(RecipeCompletions.indexedId(application)), "Repeated mapping lost");
+                RecipeCompletions.remember(application, ResourceLocation.parse("questweft_create:duplicate"));
+                RecipeCompletions.remember(application, firstId);
+                helper.assertTrue(RecipeCompletions.indexedId(application) == null, "Ambiguous holder guessed");
                 var transport = new TransportedItemStack(new ItemStack(Items.WATER_BUCKET));
                 var actual = new ArrayList<TransportedItemStack>();
                 var handler = new TransportedItemStackHandlerBehaviour(deployer,
@@ -656,10 +753,62 @@ public final class MillstoneGameTest {
             bucket.deleteSelf();
             diamond.deleteSelf();
         }
-        helper.succeed();
+        level.removeBlock(pos, false);
+        fullAssembly(helper, pos, quest, data);
     }
 
-    @GameTest(template = "empty")
+    private static void fullAssembly(GameTestHelper helper, BlockPos pos, Quest quest,
+                                     dev.ftb.mods.ftbquests.quest.TeamData data) {
+        var level = helper.getLevel();
+        var rival = ServerQuestFile.INSTANCE.getOrCreateTeamData(UUID.randomUUID());
+        var operator = pos.above();
+        level.setBlock(pos.below(), AllBlocks.DEPOT.getDefaultState(), 3);
+        level.setBlock(operator, AllBlocks.SPOUT.getDefaultState(), 3);
+        var depot = (com.simibubi.create.content.logistics.depot.DepotBlockEntity) level.getBlockEntity(pos.below());
+        var tank = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, operator, Direction.UP);
+        bind(level.getServer(), data.getTeamId(), level.getBlockEntity(operator));
+        var fill = filtered(helper, quest, 51413, "filling", "create:powdered_obsidian", "create:unprocessed_obsidian_sheet", "");
+        var presses = operation(helper, quest, 51414, "belt_pressing", "", "");
+        var finalSheet = operation(helper, quest, 51415, "sequenced_assembly", "create:sturdy_sheet", "create:sequenced_assembly/sturdy_sheet");
+        var wrong = operation(helper, quest, 51416, "sequenced_assembly", "create:sturdy_sheet", "create:sequenced_assembly/precision_mechanism");
+        var tasks = List.of(fill, presses, finalSheet, wrong);
+        var lava = net.minecraft.world.level.material.Fluids.LAVA;
+        var execute = net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        tank.fill(new net.neoforged.neoforge.fluids.FluidStack(lava, 499), execute);
+        depot.setHeldItem(AllItems.POWDERED_OBSIDIAN.asStack());
+        helper.runAtTickTime(55, () -> {
+            helper.assertTrue(AllItems.POWDERED_OBSIDIAN.isIn(depot.getHeldItem()) && tank.getFluidInTank(0).getAmount() == 499
+                    && tasks.stream().allMatch(task -> data.getProgress(task) == 0), "Incomplete assembly counted");
+            tank.fill(new net.neoforged.neoforge.fluids.FluidStack(lava, 1), execute);
+        });
+        helper.runAtTickTime(125, () -> {
+            var step = depot.getHeldItem().get(com.simibubi.create.AllDataComponents.SEQUENCED_ASSEMBLY);
+            helper.assertTrue(step != null && step.step() == 1 && tank.getFluidInTank(0).isEmpty() && data.getProgress(fill) == 1
+                    && data.getProgress(finalSheet) == 0, "Fill result=" + depot.getHeldItem() + " fills=" + data.getProgress(fill));
+            level.setBlock(operator, AllBlocks.MECHANICAL_PRESS.getDefaultState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3);
+            level.setBlock(operator.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+            bind(level.getServer(), data.getTeamId(), level.getBlockEntity(operator));
+        });
+        helper.runAtTickTime(465, () -> {
+            try {
+                System.out.println("CREATE_ASSEMBLY lava=499/500 fill=" + data.getProgress(fill)
+                        + " presses=" + data.getProgress(presses) + " sheet=" + data.getProgress(finalSheet)
+                        + " wrong=" + data.getProgress(wrong) + " rival=" + rival.getProgress(finalSheet));
+                helper.assertTrue(AllItems.STURDY_SHEET.isIn(depot.getHeldItem()) && data.getProgress(fill) == 1
+                        && data.getProgress(presses) == 2 && data.getProgress(finalSheet) == 1
+                        && data.getProgress(wrong) == 0 && tasks.stream().allMatch(task -> rival.getProgress(task) == 0),
+                        "Expected one finished sturdy sheet, got " + depot.getHeldItem());
+            } finally {
+                tasks.forEach(task -> task.deleteSelf());
+                bind(level.getServer(), data.getTeamId(), null);
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 780)
     public static void fanSmoking(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -692,7 +841,222 @@ public final class MillstoneGameTest {
             smoke.deleteSelf();
             wash.deleteSelf();
         }
-        helper.succeed();
+        var fan = (com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity) level.getBlockEntity(pos);
+        bind(level.getServer(), data.getTeamId(), fan);
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        record Case(String key, net.minecraft.world.level.block.Block catalyst,
+                    net.minecraft.world.item.Item input, net.minecraft.world.item.Item output) {}
+        int index = 51506;
+        for (var trial : List.of(new Case("washing", Blocks.WATER, Items.MAGMA_BLOCK, Items.OBSIDIAN),
+                new Case("haunting", Blocks.SOUL_CAMPFIRE, Items.SAND, Items.SOUL_SAND),
+                new Case("blasting", Blocks.LAVA, Items.RAW_IRON, Items.IRON_INGOT))) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(trial.output()).toString();
+            var task = operation(helper, quest, index++, trial.key(), id, "");
+            var wrong = operation(helper, quest, index++, trial.key(), "minecraft:bread", "");
+            var entity = new net.minecraft.world.entity.item.ItemEntity(level, pos.getX() + .5, pos.getY() + 2.2,
+                    pos.getZ() + .5, new ItemStack(trial.input(), 2));
+            try {
+                level.setBlock(pos.above(), trial.catalyst().defaultBlockState(), 3);
+                level.addFreshEntity(entity);
+                fan.airCurrent.rebuild();
+                fan.airCurrent.findEntities();
+                fan.airCurrent.tick();
+                helper.assertTrue(data.getProgress(task) == 0, trial.key() + " advanced on first exposure");
+                for (int tick = 0; tick < 300 && entity.getItem().is(trial.input()); tick++) fan.airCurrent.tick();
+                helper.assertTrue(!entity.isRemoved() && entity.getItem().is(trial.output()) && entity.getItem().getCount() == 2
+                        && data.getProgress(task) == 1 && data.getProgress(wrong) == 0 && rival.getProgress(task) == 0,
+                        trial.key() + " output=" + entity.getItem() + " ops=" + data.getProgress(task));
+                System.out.println("CREATE_FAN mode=" + trial.key() + " output=" + id + " units=2 ops=1 wrong=0 rival=0");
+            } finally {
+                task.deleteSelf();
+                wrong.deleteSelf();
+                entity.discard();
+            }
+        }
+        level.removeBlock(pos, false);
+        level.removeBlock(pos.above(), false);
+        var operator = pos.above();
+        var base = pos.below();
+        level.setBlock(base, AllBlocks.DEPOT.getDefaultState(), 3);
+        level.setBlock(operator, AllBlocks.SPOUT.getDefaultState(), 3);
+        var depot = (com.simibubi.create.content.logistics.depot.DepotBlockEntity) level.getBlockEntity(base);
+        var spout = level.getBlockEntity(operator);
+        bind(level.getServer(), data.getTeamId(), spout);
+        var tank = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, operator, Direction.UP);
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var execute = net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        var filling = operation(helper, quest, 51512, "filling", "minecraft:water_bucket", "");
+        var beltPress = operation(helper, quest, 51513, "belt_pressing", "create:iron_sheet", "");
+        var worldPress = operation(helper, quest, 51514, "world_pressing", "create:iron_sheet", "");
+        tank.fill(new net.neoforged.neoforge.fluids.FluidStack(water, 999), execute);
+        depot.setHeldItem(new ItemStack(Items.BUCKET));
+        helper.runAtTickTime(55, () -> {
+            helper.assertTrue(depot.getHeldItem().is(Items.BUCKET) && tank.getFluidInTank(0).getAmount() == 999
+                    && data.getProgress(filling) == 0, "Spout consumed an incomplete bucket");
+            tank.fill(new net.neoforged.neoforge.fluids.FluidStack(water, 1), execute);
+        });
+        helper.runAtTickTime(115, () -> {
+            helper.assertTrue(depot.getHeldItem().is(Items.WATER_BUCKET) && tank.getFluidInTank(0).isEmpty()
+                    && data.getProgress(filling) == 1, "Spout held=" + depot.getHeldItem() + " ops=" + data.getProgress(filling));
+            level.setBlock(operator, AllBlocks.MECHANICAL_PRESS.getDefaultState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3);
+            level.setBlock(operator.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+            bind(level.getServer(), data.getTeamId(), level.getBlockEntity(operator));
+            depot.setHeldItem(new ItemStack(Items.IRON_INGOT));
+        });
+        var ingot = new net.minecraft.world.entity.item.ItemEntity(level, pos.getX() + .5, pos.getY() + .1,
+                pos.getZ() + .5, new ItemStack(Items.IRON_INGOT));
+        ingot.setDeltaMovement(Vec3.ZERO);
+        helper.runAtTickTime(260, () -> {
+            helper.assertTrue(AllItems.IRON_SHEET.isIn(depot.getHeldItem()) && data.getProgress(beltPress) == 1
+                    && data.getProgress(worldPress) == 0, "Depot held=" + depot.getHeldItem() + " ops=" + data.getProgress(beltPress));
+            depot.clearContent();
+            level.setBlock(base, Blocks.STONE.defaultBlockState(), 3);
+            level.addFreshEntity(ingot);
+        });
+        helper.runAtTickTime(435, () -> {
+            try {
+                helper.assertTrue(AllItems.IRON_SHEET.isIn(ingot.getItem()) && data.getProgress(worldPress) == 1
+                        && data.getProgress(beltPress) == 1 && data.getProgress(filling) == 1,
+                        "World press result=" + ingot.getItem() + " ops=" + data.getProgress(worldPress));
+                for (var task : List.of(filling, beltPress, worldPress))
+                    helper.assertTrue(rival.getProgress(task) == 0, "Processing escaped team");
+                System.out.println("CREATE_DEPOT water=999/1000 filled=0/1 depotPress=1 worldPress=1 rival=0");
+            } finally {
+                ingot.discard();
+                bind(level.getServer(), data.getTeamId(), null);
+                for (var task : List.of(filling, beltPress, worldPress)) task.deleteSelf();
+            }
+            level.removeBlock(operator.west(), false);
+            level.removeBlock(operator, false);
+            optionalMachines(helper, pos);
+        });
+    }
+
+    private static void optionalMachines(GameTestHelper helper, BlockPos pos) {
+        var level = helper.getLevel();
+        var file = ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        var quest = new Quest(52521, new Chapter(52522, file, new ChapterGroup(52523, file)));
+        var rpm = ResourceLocation.parse("questweft_create:tier_rpm");
+        var workers = ResourceLocation.parse("questweft_create:crank_workers");
+        boolean tiers = net.neoforged.fml.ModList.get().isLoaded("createtiers");
+        boolean horses = net.neoforged.fml.ModList.get().isLoaded("createhorsepower");
+        helper.assertTrue(TaskTypes.TYPES.containsKey(rpm) == tiers && TaskTypes.TYPES.containsKey(workers) == horses,
+                "Optional registrations disagree with loaded mods");
+        System.out.println("CREATE_ADDONS tiers=" + tiers + " horses=" + horses);
+        if (!tiers && !horses) {
+            helper.succeed();
+            return;
+        }
+        var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        if (tiers && net.neoforged.fml.ModList.get().isLoaded("wefttierfixture")) {
+            var shaft = net.minecraft.core.registries.BuiltInRegistries.BLOCK.stream()
+                    .filter(block -> block.getClass().getName().equals("com.createtiers.content.kinetics.TieredShaftBlock"))
+                    .findFirst().orElseThrow();
+            level.setBlock(pos.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+            level.setBlock(pos, shaft.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
+            var tile = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(pos);
+            bind(level.getServer(), owner.getTeamId(), tile);
+            helper.runAtTickTime(475, () -> {
+                try {
+                    var tier = tile.getClass().getMethod("getTier").invoke(tile);
+                    var id = Class.forName("com.createtiers.api.TierRegistry").getMethod("getId",
+                            Class.forName("com.createtiers.api.Tier")).invoke(null, tier).toString();
+                    var correct = measure(helper, quest, 52524, rpm, id, 16);
+                    var wrong = measure(helper, quest, 52525, rpm, "createtiers:missing", 16);
+                    for (var task : List.of(correct, wrong)) {
+                        task.submitTask(owner, fake, ItemStack.EMPTY);
+                        task.submitTask(rival, fake, ItemStack.EMPTY);
+                    }
+                    System.out.println("CREATE_TIERS id=" + id + " rpm=" + tile.getSpeed() + " matched=" + owner.getProgress(correct)
+                            + " wrong=" + owner.getProgress(wrong) + " rival=" + rival.getProgress(correct));
+                    helper.assertTrue(Math.abs(tile.getSpeed()) == 16 && owner.isCompleted(correct)
+                            && owner.getProgress(wrong) == 0 && rival.getProgress(correct) == 0, "Tier match failed");
+                    correct.deleteSelf();
+                    wrong.deleteSelf();
+                    level.removeBlock(pos, false);
+                    level.removeBlock(pos.west(), false);
+                } catch (ReflectiveOperationException ex) {
+                    throw new AssertionError(ex);
+                }
+            });
+        }
+        helper.runAtTickTime(490, () -> {
+            bind(level.getServer(), owner.getTeamId(), null);
+            if (!horses) {
+                helper.succeed();
+                return;
+            }
+            var crank = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.parse("createhorsepower:horse_crank"));
+            var center = pos.above(12);
+            for (var block : BlockPos.betweenClosed(center.offset(-5, -1, -5), center.offset(5, -1, 5)))
+                level.setBlock(block, Blocks.ICE.defaultBlockState(), 3);
+            level.setBlock(center, crank.defaultBlockState(), 3);
+            level.setBlock(center.below(), AllBlocks.SHAFT.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y), 3);
+            var tile = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) level.getBlockEntity(center);
+            bind(level.getServer(), owner.getTeamId(), tile);
+            var occupied = measure(helper, quest, 52526, workers, "", 1);
+            occupied.submitTask(owner, fake, ItemStack.EMPTY);
+            helper.assertTrue(owner.getProgress(occupied) == 0, "Empty crank counted");
+            var horse = net.minecraft.world.entity.EntityType.HORSE.create(level);
+            horse.moveTo(center.getX() + 3.0, center.getY(), center.getZ() + .5, 0, 0);
+            horse.setPersistenceRequired();
+            horse.setTamed(true);
+            level.addFreshEntity(horse);
+            horse.setLeashedTo(net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(level, center), false);
+            try {
+                var mob = net.minecraft.world.entity.Mob.class;
+                var resolver = Class.forName("net.steampn.createhorsepower.content.stats.WorkerResolver");
+                var worker = resolver.getMethod("resolve", mob).invoke(null, horse);
+                var arm = tile.getClass().getMethod("vacantArm").invoke(tile);
+                arm.getClass().getMethod("attachWorker", mob, worker.getClass()).invoke(arm, horse, worker);
+                helper.runAtTickTime(545, () -> {
+                    try {
+                        occupied.submitTask(owner, fake, ItemStack.EMPTY);
+                        occupied.submitTask(rival, fake, ItemStack.EMPTY);
+                        int count = (int) tile.getClass().getMethod("occupied").invoke(tile);
+                        System.out.println("CREATE_HORSE arms=" + count + " rpm=" + tile.getSpeed() + " progress="
+                                + owner.getProgress(occupied) + " rival=" + rival.getProgress(occupied));
+                        helper.assertTrue(count == 1 && tile.getSpeed() != 0 && owner.isCompleted(occupied)
+                                && rival.getProgress(occupied) == 0, "Working horse not counted");
+                        arm.getClass().getMethod("detachWorker", boolean.class).invoke(arm, false);
+                        horse.discard();
+                    } catch (ReflectiveOperationException ex) {
+                        throw new AssertionError(ex);
+                    }
+                });
+            } catch (ReflectiveOperationException ex) {
+                throw new AssertionError(ex);
+            }
+            helper.runAtTickTime(645, () -> {
+                var idle = measure(helper, quest, 52527, workers, "", 1);
+                idle.submitTask(owner, fake, ItemStack.EMPTY);
+                helper.assertTrue(owner.getProgress(idle) == 0 && tile.getSpeed() == 0, "Stopped horse counted");
+                System.out.println("CREATE_HORSE_DETACH rpm=0 progress=0");
+                level.removeBlock(center, false);
+                idle.deleteSelf();
+                occupied.deleteSelf();
+                bind(level.getServer(), owner.getTeamId(), null);
+                for (var block : BlockPos.betweenClosed(center.offset(-5, -1, -5), center.offset(5, -1, 5)))
+                    level.removeBlock(block, false);
+                helper.succeed();
+            });
+        });
+    }
+
+    private static dev.nstut.questweft.MeasurementTask measure(GameTestHelper helper, Quest quest,
+            long id, ResourceLocation key, String filter, int threshold) {
+        var task = (dev.nstut.questweft.MeasurementTask) TaskTypes.TYPES.get(key).createTask(id, quest);
+        var tag = new CompoundTag();
+        tag.putString("scope", "LINKED");
+        tag.putString("filter", filter);
+        tag.putLong("threshold", threshold);
+        task.readData(tag, helper.getLevel().registryAccess());
+        task.onCreated();
+        return task;
     }
 
     @GameTest(template = "empty")

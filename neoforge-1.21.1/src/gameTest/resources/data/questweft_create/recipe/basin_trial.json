@@ -1,0 +1,12 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    { "item": "minecraft:water_bucket" },
+    { "item": "minecraft:paper" }
+  ],
+  "results": [
+    { "id": "minecraft:brick", "count": 2 },
+    { "id": "minecraft:diamond", "count": 8, "chance": 0.5 },
+    { "id": "minecraft:stick", "count": 3 }
+  ]
+}

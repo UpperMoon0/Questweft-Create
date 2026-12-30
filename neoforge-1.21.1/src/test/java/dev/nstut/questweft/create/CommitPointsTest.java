@@ -47,6 +47,20 @@ class CommitPointsTest {
             trace(method, "shrink", "rollResults", "setChanged"));
     }
 
+    @Test void basinProductsPrecedeContainerRemaindersAndActualAcceptance() throws IOException {
+        var type = new ClassNode();
+        try (var stream = getClass().getResourceAsStream("/com/simibubi/create/content/processing/basin/BasinRecipe.class")) {
+            assertNotNull(stream);
+            new ClassReader(stream).accept(type, 0);
+        }
+        var method = type.methods.stream().filter(m -> m.name.equals("apply") && m.desc.endsWith(";Z)Z"))
+                .findFirst().orElseThrow();
+        var events = trace(method, "extractItem", "rollResults", "getResultItem", "getRemainingItems", "acceptOutputs");
+        assertEquals(List.of("extractItem", "extractItem", "rollResults", "getRemainingItems", "getResultItem",
+                        "getRemainingItems", "acceptOutputs"),
+                events.stream().filter(s -> !s.equals("return")).toList());
+    }
+
     @Test void basinFailureExitsBeforeCompletionSignal() throws IOException {
         var method = read("processing/basin/BasinOperatingBlockEntity", "applyBasinRecipe");
         assertEquals(List.of("return", "return", "apply", "return", "getProcessedRecipeTrigger", "return"),
@@ -178,7 +192,7 @@ class CommitPointsTest {
         try (java.io.InputStream in = getClass().getResourceAsStream("FinishEvidence.class")) {
             new ClassReader(in).accept(type, 0);
         }
-        MethodNode commit = type.methods.stream().filter(m -> m.name.equals("emit")).findFirst().get();
+        MethodNode commit = type.methods.stream().filter(m -> m.name.equals("committed")).findFirst().get();
         List<Integer> tokens = new ArrayList<>();
         int allocations = 0;
         for (org.objectweb.asm.tree.AbstractInsnNode instruction : commit.instructions) {

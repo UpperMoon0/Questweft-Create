@@ -1,7 +1,8 @@
 package dev.nstut.questweft.create;
 
 import dev.nstut.questweft.api.Processing;
-import java.util.IdentityHashMap;
+import com.google.common.collect.MapMaker;
+import java.util.Optional;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -27,7 +28,9 @@ public final class RecipeCompletions {
     public static final String FILL = "questweft_create:filling";
     public static final String UNPACK = "questweft_create:unpacking";
 
-    private static final Map<Recipe<?>, ResourceLocation> IDS = new IdentityHashMap<>();
+    // Cached machine recipes outlive a data reload. Weak keys compare by identity and
+    // discard entries when neither the manager nor any machine retains the old recipe.
+    private static final Map<Recipe<?>, Optional<ResourceLocation>> IDS = new MapMaker().weakKeys().makeMap();
 
     static void register() {
         Processing.registerWithoutRecipe("questweft_create:mechanical_crafting", "minecraft:item/stick");
@@ -60,22 +63,24 @@ public final class RecipeCompletions {
     }
 
     private static void index(MinecraftServer server) {
-        IDS.clear();
         for (var holder : server.getRecipeManager().getRecipes()) {
-            var value = holder.value();
-            // Duplicate value objects cannot identify which holder actually matched.
-            IDS.put(value, IDS.containsKey(value) ? null : holder.id());
+            remember(holder.value(), holder.id());
         }
+    }
+
+    // Duplicate value objects cannot identify which holder actually matched.
+    static void remember(Recipe<?> recipe, ResourceLocation id) {
+        IDS.merge(recipe, Optional.of(id), (first, next) -> first.equals(next) ? first : Optional.empty());
     }
 
     /** Synthetic deployer steps may have no unique ID. Preserve the operation without guessing one. */
     public static ResourceLocation indexedId(Recipe<?> recipe) {
-        return IDS.get(recipe);
+        return recipe == null ? null : IDS.getOrDefault(recipe, Optional.empty()).orElse(null);
     }
 
     public static void complete(BlockEntity machine, String task, Recipe<?> recipe, ItemStack input) {
         if (!(machine.getLevel() instanceof ServerLevel)) return;
-        ResourceLocation id = IDS.get(recipe);
+        ResourceLocation id = indexedId(recipe);
         if (id != null) record(machine, task, id, input);
     }
 

@@ -25,7 +25,11 @@ public final class FinishEvidence {
 
     public static void committed(BlockEntity source, String machineTask, ResourceLocation recipe,
                                  ItemStack input, ItemStack result) {
-        emit(source, machineTask, recipe, input, result);
+        Object operation = new Object();
+        ResourceLocation parent = result.isEmpty() ? null : RECENT.get().consume(result);
+        if (parent != null)
+            Processing.record(source, "questweft_create:sequenced_assembly", operation, parent, input, result);
+        Processing.record(source, machineTask, operation, recipe, input, result);
     }
 
     /**
@@ -44,27 +48,18 @@ public final class FinishEvidence {
                 if (gained > 0) products.add(stack.copyWithCount(gained));
             }
         }
-        // A single operation may have multiple results. Use the first changed
-        // slot for the operation filter and all committed units for production.
-        var result = products.isEmpty() ? ItemStack.EMPTY : products.getFirst();
-        Object operation;
-        if (task.equals("questweft_create:cutting")) {
-            // The original result object identifies an assembly roll.
-            operation = emit(source, task, recipe, input, products.isEmpty() ? ItemStack.EMPTY : inventory.getStackInSlot(1));
-        } else {
-            operation = new Object();
-            Processing.record(source, task, operation, recipe, input, result);
+        var operation = new Object();
+        if (products.isEmpty()) {
+            Processing.record(source, task, operation, recipe, input, ItemStack.EMPTY);
+            return;
         }
-        if (!products.isEmpty()) ResourceEvents.producedBatch(source, operation, recipe, input, products);
-    }
-
-    private static Object emit(BlockEntity source, String machineTask, ResourceLocation recipe,
-                                  ItemStack input, ItemStack result) {
-        Object operation = new Object();
-        ResourceLocation parent = result.isEmpty() ? null : RECENT.get().consume(result);
-        if (parent != null)
-            Processing.record(source, "questweft_create:sequenced_assembly", operation, parent, input, result);
-        Processing.record(source, machineTask, operation, recipe, input, result);
-        return operation;
+        if (task.equals("questweft_create:cutting")) {
+            // Only the original result object can identify a final assembly roll.
+            var parent = RECENT.get().consume(inventory.getStackInSlot(1));
+            if (parent != null)
+                Processing.record(source, "questweft_create:sequenced_assembly", operation, parent, input, products.getFirst());
+        }
+        Processing.recordRecipeBatch(source, task, operation, recipe, java.util.List.of(input), products);
+        ResourceEvents.producedBatch(source, operation, recipe, input, products);
     }
 }
