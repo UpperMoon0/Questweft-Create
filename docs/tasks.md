@@ -70,6 +70,8 @@ Import the [three-quest chapter](evidence/1.16.5/README.md) for Create 0.3.2g. P
 
 Use `loaded_members` and `loaded_sources` for current kinetic network counts. Unloaded entries retained in the network's size are excluded. Use `flywheel` to check a turning, generating flywheel. The pump, mill and saw were exercised on a dedicated server. The [kinetic trial](evidence/1.16.5/README.md#kinetics-and-partial-prerequisites) stopped a network by adding load, disconnected a wheel by removing a shaft and restored four members after replacement. The crank reversed from −32 to +32 RPM. This used a mechanical bearing. Engine operation and kinetic chunk unloading still need live checks.
 
+For [mixing and compacting](evidence/1.16.5/README.md#mixer-press-and-unsupported-filters), filter by recipe and clear item input and output. A basin can have multiple ingredients and results. Mechanical crafting and fluid throughput reject recipe and input filters. Clear recipe filters for washing, smoking, blasting, filling and draining. The installed mixer and press both stayed at zero with incomplete ingredients.
+
 Seal unused pipe faces on branched lines. In the [two-tank trial](evidence/1.16.5/README.md) the first 8 mB drain credited 4 mB per receiver. A quest unlocked by one fill got no credit for the other fill of the same drain. The same rule applies to split results from a millstone, saw or crushing wheels. Open parallel goals before starting the operation.
 
 ## Saw a stack
