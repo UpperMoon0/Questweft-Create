@@ -1,0 +1,6 @@
+{
+  "type": "create:milling",
+  "ingredients": [{"item": "minecraft:milk_bucket"}],
+  "processingTime": 20,
+  "results": [{"item": "minecraft:diamond", "chance": 0.0}]
+}

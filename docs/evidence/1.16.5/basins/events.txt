@@ -1,0 +1,6 @@
+[04:31:58] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.BasinCheck:stale:101]: Q16_STALE matching unsupported fields rejected=13
+[04:31:58] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.BasinCheck:tick:162]: Q16_BASIN mixer=-32.0 press=16.0
+[04:31:59] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.BasinCheck:tick:176]: Q16_BASIN tick=100 alloy=0 credit=0 andesite=0 credit=0
+[04:32:04] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.BasinCheck:tick:176]: Q16_BASIN tick=200 alloy=0 credit=0 andesite=0 credit=0
+[04:32:10] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.BasinCheck:tick:186]: Q16_BASIN_PASS incomplete=0 mixing=1 compacting=1 wrongRecipe=0 rival=0
+[04:32:11] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.BasinCheck:run:62]: Q16_PASS basins

@@ -1,0 +1,36 @@
+Questweft 3 loaves unpacked, paper parcel extracted once, iron ingot pressed to one sheet
+Questweft drain full retry=0 and spout 999/1000 mB = 0/1 bucket
+Questweft powdered obsidian + lava 499/500 mB, interim and simulation 0, final sturdy sheet 1 operation / 1 unit, oak log -> 4 planks once
+Questweft optional registrations tiers=true horse power=true
+Questweft 13 recipe-free selectors, mixing/compacting recipe only, deploying control passed NBT and wire
+Questweft assembled and moved a carriage entity with a blaze conductor
+Questweft scheduled train paused 40 ticks, delivered 1+2 bread, kept wrong destination aboard and preserved ineligible parcels
+Questweft empty horse crank grants no worker credit
+Questweft moving tier [createtiers:gametest_attachment] at 16 RPM
+Questweft deployed and splashed container inputs, wildcard=0 bucket=0 rival=0
+Questweft deployed and splashed container inputs, wildcard=1 bucket=0 rival=0
+Questweft motor topology 3/1/3, stale shaft unavailable, new shaft 16 RPM
+Questweft bearing 1 moving drill actor, disassembled 0, old RPM unavailable, replacement 16
+CREATE_CRUSH input=16 ops=1 sand=16 all=21 rival=0
+Questweft reloaded datapacks during milling after 7 wheat
+Questweft stock links=1 panels=1 satisfied=1 filter=1 iron_ingot amount=8 waiting=false
+Questweft remote shaft before ticket removal=16
+Questweft imported create_sawmill progress 6/0, rival 0
+Questweft saw unlocked dependent cutting task at 0 while existing cutting task reached 1
+Questweft peak flowing faces=2
+Questweft pump 500 mB water and saw 6 shaft units, zero wrong resource or rival progress
+CREATE_SPLIT blocked=0 sinks=2 open=2/4 dependent=0/2
+Questweft blocked mill and 16 wheat -> 25 flour, 4 seeds, rival 0
+Questweft steam engines=1 water=20 level=1 shaftRPM=64 tankSize=4 activeHeat=1
+Questweft failed milk roll returned one bucket, filtered and unfiltered production 0
+Questweft remote chunk absent=true reading=-1
+Questweft imported create_sawmill progress 6/1, rival 0
+Questweft second saw batch advanced dependent to 1, existing to 2, rival 0
+Questweft real hand crank stalled on press + saw and recovered on saw alone
+Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal and two separate credits passed
+CREATE_BASIN staleInputOutput=cleared reopened=2 completed=2 lava=99/100 compact=0/1 andesite=1 mixerRPM=16/128 mix=0/1 alloy=1 wrong=0 rival=0
+CREATE_LOOP ports=2 shared=1 stored=512 extra=0 wrong=0 rival=0
+Questweft remote chunk reloaded=16 reusedTile=false
+Questweft remote shaft replacement=16 stale=-1
+[05:25:50] [Server thread/INFO] [minecraft/GameTestServer]: All 2 required tests passed :)
+BUILD SUCCESSFUL in 3m 34s

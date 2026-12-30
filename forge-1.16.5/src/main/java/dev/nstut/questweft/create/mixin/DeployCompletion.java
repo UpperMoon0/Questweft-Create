@@ -1,0 +1,28 @@
+package dev.nstut.questweft.create.mixin;
+
+import com.simibubi.create.content.contraptions.components.deployer.BeltDeployerCallbacks;
+import com.simibubi.create.content.contraptions.components.deployer.DeployerTileEntity;
+import com.simibubi.create.foundation.tileEntity.behaviour.belt.TransportedItemStackHandlerBehaviour;
+import com.simibubi.create.content.contraptions.relays.belt.transport.TransportedItemStack;
+import dev.nstut.questweft.create.FinishEvidence;
+import java.util.List;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
+
+@Mixin(value = BeltDeployerCallbacks.class, remap = false)
+abstract class DeployCompletion {
+    @Inject(method = "activate", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD, require = 1, allow = 1)
+    private static void questweft$finish(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler,
+            DeployerTileEntity machine, IRecipe<?> recipe, CallbackInfo ci, List<TransportedItemStack> results) {
+        // On empty rolls Create keeps a remainder in the handler. Never report that remainder as output.
+        ItemStack output = results.isEmpty() ? ItemStack.EMPTY : results.get(0).stack;
+        FinishEvidence.committed(machine, "questweft_create:deploying",
+                recipe.getId(),
+                transported.stack, output);
+    }
+}

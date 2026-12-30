@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.nstut.questweft.create.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "KineticSnapshot",
+    "FluidAcceptance",
+    "RailMail",
+    "RailTravel",
+    "RailReceipt",
+    "TorqueNetworks",
+    "MillstoneCompletion",
+    "SawCompletion",
+    "BasinCompletion",
+    "BasinRoll",
+    "CrushingCompletion",
+    "PressCompletion",
+    "FillingCompletion",
+    "UnpackingCompletion",
+    "DrainCompletion",
+    "DeployCompletion",
+    "CraftCompletion",
+    "FanCompletion",
+    "PackagePickup",
+    "AssemblyRoll"
+  ]
+}

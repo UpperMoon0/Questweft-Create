@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="MIT"
+[[mods]]
+logoFile="questweft_create.png"
+modId="questweft_create"
+version="${file.jarVersion}"
+displayName="Questweft Create"
+description="Connect FTB Quests to live measurements from your world."
+[[dependencies.questweft_create]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.16.5]"
+[[dependencies.questweft_create]]
+modId="forge"
+mandatory=true
+versionRange="[36.2.42,)"
+[[dependencies.questweft_create]]
+modId="ftbquests"
+mandatory=true
+versionRange="[1605.3.7-build.199,)"
+ordering="AFTER"
+[[dependencies.questweft_create]]
+modId="questweft"
+mandatory=true
+versionRange="[0.0.1,)"
+ordering="AFTER"
+[[dependencies.questweft_create]]
+modId="create"
+mandatory=true
+versionRange="[v0.3.2g,)"
+ordering="AFTER"

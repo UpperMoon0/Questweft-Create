@@ -1,0 +1,9 @@
+[{
+  "modid": "questweft_create",
+  "name": "Questweft Create",
+  "description": "Create monitoring for FTB Quests",
+  "version": "${version}",
+  "mcversion": "1.12.2",
+  "logoFile": "questweft_create.png",
+  "authorList": ["NsTut"]
+}]

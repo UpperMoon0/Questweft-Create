@@ -1,0 +1,96 @@
+{
+  tasks: [
+    {
+      id: "310A0100000101EF"
+      type: "questweft_create:cutting"
+      scope: "SINGLE"
+      input: "create:andesite_alloy"
+      output: "create:shaft"
+      recipe: "create:cutting/andesite_alloy"
+      count: 10L
+    }
+    {
+      id: "310A010000010101"
+      type: "questweft_create:milling"
+      scope: "LINKED"
+      input: "minecraft:wheat"
+      count: 12L
+      batches: 2
+      window: 1200
+    }
+    {
+      id: "310A010000010102"
+      type: "questweft_create:draining"
+      scope: "SINGLE"
+      input: "minecraft:water_bucket"
+      output: "minecraft:bucket"
+      count: 10L
+    }
+    {
+      id: "310A010000010103"
+      type: "questweft_create:deploying"
+      scope: "LINKED"
+      count: 25L
+    }
+    {
+      id: "310A010000010104"
+      type: "questweft_create:filling"
+      scope: "SINGLE"
+      input: "minecraft:bucket"
+      output: "minecraft:water_bucket"
+      count: 10L
+    }
+    {
+      id: "310A010000010105"
+      type: "questweft_create:sequenced_assembly"
+      scope: "LINKED"
+      output: "create:precision_mechanism"
+      count: 100L
+    }
+    {
+      id: "310A010000010106"
+      type: "questweft_create:smoking"
+      scope: "SINGLE"
+      input: "minecraft:beef"
+      output: "minecraft:cooked_beef"
+      count: 25L
+    }
+    {
+      id: "310A010000010107"
+      type: "questweft_create:mechanical_crafting"
+      scope: "SINGLE"
+      output: "minecraft:oak_planks"
+      count: 20L
+    }
+    {
+      id: "310A010000010108"
+      type: "questweft_create:package_pickup"
+      scope: "SINGLE"
+      count: 5L
+    }
+    {
+      id: "310A010000010109"
+      type: "questweft_create:rail_items"
+      scope: "SINGLE"
+      filter: "minecraft:bread"
+      threshold: 64L
+      comparison: "MINIMUM"
+      duration: 200
+    }
+    {
+      id: "310A01000001010A"
+      type: "questweft_create:rail_packages"
+      scope: "SINGLE"
+      filter: "minecraft:bread"
+      threshold: 2L
+      comparison: "MINIMUM"
+    }
+    {
+      id: "310A01000001010B"
+      type: "questweft_create:rail_delivery"
+      scope: "SINGLE"
+      output: "minecraft:bread"
+      count: 5000L
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288  mods/KPid9MeX.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+e458fe39aba9ba28122496e54f826e4f61df515ed1f8d0c70cc9e56f67a5404a  mods/ftb-utilities-237102.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+1539b9c706519c5bd6e1dcc84fdb6fd7169888296de279187cc86c5a29ed03e7  mods/melonlib-1027035.jar
+9293907825d431db479afd87fcc70b5d09b672231c2f66db2f41e74de02e4891  mods/mysticallib-277064.jar
+5e72295f414090ce763fc94ec19d07b77c734891d28f6613831392b7621a1ca9  mods/probe.jar
+fc4efdc8a78d424b1b46fb98560152c287f7d2b56e36b9e15990ef0be52dc2c9  mods/questweft-create-forge-1.12.2-0.0.1.jar
+0515d43cc18c6ec1ebe86dcb496775ce97acc24cd10fc3c108dbf0cb7e315449  mods/questweft-forge-1.12.2-0.0.1.jar
+[04:16:44] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:setup:64]: PARITY sample chapter loaded with three tasks
+[04:16:44] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=0 rpm=0.0 string=0 secondary=0 operations=0 filtered=0 units=0 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=0
+[04:16:44] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=10 rpm=16.0 string=0 secondary=0 operations=0 filtered=0 units=0 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=0
+[04:16:45] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=15 rpm=16.0 string=0 secondary=0 operations=0 filtered=0 units=0 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=0
+[04:16:45] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=20 rpm=16.0 string=0 secondary=0 operations=0 filtered=0 units=0 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=0
+[04:16:46] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=30 rpm=16.0 string=0 secondary=0 operations=0 filtered=0 units=0 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=0
+[04:16:46] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=40 rpm=0.0 string=0 secondary=0 operations=0 filtered=0 units=0 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=0
+[04:16:46] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=50 rpm=0.0 string=0 secondary=0 operations=0 filtered=0 units=0 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=0
+[04:16:47] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=60 rpm=16.0 string=2 secondary=2 operations=1 filtered=1 units=4 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=4
+[04:16:47] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=70 rpm=16.0 string=2 secondary=2 operations=1 filtered=1 units=4 afterProductionOps=0 afterProductionUnits=0 afterMillingUnits=0 allUnits=4
+[04:16:48] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=80 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:48] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=90 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:49] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=100 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:49] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=110 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:50] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=120 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:51] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=130 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:51] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=140 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:51] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=150 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:52] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=160 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:52] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=170 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:54] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=180 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:54] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=190 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:54] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:186]: PARITY tick=200 rpm=16.0 string=4 secondary=3 operations=2 filtered=2 units=7 afterProductionOps=1 afterProductionUnits=3 afterMillingUnits=3 allUnits=7
+[04:16:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:134]: PARITY unloaded rpm=-1 forced=0
+[04:16:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:143]: PARITY retired=-1 replacement=0
+[04:16:57] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MillFixture:tick:147]: PARITY PASS

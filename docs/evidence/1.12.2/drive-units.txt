@@ -1,0 +1,81 @@
+Gradle 5.6.4, legacy module, JDK 8u514
+dev.nstut.questweft.create.coremod.PressTransformerTest > pinnedPressVerifiesAfterInstrumentingBothDepotBranchesAndSpawn FAILED
+13 tests completed, 1 failed
+BUILD SUCCESSFUL in 46s
+<testsuite name="dev.nstut.questweft.create.BlockFiltersTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="dev.nstut.questweft.create.NetworksTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="dev.nstut.questweft.create.RotationTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="dev.nstut.questweft.create.coremod.PressTransformerTest" tests="6" skipped="0" failures="0" errors="0"
+Unattended red-sand pilot
+[04:54:01] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:236]: DRIVE random wash inputsLeft=32 slots=1xtile.air@0,1xtile.air@0 gold=0 bush=0 units=8 operations=0
+[04:54:01] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:require:48]: DRIVE FAIL red sand was not consumed
+drive5
+315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288  mods/KPid9MeX.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+1539b9c706519c5bd6e1dcc84fdb6fd7169888296de279187cc86c5a29ed03e7  mods/melonlib-1027035.jar
+9293907825d431db479afd87fcc70b5d09b672231c2f66db2f41e74de02e4891  mods/mysticallib-277064.jar
+c940c769bc5aa037008789838164fdd5e45fbd4dc159dd60dcfc053239c657ee  mods/probe.jar
+a8f140373d568f871a0fd70e5badd64d090624f2af681cfa25889da6d0a807e6  mods/questweft-create-forge-1.12.2-0.0.1.jar
+0c19e84dfc62e8049f03b89bfa9799582d2aeee3db295fb94e32b4c968292314  mods/questweft-forge-1.12.2-0.0.1.jar
+[04:55:49] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:setup:108]: DRIVE pressing create:ingredient -> create:ingredient
+[04:55:50] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=40 shaftMembers=4 pos=64 neg=0 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=1xitem.create.ingredient@29/64xtile.bedrock@0 fan=3xtile.oreIron@0/64xtile.bedrock@0 credits=0,0,0
+[04:55:52] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=80 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=1xitem.create.ingredient@29/64xtile.bedrock@0 fan=3xtile.oreIron@0/64xtile.bedrock@0 credits=0,0,0
+[04:55:52] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:190]: DRIVE bearing assembled=false structure=null contraption=null front=minecraft:stone[variant=stone]
+[04:55:54] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=120 shaftMembers=-1 pos=0 neg=0 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/1xitem.create.ingredient@18 fan=3xtile.oreIron@0/1xtile.air@0 credits=1,1,0
+[04:55:56] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=160 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/1xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=1,1,1
+[04:55:58] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=200 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=240 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:217]: DRIVE washed=2xtile.glass@0 cooked=3xitem.ingotIron@0 pressed=2xitem.create.ingredient@18
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=0 owner=2 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=1 owner=1 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=2 owner=1 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=3 owner=0 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=4 owner=0 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=5 owner=0 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=6 owner=0 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=7 owner=0 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=8 owner=0 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=9 owner=2 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=10 owner=1 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=11 owner=1 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=12 owner=3 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=13 owner=3 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=14 owner=1 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=15 owner=2 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=16 owner=8 rival=0
+[04:56:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:223]: DRIVE task=17 owner=0 rival=0
+[04:56:02] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=280 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:04] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=320 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:06] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=360 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:09] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=400 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:10] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=440 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:14] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:175]: DRIVE tick=480 shaftMembers=4 pos=0 neg=64 bearing=0 bearingRPM=64 pressRPM=64 fanRPM=64 depot=0xtile.air@29/2xitem.create.ingredient@18 fan=1xtile.air@0/3xitem.ingotIron@0 credits=2,1,1
+[04:56:14] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:236]: DRIVE random wash inputsLeft=0 slots=24xitem.goldNugget@0,1xtile.deadbush@0 gold=24 bush=1 units=33 operations=1
+[04:56:14] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.DriveTrial:inspect:246]: PARITY PASS drive
+[04:56:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'world'/overworld
+saw3
+315fb3b2109ab44371766de5f37aeaa1d940e2e560cdfece1741387b34afe288  mods/KPid9MeX.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+1539b9c706519c5bd6e1dcc84fdb6fd7169888296de279187cc86c5a29ed03e7  mods/melonlib-1027035.jar
+9293907825d431db479afd87fcc70b5d09b672231c2f66db2f41e74de02e4891  mods/mysticallib-277064.jar
+47722dc2731d9a904186741dca97f0c66f77335658f49372f91a3296262747db  mods/probe.jar
+a8f140373d568f871a0fd70e5badd64d090624f2af681cfa25889da6d0a807e6  mods/questweft-create-forge-1.12.2-0.0.1.jar
+0c19e84dfc62e8049f03b89bfa9799582d2aeee3db295fb94e32b4c968292314  mods/questweft-forge-1.12.2-0.0.1.jar
+[04:52:23] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:setup:64]: PARITY sample chapter loaded with three tasks
+[04:52:24] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:setup:94]: PARITY saw input=3xtile.create.framed_glass@0
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:122]: PARITY saw tick=10 rpm=0.0 held=3 accepted=0 first=0 dependent=0 open=0 rival=0 spawnedUnits=0 produced=0 gatedByUnits=0
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:109]: PARITY spawned=1xtile.create.framed_glass@1 cancelled=true
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:122]: PARITY saw tick=30 rpm=64.0 held=2 accepted=0 first=0 dependent=0 open=0 rival=0 spawnedUnits=0 produced=0 gatedByUnits=0
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:109]: PARITY spawned=1xtile.create.framed_glass@2 cancelled=false
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:122]: PARITY saw tick=31 rpm=64.0 held=1 accepted=1 first=1 dependent=0 open=1 rival=0 spawnedUnits=1 produced=1 gatedByUnits=0
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:spawn:109]: PARITY spawned=1xtile.create.framed_glass@3 cancelled=false
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:cut:122]: PARITY saw tick=32 rpm=64.0 held=0 accepted=2 first=1 dependent=1 open=2 rival=0 spawnedUnits=2 produced=2 gatedByUnits=1
+[04:52:25] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:160]: PARITY line tick=40 capacity=256 stress=256 rpm=16 overloaded=0 members=2
+[04:52:27] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:160]: PARITY line tick=80 capacity=256 stress=512 rpm=0 overloaded=1 members=3
+[04:52:29] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:160]: PARITY line tick=120 capacity=256 stress=256 rpm=16 overloaded=0 members=2
+[04:52:29] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.SawTrial:tick:169]: PARITY PASS
+[04:52:29] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'world'/overworld

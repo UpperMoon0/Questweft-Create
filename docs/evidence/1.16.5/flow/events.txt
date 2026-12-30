@@ -1,0 +1,22 @@
+[19:29:06] [Server thread/INFO] [FTB Quests/]: Loaded 1 chapter groups, 1 chapters, 3 quests, 0 reward tables
+[19:29:10] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:108]: Q16_START pump=-16.0 mill=16.0 frontPull=true
+[19:29:12] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:125]: Q16_BLOCKED capacity=8000 credit=0
+[19:29:14] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:136]: Q16_STOPPED rpm=0.0 moved=104 credit=104
+[19:29:16] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:147]: Q16_TICK 200 rpm=-16.0 moved=224 gravel=0
+[19:29:21] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:147]: Q16_TICK 300 rpm=-16.0 moved=1024 gravel=0
+[19:29:24] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:149]: Q16_SAW operations=1 shafts=6
+[19:29:26] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:147]: Q16_TICK 400 rpm=-16.0 moved=1200 gravel=1
+[19:29:31] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:147]: Q16_TICK 500 rpm=-16.0 moved=1200 gravel=1
+[19:29:36] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:154]: Q16_PASS rpm=-16.0 moved=1200 credit=1200 lava=0 milling=2 gravel=2 rival=0
+[19:29:36] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:158]: Q16_EXAMPLE 0000000000763110 questweft_create:fluid_throughput progress=1200/1200 rival=0
+[19:29:36] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:158]: Q16_EXAMPLE 0000000000763111 questweft_create:milling progress=2/2 rival=0
+[19:29:36] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:158]: Q16_EXAMPLE 0000000000763112 questweft:item_production progress=2/2 rival=0
+[19:29:36] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:158]: Q16_EXAMPLE 0000000000763113 questweft_create:cutting progress=1/1 rival=0
+[19:29:36] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:158]: Q16_EXAMPLE 0000000000763114 questweft:item_production progress=6/6 rival=0
+[19:29:36] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[19:29:37] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19:29:37] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:29:37] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19:29:37] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19:29:37] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:29:37] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved

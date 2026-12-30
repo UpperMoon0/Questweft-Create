@@ -1,0 +1,39 @@
+{
+    filename: "create_sawmill"
+    group: ""
+    id: "5C20010000000000"
+    title: "Two cuts, two orders"
+    quests: [
+        {
+            id: "5C20010000000011"
+            title: "Cut six shafts"
+            description: ["Link an upward-facing mechanical saw to your team, select shafts and process one andesite alloy. Collect the six shafts."]
+            x: -1.0d
+            y: 0.0d
+            tasks: [{
+                id: "5C20010000000021"
+                type: "questweft_create:cutting_output"
+                scope: "LINKED"
+                recipe: "create:cutting/andesite_alloy"
+                output: "create:shaft"
+                count: 6L
+            }]
+        }
+        {
+            id: "5C20010000000012"
+            title: "Take a second order"
+            description: ["After the first order completes, send a second alloy through the linked saw. This order counts a batch."]
+            dependencies: ["5C20010000000011"]
+            x: 1.0d
+            y: 0.0d
+            tasks: [{
+                id: "5C20010000000022"
+                type: "questweft_create:cutting"
+                scope: "LINKED"
+                recipe: "create:cutting/andesite_alloy"
+                output: "create:shaft"
+                count: 1L
+            }]
+        }
+    ]
+}
