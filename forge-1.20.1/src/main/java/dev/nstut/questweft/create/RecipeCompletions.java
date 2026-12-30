@@ -46,6 +46,8 @@ public final class RecipeCompletions {
         EditorRules.recipeOnly(COMPACT);
         EditorRules.noRecipe("questweft_create:mechanical_crafting", false);
         EditorRules.noRecipe("questweft_create:pumped_fluid", false);
+        EditorRules.noRecipe("questweft_create:fluid_transfer", false);
+        Processing.registerFluid("questweft_create:fluid_transfer", "minecraft:item/water_bucket");
         Processing.registerFluid("questweft_create:pumped_fluid", "minecraft:item/water_bucket");
         EditorRules.noRecipe("questweft_create:filling_output", true);
         EditorRules.noRecipe("questweft_create:mechanical_crafting_output", false);

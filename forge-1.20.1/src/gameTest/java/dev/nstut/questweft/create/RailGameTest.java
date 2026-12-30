@@ -83,7 +83,7 @@ public final class RailGameTest {
         var sender = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:deploying")).createTask(51930, quest);
         sender.readData(saved);
         for (var id : List.of("mechanical_crafting", "washing", "blasting", "smoking", "haunting",
-                "draining", "filling", "package_pickup", "unpacking", "pumped_fluid", "deploying",
+                "draining", "filling", "package_pickup", "unpacking", "pumped_fluid", "fluid_transfer", "deploying",
                 "filling_output", "mechanical_crafting_output", "mixing", "compacting")) {
             boolean recipeOnly = id.equals("mixing") || id.equals("compacting");
             if (recipeOnly) {
@@ -92,7 +92,7 @@ public final class RailGameTest {
                         && !EditorRules.outputSupported(key), "Impossible basin selectors for " + id);
             }
             var target = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:" + id)).createTask(51931, quest);
-            var expectedInput = recipeOnly || id.startsWith("mechanical_crafting") || id.equals("pumped_fluid") ? "" : "minecraft:iron_ingot";
+            var expectedInput = recipeOnly || id.startsWith("mechanical_crafting") || id.equals("pumped_fluid") || id.equals("fluid_transfer") ? "" : "minecraft:iron_ingot";
             for (boolean wire : new boolean[]{false, true}) {
                 if (wire) {
                     var packet = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
@@ -112,7 +112,7 @@ public final class RailGameTest {
                         "Incorrect filters on " + id + " wire=" + wire);
             }
         }
-        System.out.println("Questweft 12 recipe-free selectors, mixing/compacting recipe only, deploying control passed NBT and wire");
+        System.out.println("Questweft 13 recipe-free selectors, mixing/compacting recipe only, deploying control passed NBT and wire");
     }
 
     private static PostboxBlockEntity postbox(GameTestHelper helper, BlockPos pos, String address, GlobalStation station) {
@@ -281,6 +281,7 @@ public final class RailGameTest {
         var owner = file.getOrCreateTeamData(UUID.randomUUID());
         var stranger = file.getOrCreateTeamData(UUID.randomUUID());
         var workshop = new WorkshopChecks(helper);
+        FlowChecks.install(helper);
         var chapter = new Chapter(51902, file, file.getDefaultChapterGroup());
         chapter.onCreated();
         var quest = new Quest(51901, chapter);
