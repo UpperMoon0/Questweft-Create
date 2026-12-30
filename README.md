@@ -106,11 +106,11 @@ Choose a count and optional recipe ID. The task credits one successful machine o
 
 | Task | Bind to | Item filters |
 | --- | --- | --- |
-| `milling` | Millstone | Input |
+| `milling` | Millstone | Input and first positive result slot |
 | `cutting` | Upward-facing mechanical saw | Input and first retained output. Each consumed batch counts once. A failed roll may count as work with no output filter. |
 | `mixing` | Mechanical mixer above a basin | Neither |
 | `compacting` | Mechanical press above a basin | Neither |
-| `crushing` | Controller between crushing wheels | Input, one batch per operation including milling fallback |
+| `crushing` | Controller between crushing wheels | Input and first positive result slot, one batch per operation including milling fallback |
 | `world_pressing` | Mechanical press over loose item entities | Input and first output, excluding ambiguous container returns |
 | `belt_pressing` | Press operating on a belt or depot | Input and first result, excluding ambiguous container returns |
 | `deploying` | Downward deployer over a belt or depot | Transported input and first rolled output |
@@ -132,7 +132,9 @@ Unpacking measures accepted operations on nonempty packages. A simulated, busy, 
 
 Choose **Finished sequenced assemblies** to require a final roll on a linked belt press, deployer or spout. Set output `create:precision_mechanism` to exclude failed rolls. A generic assembly task counts any nonempty final outcome. Fan tasks measure successful conversions of stacks on the ground, a belt or a depot. Link the fan producing the last conversion. Link the terminal crafter for a grid craft. Leave the recipe field blank for fans and mechanical crafters. A package pickup counts a successful extraction through the packager item handler. It cannot confirm delivery.
 
-The 1.21.1 guide covers operations and explicit freight contracts. On [Forge 1.16.5](docs/tasks.md#pump-water-on-forge-1165), use gross fluid throughput or count retained products from mills, saws and crushers. A circulating line can satisfy a gross flow goal. A transfer cannot count as manufacturing.
+On NeoForge 1.21.1, [measure a pump transfer or count stored products](docs/tasks.md#transfer-and-yield-on-neoforge-1211). Use `fluid_transfer` for accepted mB and Core’s `item_production` for actual mill, saw and crusher yields. Inputs with crafting remainders are excluded from these yields. A returned container cannot satisfy a deployer, splashing or haunting product filter, even when a recipe intentionally produces that same container.
+
+The 1.21.1 guide also covers explicit freight contracts. On [Forge 1.16.5](docs/tasks.md#pump-water-on-forge-1165), use gross fluid throughput or count retained products from mills, saws and crushers. A circulating line can satisfy a gross flow goal. A transfer cannot count as manufacturing.
 
 ## Troubleshooting and development
 

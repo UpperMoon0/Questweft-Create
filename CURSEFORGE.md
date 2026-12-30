@@ -1,6 +1,6 @@
 # Questweft Create
 
-Give players a reason to run their factories. Ask them to sustain a speed, balance network stress, supply a steam boiler or keep a railway postbox supplied with bread delivered by train. On Create 6, opt into a cumulative delivery contract with a dedicated receiving address. Accepted parcels are consumed. Legacy players can monitor shared stress and process depot batches with fans. On Forge 1.16.5 measure gross fluid throughput and count loaded kinetic sources. Configure the conditions in FTB Quests. Players can link their team’s machines with the Quest Linker.
+Give players a reason to run their factories. Ask them to sustain a speed, balance network stress, supply a steam boiler or keep a railway postbox supplied with bread delivered by train. On Create 6, opt into a cumulative delivery contract with a dedicated receiving address. Accepted parcels are consumed. Legacy players can monitor shared stress and process depot batches with fans. On Forge 1.16.5 measure gross fluid throughput and count loaded kinetic sources. On NeoForge 1.21.1, count water accepted by a tank and track actual mill, saw and crushing yields, including secondary products. Configure the conditions in FTB Quests. Players can link their team’s machines with the Quest Linker.
 
 Install Questweft Create with Questweft, FTB Quests and their dependencies on both sides. Use Create Legacy 0.2.0a on 1.12.2, Create 0.3.2g with Flywheel on 1.16.5 and Create 6 on 1.20.1 and 1.21.1. Create Tiers and Create Horse Power CE unlock additional objectives.
 

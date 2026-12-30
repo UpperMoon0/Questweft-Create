@@ -2,6 +2,8 @@
 
 ## 0.0.1 · Unreleased
 
+- Added [fluid transfers and stored product counts](neoforge-1.21.1/docs/committed-output.md) on NeoForge 1.21.1. Returned containers no longer earn deployer or fan product credit.
+
 - Added [Forge 1.16.5 workshop quests](docs/evidence/1.16.5/README.md), gross fluid throughput, loaded kinetic counts and generating flywheel checks.
 
 - Counted actual secondary mill outputs on Forge 1.12.2 and added a [wool chapter](forge-1.12.2/README.md#import-the-wool-chapter).

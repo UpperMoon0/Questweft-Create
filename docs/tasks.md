@@ -9,6 +9,7 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | windmill | — | ✓ | ✓ | ✓ |
 | flywheel | ✓ | ✓ | — | — |
 | press_motion, burner_ticks | ✓ | — | — | — |
+| fluid_transfer | — | — | — | ✓ |
 | loaded_members, loaded_sources, fluid_throughput | — | ✓ | — | — |
 | capacity, stress, spare_capacity, utilization, members, overstressed | ✓ | ✓ | ✓ | ✓ |
 | moving_blocks | — | ✓ | ✓ | ✓ |
@@ -28,6 +29,12 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | package_pickup, unpacking | — | — | ✓ | ✓ |
 
 The stable 1.12.2 backport exposes both local multipliers and live network totals. Choose `overstressed` for the network flag. The fan supports depot washing and a combined furnace cooking mode. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
+
+## Transfer and yield on NeoForge 1.21.1
+
+Link the source-side pump or pipe. Choose `fluid_transfer`, set Output to `minecraft:water` and Count to 321. A destination accepting 13 mB leaves 308 mB to transfer. Simulations, rejected fills and returns directly to the source position add nothing. Circulating through other tanks can count the same water repeatedly.
+
+For `milling`, `cutting` and `crushing`, use an output filter to check the first positive result slot. To require a specific yield, use the Core task `questweft:item_production` for units actually stored, including secondary drops. Open both tasks before starting to count the same work. A task unlocked by the first operation waits for more work. The [task fragments](../neoforge-1.21.1/examples/committed-output.snbt) include wheat seeds, which are random and may require more milling. See [container exclusions and test limits](../neoforge-1.21.1/docs/committed-output.md).
 
 ## Pump water on Forge 1.16.5
 
