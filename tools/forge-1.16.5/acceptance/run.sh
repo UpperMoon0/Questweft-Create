@@ -44,6 +44,7 @@ server-port=25718
 online-mode=false
 view-distance=3
 level-type=flat
+generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"structures":{"structures":{}}}
 generate-structures=false
 level-seed=1048576
 spawn-protection=0
@@ -55,6 +56,6 @@ mkdir -p config/ftbquests/quests/chapters
 echo "{ version: 13 }" >config/ftbquests/quests/data.snbt
 cp "$base"/docs/evidence/1.16.5/chapters/*.snbt config/ftbquests/quests/chapters/
 touch disposable-only
-timeout 240s "$JAVA8/bin/java" -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx2g -jar forge-1.16.5-36.2.42.jar nogui >../run.log 2>&1
+timeout 240s "$JAVA8/bin/java" -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx960m "-Dq16.started=${Q16_STARTED:-false}" -jar forge-1.16.5-36.2.42.jar nogui >../run.log 2>&1
 grep 'Q16_' ../run.log
 grep -q 'Q16_PASS' ../run.log

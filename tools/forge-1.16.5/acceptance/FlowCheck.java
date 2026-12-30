@@ -83,6 +83,7 @@ public final class FlowCheck {
         task(gate, 6, "questweft_create:fluid_throughput", "minecraft:water");
         task(locked, 7, "questweft_create:fluid_throughput", "minecraft:water");
         SplitCheck.build(w, ch, q);
+        KineticsCheck.build(w, q);
         f.refreshIDMap();
         f.save();
         // Seal the unused arms so an open pipe cannot also discharge into the world.
@@ -118,6 +119,7 @@ public final class FlowCheck {
         if (time == 35) build(w, f);
         if (time < 75) return;
         boolean split = SplitCheck.tick(w, time, owner, rival);
+        KineticsCheck.tick(w,time,owner,rival);
         PumpTileEntity p = (PumpTileEntity)w.getBlockEntity(PUMP);
         MillstoneTileEntity mill = (MillstoneTileEntity)w.getBlockEntity(MILL);
         IFluidTank src = tank(w, PUMP.below()), dst = tank(w, PUMP.above().north()), other = tank(w, PUMP.above().south());

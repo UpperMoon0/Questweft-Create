@@ -16,6 +16,7 @@ import net.minecraft.world.server.ServerWorld;
 
 /** Test-only recipes have two guaranteed outputs in separate slots. */
 final class SplitCheck {
+    private static final boolean STARTED = Boolean.getBoolean("q16.started");
     private static final BlockPos MILL = new BlockPos(10, 100, 2), SAW = MILL.south(11), CRUSH = new BlockPos(4, 100, 11);
     private static final SplitCheck[] CHECKS = {
         new SplitCheck("milling", MILL, 0x761100),
@@ -39,7 +40,7 @@ final class SplitCheck {
         Task task = TaskType.createTask(q, countOperations ? "questweft_create:" + process : "questweft:item_production");
         task.id = base + offset;
         CompoundNBT tag = new CompoundNBT();
-        tag.putLong("count", offset == 3 ? 1 : 1000);
+        tag.putLong("count", offset == 3 && !STARTED ? 1 : 1000);
         tag.putString("scope", "LINKED");
         tag.putString("recipe", "questweft_create:test_" + process);
         task.readData(tag);
@@ -55,6 +56,7 @@ final class SplitCheck {
             Quest locked = new Quest(ch);
             locked.id = test.base + 2;
             locked.dependencies.add(gate);
+            if (STARTED) locked.dependencyRequirement = DependencyRequirement.ALL_STARTED;
             locked.onCreated();
             test.first = test.make(gate, 3, false);
             test.open = test.make(controls, 4, false);
@@ -99,16 +101,18 @@ final class SplitCheck {
                 throw new AssertionError("link " + test.process);
             if (time == test.next) test.feed(w);
             long count = owner.getProgress(test.operations);
+            if (STARTED && (owner.isCompleted(test.first) || owner.canStartTasks(test.dependent.quest) != (count > 0)))
+                throw new AssertionError(test.process + " partial progress gate");
             if (count > test.runs) {
                 test.runs++;
                 test.next = test.runs == 1 ? time + 50 : -1;
-                System.out.println("Q16_SPLIT " + test.process + " operations=" + count + " open=" + owner.getProgress(test.open)
+                System.out.println("Q16_SPLIT " + test.process + " started=" + STARTED + " operations=" + count + " open=" + owner.getProgress(test.open)
                         + " prerequisite=" + owner.getProgress(test.first) + " dependent=" + owner.getProgress(test.dependent)
                         + " rival=" + rival.getProgress(test.open));
             }
             if (count != test.runs || owner.getProgress(test.open) != 3 * count
                     || owner.getProgress(test.dependent) != Math.max(0, 3 * (count - 1))
-                    || owner.getProgress(test.first) != Math.min(1, count)
+                    || owner.getProgress(test.first) != (STARTED ? 3 * count : Math.min(1, count))
                     || rival.getProgress(test.open) + rival.getProgress(test.first)
                     + rival.getProgress(test.dependent) + rival.getProgress(test.operations) != 0)
                 throw new AssertionError(test.process + " crossed prerequisite or team");
