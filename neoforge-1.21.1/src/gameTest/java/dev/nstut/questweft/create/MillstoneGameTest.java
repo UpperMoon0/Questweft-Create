@@ -283,7 +283,7 @@ public final class MillstoneGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 390)
+    @GameTest(template = "empty", timeoutTicks = 615)
     public static void drainBucketAndRetryWhenFull(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -358,8 +358,50 @@ public final class MillstoneGameTest {
             System.out.println("CREATE_PUMP rpm=" + pump.getSpeed() + " blocked=0 partial=13 total="
                     + data.getProgress(transferred) + " lava=0 rival=0");
 
+            bind(level.getServer(), data.getTeamId(), null);
+        });
+        helper.runAtTickTime(226, () -> {
+            var sequence = new Quest(51307, quest.getChapter());
+            var options = new CompoundTag();
+            options.putBoolean("require_sequential_tasks", true);
+            sequence.readData(options, level.registryAccess());
+            var first = operation(helper, sequence, 51308, "fluid_transfer", "minecraft:water", "", 1);
+            var second = operation(helper, sequence, 51309, "fluid_transfer", "minecraft:water", "", 1000);
+            var open = operation(helper, quest, 51310, "fluid_transfer", "minecraft:water", "", 1000);
+            var tee = pos.east();
+            level.removeBlock(tee, false);
+            for (var end : List.of(tee.north(), tee.south())) level.setBlock(end, AllBlocks.FLUID_TANK.getDefaultState(), 3);
+            level.setBlock(tee, AllBlocks.FLUID_PIPE.getDefaultState()
+                    .setValue(BlockStateProperties.NORTH, true).setValue(BlockStateProperties.SOUTH, true)
+                    .setValue(BlockStateProperties.EAST, false).setValue(BlockStateProperties.WEST, true)
+                    .setValue(BlockStateProperties.UP, false).setValue(BlockStateProperties.DOWN, false), 3);
+            bind(level.getServer(), data.getTeamId(), pump);
+            var north = ((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(tee.north())).getTankInventory();
+            var south = ((com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(tee.south())).getTankInventory();
+            for (var end : List.of(north, south)) end.fill(new net.neoforged.neoforge.fluids.FluidStack(water, end.getCapacity()), execute);
+            source.fill(new net.neoforged.neoforge.fluids.FluidStack(water, 4), execute);
+            helper.runAtTickTime(331, () -> {
+                helper.assertTrue(data.getProgress(open) == 0 && source.getFluidAmount() == 4, "Blocked branches counted");
+                for (var end : List.of(north, south)) end.drain(1, execute);
+            });
+            helper.runAtTickTime(380, () -> {
+                helper.assertTrue(data.getProgress(open) == 2 && data.getProgress(first) == 1 && data.getProgress(second) == 0
+                        && source.getFluidAmount() == 2 && north.getFluidAmount() == north.getCapacity() && south.getFluidAmount() == south.getCapacity(),
+                        "Split debit first=" + data.getProgress(first) + " dependent=" + data.getProgress(second) + " open=" + data.getProgress(open));
+                for (var end : List.of(north, south)) end.drain(1, execute);
+            });
+            helper.runAtTickTime(430, () -> {
+                helper.assertTrue(data.getProgress(open) == 4 && data.getProgress(second) == 2 && source.isEmpty(),
+                        "Second drain lost or repeated");
+                System.out.println("CREATE_SPLIT sinks=2 open=2/4 dependent=0/2");
+                first.deleteSelf();
+                second.deleteSelf();
+                open.deleteSelf();
+            });
+        });
+        helper.runAtTickTime(445, () -> {
             // Two distinct tank faces on a three-high multiblock share one fluid handler.
-            for (var old : List.of(motor, pos.above(), pos, pos.east(), pos.west())) level.removeBlock(old, false);
+            for (var old : List.of(motor, pos.above(), pos, pos.east(), pos.west(), pos.east().north(), pos.east().south())) level.removeBlock(old, false);
             for (var tank : List.of(pos.west().below(), pos.west(), pos.west().above()))
                 level.setBlock(tank, AllBlocks.FLUID_TANK.getDefaultState(), 3);
             level.setBlock(pos, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
@@ -374,15 +416,15 @@ public final class MillstoneGameTest {
             bind(level.getServer(), data.getTeamId(), level.getBlockEntity(pos.above()));
             bind(level.getServer(), data.getTeamId(), level.getBlockEntity(pos.below()), "add");
         });
-        helper.runAtTickTime(245, () -> {
+        helper.runAtTickTime(465, () -> {
             var tower = (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pos.west().below());
             tower.getControllerBE().getTankInventory().fill(new net.neoforged.neoforge.fluids.FluidStack(water, 512), execute);
         });
-        helper.runAtTickTime(365, () -> {
+        helper.runAtTickTime(585, () -> {
             try {
                 var ability = net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
                 System.out.println("CREATE_PORTS lower=" + level.getBlockState(pos.below()) + " upper=" + level.getBlockState(pos.above())
-                        + " delta=" + (data.getProgress(transferred) - 321));
+                        + " delta=" + (data.getProgress(transferred) - 325));
                 var lower = level.getCapability(ability, pos.west().below(), Direction.EAST);
                 var upper = level.getCapability(ability, pos.west().above(), Direction.EAST);
                 helper.assertTrue(lower != null && lower == upper && lower.getFluidInTank(0).getAmount() == 512,
@@ -393,8 +435,8 @@ public final class MillstoneGameTest {
                     var flow = transport.getFlow(Direction.WEST);
                     helper.assertTrue(flow != null && flow.complete && !flow.fluid.isEmpty(), "Incomplete loop at " + pipe + " " + level.getBlockState(pipe) + " flow=" + flow);
                 }
-                System.out.println("CREATE_LOOP ports=2 shared=1 stored=512 extra=" + (data.getProgress(transferred) - 321));
-                helper.assertTrue(data.getProgress(transferred) == 321, "Multiport tank return credited");
+                System.out.println("CREATE_LOOP ports=2 shared=1 stored=512 extra=" + (data.getProgress(transferred) - 325));
+                helper.assertTrue(data.getProgress(transferred) == 325, "Multiport tank return credited");
             } finally {
                 bind(level.getServer(), data.getTeamId(), null);
                 transferred.deleteSelf();
