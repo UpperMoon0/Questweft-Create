@@ -58,9 +58,18 @@ public final class QuestweftCreate {
         network("utilization", "comparator", n -> Units.utilization(n.questweft$stress(), n.questweft$capacity()));
         shared("sources", "feather", k -> topology(k, true));
         shared("consumers", "iron_pickaxe", k -> topology(k, false));
+        shared("loaded_members", "chain", k -> {
+            var current = (KineticNetwork) networkIdentity(k);
+            return current == null ? -1 : current.members.keySet().stream().filter(QuestweftCreate::loaded).count();
+        });
         network("members", "chain", KineticSnapshot::questweft$size);
 
         kinetic("moving_blocks", "stick", QuestweftCreate::movingBlocks);
+        kinetic("moving_actors", "piston", t -> {
+            if (!(t instanceof MechanicalBearingBlockEntity bearing)) return -1;
+            if (movingBlocks(t) == 0) return 0;
+            return bearing.getMovedContraption().getContraption().getActors().size();
+        });
         kinetic("bearing", "stick", t -> t instanceof MechanicalBearingBlockEntity ? (movingBlocks(t) > 0 ? 1 : 0) : -1);
         kinetic("windmill", "white_wool", t -> t instanceof WindmillBearingBlockEntity
                 ? (movingBlocks(t) > 0 && t.getGeneratedSpeed() != 0 ? 1 : 0) : -1);
@@ -79,6 +88,8 @@ public final class QuestweftCreate {
             return Units.boiler(boiler.getMaxHeatLevelForBoilerSize(tank.getTotalTankSize()),
                 boiler.getMaxHeatLevelForWaterSupply(), boiler.activeHeat);
         });
+        task("boiler_water", "water_bucket", FluidTankBlockEntity.class, tank ->
+            !tank.isController() ? -1 : tank.boiler.attachedEngines == 0 ? 0 : Units.whole(tank.boiler.waterSupply));
         task("attached_engines", "coal", FluidTankBlockEntity.class, tank ->
             tank.isController() ? tank.boiler.attachedEngines : -1);
         task("docked_carriages", "minecart", StationBlockEntity.class, station -> {
@@ -96,6 +107,11 @@ public final class QuestweftCreate {
         });
         task("queued_batches", "leather", PackagerBlockEntity.class, packager ->
             packager.queuedExitingPackages.size());
+        task("flowing_faces", "bucket", SmartBlockEntity.class, block -> {
+            var pipes = block.getBehaviour(FluidTransportBehaviour.TYPE);
+            if (pipes == null || pipes.interfaces == null) return -1;
+            return pipes.interfaces.values().stream().filter(c -> c.hasFlow() && c.hasPressure()).count();
+        });
         task("pressurized_faces", "water_bucket", SmartBlockEntity.class, block -> {
             var pipes = block.getBehaviour(FluidTransportBehaviour.TYPE);
             if (pipes == null || pipes.interfaces == null) return -1;
@@ -105,6 +121,8 @@ public final class QuestweftCreate {
             }
             return count;
         });
+        task("active_panels", "paper", FactoryPanelBlockEntity.class, gauge ->
+            gauge.panels.values().stream().filter(p -> p.isActive() && !p.getFilter().isEmpty()).count());
         task("satisfied_panels", "paper", FactoryPanelBlockEntity.class, gauge ->
             gauge.panels.values().stream().filter(p -> p.isActive() && !p.waitingForNetwork &&
                 p.getAmount() > 0 && !p.getFilter().isEmpty() && p.satisfied).count());
@@ -118,8 +136,15 @@ public final class QuestweftCreate {
         task(id, icon, KineticBlockEntity.class, measure, QuestweftCreate::networkIdentity);
     }
 
+    private static boolean loaded(BlockEntity target) {
+        if (target.isRemoved() || !(target.getLevel() instanceof ServerLevel level)) return false;
+        var pos = target.getBlockPos();
+        return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null
+                && level.getBlockEntity(pos) == target;
+    }
+
     private static Object networkIdentity(BlockEntity entity) {
-        if (!(entity instanceof KineticBlockEntity member) || member.isRemoved()) return null;
+        if (!(entity instanceof KineticBlockEntity member) || !loaded(member)) return null;
         if (!member.hasNetwork() || member.networkDirty) return Metrics.absent(Failure.NETWORK);
         var networks = TorqueNetworks.questweft$networks().get(member.getLevel());
         if (networks == null) return Metrics.absent(Failure.NETWORK);
@@ -139,7 +164,7 @@ public final class QuestweftCreate {
     private static <T extends BlockEntity> void task(String id, String icon, Class<T> type,
             ToLongFunction<T> measure, Function<BlockEntity, Object> identity) {
         Metrics.register("questweft_create:" + id, "minecraft:item/" + icon, (target, filter) -> {
-            if (!type.isInstance(target) || target.isRemoved()) return -1;
+            if (!type.isInstance(target) || !loaded(target)) return -1;
             if (!filter.isBlank() && !filter.equals(BuiltInRegistries.BLOCK.getKey(
                     target.getBlockState().getBlock()).toString())) return -1;
             return measure.applyAsLong(type.cast(target));
@@ -159,7 +184,7 @@ public final class QuestweftCreate {
         KineticNetwork network = (KineticNetwork) networkIdentity(tile);
         if (network == null) return -1;
         var coefficients = sources ? network.sources : network.members;
-        return coefficients.values().stream().filter(value -> value > 0).count();
+        return coefficients.entrySet().stream().filter(entry -> entry.getValue() > 0 && loaded(entry.getKey())).count();
     }
 
     private static long localStress(KineticBlockEntity tile, boolean supply) {

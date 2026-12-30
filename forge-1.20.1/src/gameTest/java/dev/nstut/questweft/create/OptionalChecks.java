@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.fml.ModList;
 
 final class OptionalChecks {
-    private static Metrics.Probe probe(Quest quest, ResourceLocation key) {
+    static Metrics.Probe probe(Quest quest, ResourceLocation key) {
         try {
             var task = TaskTypes.TYPES.get(key).createTask(51919, quest);
             var field = task.getClass().getDeclaredField("probe");

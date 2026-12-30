@@ -1,7 +1,7 @@
 package dev.nstut.questweft.create.mixin;
 
 import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
-import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.create.FinishEvidence;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +18,7 @@ abstract class CraftCompletion {
     private void questweft$crafted(CallbackInfo ci, boolean client, boolean logic, ItemStack result) {
         MechanicalCrafterBlockEntity terminal = (MechanicalCrafterBlockEntity)(Object)this;
         if (!client && logic && !terminal.isVirtual() && !result.isEmpty())
-            Processing.record(terminal, "questweft_create:mechanical_crafting", new Object(), null,
+            FinishEvidence.committed(terminal, "questweft_create:mechanical_crafting", null,
                     ItemStack.EMPTY, result);
     }
 }

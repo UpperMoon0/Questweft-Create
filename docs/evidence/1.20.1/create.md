@@ -86,3 +86,41 @@ The [optional profile](optional.log.txt) passed both GameTests with both add-ons
 With the matching core that provides `EditorRules.noRecipe`, ten event types clear an obsolete recipe ID when loading a chapter or syncing a task. These events have no stable recipe identifier. Washing, blasting, smoking, haunting, draining, filling, package pickup and unpacking retain the observable item input. A pump has only a fluid and a mechanical crafter reports the finished grid result, so both also remove stale input items. Deployer operations retain their recipe and input. Output selectors and counts are preserved. Back up older chapters before saving changes.
 
 The [selector regression](filters.log.txt) passed 2/2 GameTests with both add-ons. All ten event types and the deployer control passed NBT and packet round trips. The actual pump moved and credited 500 mB despite obsolete recipe and item selectors. A stale washing recipe no longer blocked the guaranteed diamond. The regular build passed all 29 JUnit checks.
+
+## Forge workshop and power checks
+
+Use the same Forge and Create pins and the GameTest commands above. Install the two remapped development add-ons for the optional horse and tier checks. The [workshop](../../../forge-1.20.1/src/gameTest/java/dev/nstut/questweft/create/WorkshopChecks.java) and [power checks](../../../forge-1.20.1/src/gameTest/java/dev/nstut/questweft/create/PowerChecks.java) run inside `interruptedShaftProduction`. The isolated teams share the same disposable server.
+
+### Item quantities
+
+Mixing and compacting operations retain the recipe selector only. On chapter or wire load, the matching core clears stale input and output values for these two IDs, while retaining the recipe and target. Back up existing chapters before saving. For item-based goals use `mixing_output` or `compacting_output` on a basin retaining products. Use the full operation for fluid-only recipes or a basin with a side chute.
+
+The operation uses the unsuffixed name. Add `_output` to count the items described below instead. Both tasks see the same operation token. Bind the operating machine, not its support block or adjacent inventory.
+
+| Machine | Filter example | Quantity |
+| --- | --- | --- |
+| `crushing` | `create:crushing/gravel`, output `minecraft:sand` | First stored result. The separate core production objective can total all stored results, including random byproducts. |
+| `world_pressing`, `belt_pressing` | Gold ingot to `create:golden_sheet`, iron ingot to `create:iron_sheet` | Primary result of a completed press |
+| `deploying` | Select the produced item, such as a diamond in the GameTest recipe | Primary result. A returned container alone is excluded. |
+| `filling` | Empty bucket to `minecraft:water_bucket` | Filled items after spout commit |
+| `mechanical_crafting` | `minecraft:oak_planks` | Finished grid stack. The recipe ID and individual ingredients are unavailable at this hook. |
+| `compacting`, `mixing` | Flint to andesite, then andesite to alloy | First distinct net increase retained in basin output slots. Input matches the first consumed slot. The core production objective can count all retained products. |
+
+For basin operations, items ejected directly to an adjacent inventory have no measurable gain in the basin. Inputs with container remainders also suppress item counts. Use the operation with recipe alone for either case. A failed application credits nothing. Output quantities never come from an extra recipe roll.
+
+The spout and drain checks use placed block entities with a test transport handler and their own processing ticks. The press checks invoke Create’s world and belt handlers, including simulation. The mechanical crafter resumes a saved, assembled one-cell grid and runs recipe resolution and crafting ticks. This exercises the result commit, without a physical multi-crafter feed. The train assembles a carriage and uses an isolated graph with configured stations and postboxes. Building a player route through station UI remains a separate manual check.
+
+### Infrastructure
+
+`loaded_members` counts currently loaded members of one initialized kinetic network. Reading a stale tile fails after a replacement. `moving_actors` counts actors on a running, unstalled bearing contraption. `boiler_water` reads the boiler’s water supply when an engine is attached. `active_panels` requires an active panel with a filter. `satisfied_panels` additionally requires a positive target and an available network. `flowing_faces` counts interfaces showing both flow and pressure. This indicates a live flow state, while `pumped_fluid` measures accepted transfers in mB.
+
+## Powered basin regression and workshop results
+
+The [base server log](assembly9.log.txt) is from the disposable Forge profile without optional add-ons and uses a matching core with `EditorRules.recipeOnly`. The regular build and all 29 JUnit checks passed. The tested reobfuscated adapter has SHA-256 `69a2729c9feba8314fb66906ecf1f03c4cdd5e8f5cd21dd9e6b0bfc683205459`.
+
+* Set impossible item selectors to diamond and emerald, then load, save and reopen each linked, one-operation basin task. Both item fields clear in NBT and on the wire. The recipe and count survive. The test checks provider metadata for recipe, input and output support. This is a server-side check of the editor rules.
+* Supply two flint, one gravel and 99 mB lava. The press stays idle until 100 mB. It consumes the inputs and creates one andesite. Feed the actual result into the basin with one iron nugget, replace the press with a mixer and run at 16 then 128 RPM. Both the completed task flag and progress equal one for each machine. The wrong recipe, wrong ingredient and rival remain at zero.
+* Two powered crushing wheels convert 16 gravel in one operation. Compare all stored products with the core item total on each run. Random bonus flint changes the sum. The fixture separates crusher drops from the basin so the press cannot receive extra flint.
+* The burner heats a four-block tank stack supplying one engine. Water flows in at 20 mB per tick, the shaft reaches 64 RPM and removing the engine stops credited generation. One stock link supplies a panel with target eight iron and 16 in storage. Emptying the barrel clears satisfaction.
+* Removing a shaft splits a three-member network and rebuilding restores it. A separate motor and shaft run in a ticketed chunk 512 blocks away. Removing its ticket unloads the chunk. A stale probe cannot reload it and the reloaded shaft reads 16 RPM. A bearing carries one drill actor and disassembles before shaft replacement.
+* A scheduled train waits 40 ticks before departure. Two parcels contribute one and two loaves. A parcel for another destination stays aboard. Repeating the mail transfer after resetting progress cannot replay consumed parcels. The graph and ports are fixtures. This check does not cover player-placed track.

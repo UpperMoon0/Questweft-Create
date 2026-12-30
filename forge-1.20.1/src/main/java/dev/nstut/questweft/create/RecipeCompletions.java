@@ -1,5 +1,7 @@
 package dev.nstut.questweft.create;
 
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import net.minecraftforge.items.IItemHandler;
 import dev.nstut.questweft.api.EditorRules;
 import dev.nstut.questweft.api.Processing;
 import com.google.common.collect.MapMaker;
@@ -38,9 +40,21 @@ public final class RecipeCompletions {
         for (String id : java.util.List.of("washing", "blasting", "smoking", "haunting",
                 "draining", "filling", "package_pickup", "unpacking"))
             EditorRules.noRecipe("questweft_create:" + id, true);
+        // Basin operations include fluid-only recipes and outputs ejected to a side.
+        // Retained-item observations use separate quantity objectives.
+        EditorRules.recipeOnly(MIX);
+        EditorRules.recipeOnly(COMPACT);
         EditorRules.noRecipe("questweft_create:mechanical_crafting", false);
         EditorRules.noRecipe("questweft_create:pumped_fluid", false);
         Processing.registerFluid("questweft_create:pumped_fluid", "minecraft:item/water_bucket");
+        EditorRules.noRecipe("questweft_create:filling_output", true);
+        EditorRules.noRecipe("questweft_create:mechanical_crafting_output", false);
+        Processing.registerUnits("questweft_create:mechanical_crafting_output", "minecraft:item/stick");
+        Processing.registerUnits("questweft_create:filling_output", "minecraft:item/water_bucket");
+        Processing.registerUnits("questweft_create:crushing_output", "minecraft:item/flint");
+        Processing.registerUnits("questweft_create:deploying_output", "minecraft:item/redstone");
+        Processing.registerUnits("questweft_create:belt_pressing_output", "minecraft:item/iron_ingot");
+        Processing.registerUnits("questweft_create:world_pressing_output", "minecraft:item/iron_nugget");
         Processing.registerUnits("questweft_create:cutting_output", "minecraft:item/iron_axe");
         Processing.registerUnits("questweft_create:assembly_output", "minecraft:item/clock_00");
         Processing.register("questweft_create:mechanical_crafting", "minecraft:item/stick");
@@ -53,6 +67,8 @@ public final class RecipeCompletions {
         Processing.registerUnits("questweft_create:milling_output", "minecraft:item/wheat");
         Processing.registerUnits("questweft_create:milling_extra", "minecraft:item/wheat_seeds");
         Processing.register(MILL, "minecraft:item/wheat");
+        Processing.registerUnits("questweft_create:mixing_output", "minecraft:item/bowl");
+        Processing.registerUnits("questweft_create:compacting_output", "minecraft:item/brick");
         Processing.register(MIX, "minecraft:item/bowl");
         Processing.register(COMPACT, "minecraft:item/brick");
         Processing.register(CRUSH, "minecraft:item/flint");
@@ -95,6 +111,57 @@ public final class RecipeCompletions {
             Processing.recordUnits(machine, "questweft_create:milling_output", operation, id, input, made.get(0));
         if (made.size() > 1)
             Processing.recordUnits(machine, "questweft_create:milling_extra", operation, id, input, made.get(1));
+    }
+
+    /** Compare net changes in the basin's own slots, excluding moved stacks and container returns.
+     * Outputs sent directly to other inventories have no observable retained quantity here. */
+    public static final class BasinSnapshot {
+        private final ItemStack[] inputs, outputs;
+
+        public BasinSnapshot(BasinBlockEntity basin) {
+            inputs = snapshot(basin.getInputInventory());
+            outputs = snapshot(basin.getOutputInventory());
+        }
+
+        private static ItemStack[] snapshot(IItemHandler inventory) {
+            var stacks = new ItemStack[inventory.getSlots()];
+            for (int i = 0; i < stacks.length; i++) stacks[i] = inventory.getStackInSlot(i).copy();
+            return stacks;
+        }
+
+        private static int quantity(ItemStack[] stacks, ItemStack type) {
+            int count = 0;
+            for (var stack : stacks)
+                if (ItemStack.isSameItemSameTags(type, stack)) count += stack.getCount();
+            return count;
+        }
+
+        public void record(BlockEntity operator, String task, Recipe<?> recipe, BasinBlockEntity basin) {
+            var id = registeredId(recipe);
+            if (id == null || operator.isRemoved() || basin.isRemoved()) return;
+            var left = snapshot(basin.getInputInventory());
+            var after = snapshot(basin.getOutputInventory());
+            var consumed = ItemStack.EMPTY;
+            boolean container = false;
+            for (var item : inputs) {
+                if (item.isEmpty() || quantity(left, item) >= quantity(inputs, item)) continue;
+                container |= item.hasCraftingRemainingItem();
+                if (consumed.isEmpty()) consumed = item.copyWithCount(1);
+            }
+            var made = new java.util.ArrayList<ItemStack>();
+            if (!container) for (var item : after) {
+                if (item.isEmpty() || made.stream().anyMatch(old -> ItemStack.isSameItemSameTags(old, item))) continue;
+                int gain = quantity(after, item) - quantity(outputs, item);
+                if (gain > 0) made.add(item.copyWithCount(gain));
+            }
+            var operation = new Object();
+            var first = made.isEmpty() ? ItemStack.EMPTY : made.get(0);
+            Processing.record(operator, task, operation, id, ItemStack.EMPTY, ItemStack.EMPTY);
+            if (!made.isEmpty()) {
+                Processing.recordUnits(operator, task + "_output", operation, id, consumed, first);
+                dev.nstut.questweft.api.ResourceEvents.producedBatch(operator, operation, id, consumed, made);
+            }
+        }
     }
 
     public static void complete(BlockEntity machine, String task, Recipe<?> recipe, ItemStack input) {

@@ -43,7 +43,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("questweft_create")
 @PrefixGameTestTemplate(false)
 public final class RailGameTest {
-    private static void bind(MinecraftServer server, UUID team, BlockEntity target) {
+    static void bind(MinecraftServer server, UUID team, BlockEntity target) {
         try {
             var type = Class.forName("dev.nstut.questweft.Bindings");
             var of = type.getDeclaredMethod("of", MinecraftServer.class);
@@ -83,9 +83,16 @@ public final class RailGameTest {
         var sender = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:deploying")).createTask(51930, quest);
         sender.readData(saved);
         for (var id : List.of("mechanical_crafting", "washing", "blasting", "smoking", "haunting",
-                "draining", "filling", "package_pickup", "unpacking", "pumped_fluid", "deploying")) {
+                "draining", "filling", "package_pickup", "unpacking", "pumped_fluid", "deploying",
+                "filling_output", "mechanical_crafting_output", "mixing", "compacting")) {
+            boolean recipeOnly = id.equals("mixing") || id.equals("compacting");
+            if (recipeOnly) {
+                var key = ResourceLocation.parse("questweft_create:" + id);
+                test.assertTrue(EditorRules.recipeSupported(key) && !EditorRules.inputSupported(key)
+                        && !EditorRules.outputSupported(key), "Impossible basin selectors for " + id);
+            }
             var target = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:" + id)).createTask(51931, quest);
-            var expectedInput = id.equals("mechanical_crafting") || id.equals("pumped_fluid") ? "" : "minecraft:iron_ingot";
+            var expectedInput = recipeOnly || id.startsWith("mechanical_crafting") || id.equals("pumped_fluid") ? "" : "minecraft:iron_ingot";
             for (boolean wire : new boolean[]{false, true}) {
                 if (wire) {
                     var packet = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
@@ -99,13 +106,13 @@ public final class RailGameTest {
                 } else target.readData(saved);
                 var data = new CompoundTag();
                 target.writeData(data);
-                test.assertTrue(data.getString("recipe").equals(id.equals("deploying") ? "example:old" : "")
+                test.assertTrue(data.getString("recipe").equals(recipeOnly || id.equals("deploying") ? "example:old" : "")
                         && data.getString("input").equals(expectedInput)
-                        && data.getString("output").equals("minecraft:diamond") && data.getLong("count") == 5,
+                        && data.getString("output").equals(recipeOnly ? "" : "minecraft:diamond") && data.getLong("count") == 5,
                         "Incorrect filters on " + id + " wire=" + wire);
             }
         }
-        System.out.println("Questweft 10 recipe-free selectors and deploying control passed NBT and wire");
+        System.out.println("Questweft 12 recipe-free selectors, mixing/compacting recipe only, deploying control passed NBT and wire");
     }
 
     private static PostboxBlockEntity postbox(GameTestHelper helper, BlockPos pos, String address, GlobalStation station) {
@@ -201,14 +208,16 @@ public final class RailGameTest {
             var parcel = PackageItem.containing(List.of(new ItemStack(Items.BREAD, 3)));
             PackageItem.addAddress(parcel, "questweft:bakery");
             destination.inventory.setStackInSlot(0, parcel.copy());
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 6; i++) {
                 var mail = switch (i) {
                     case 0 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD, 4)));
                     case 1 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD), new ItemStack(Items.PAPER)));
                     case 2 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD)));
+                    case 3 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD)));
+                    case 4 -> PackageItem.containing(List.of(new ItemStack(Items.BREAD, 2)));
                     default -> parcel.copy();
                 };
-                PackageItem.addAddress(mail, i == 2 ? "questweft:bak*" : "questweft:bakery");
+                PackageItem.addAddress(mail, i == 2 ? "questweft:bak*" : i == 5 ? "questweft:elsewhere" : "questweft:bakery");
                 source.inventory.setStackInSlot(i, mail);
             }
             origin.reserveFor(train);
@@ -222,12 +231,27 @@ public final class RailGameTest {
             entry.instruction = instruction;
             schedule.entries.add(entry);
             train.runtime.setSchedule(schedule, true);
+            train.runtime.paused = true;
+            for (int i = 0; i < 40; i++) train.tick(level);
+            helper.assertTrue(train.getCurrentStation() == origin && owner.getProgress(task) == 0,
+                    "Interrupted departure delivered a package");
+            train.runtime.paused = false;
             for (int i = 0; i < 500 && train.getCurrentStation() != target; i++) train.tick(level);
             helper.assertTrue(train.getCurrentStation() == target && rear.position > 9, "Scheduled train never reached bakery");
             helper.assertTrue(entity.isAlive() && carriage.anyAvailableEntity() == entity
                     && entity.getX() > initialX + 5, "Carriage entity did not travel with the train");
             System.out.println("Questweft assembled and moved a carriage entity with a blaze conductor");
             helper.assertTrue(owner.getProgress(task) == 3 && stranger.getProgress(task) == 0, "Incorrect team delivery");
+            var cargo = carriage.storage.getAllItems();
+            int undelivered = 0;
+            for (int i = 0; i < cargo.getSlots(); i++) {
+                var remaining = cargo.getStackInSlot(i);
+                if (remaining.isEmpty()) continue;
+                helper.assertTrue(PackageItem.isPackage(remaining)
+                        && "questweft:elsewhere".equals(PackageItem.getAddress(remaining)), "Unexpected freight");
+                undelivered++;
+            }
+            helper.assertTrue(undelivered == 1, "Wrong destination delivered");
             var mirror = target.connectedPorts.get(destination.getBlockPos()).offlineBuffer;
             for (int i = 0; i <= 4; i++) {
                 var actual = destination.inventory.getStackInSlot(i);
@@ -238,7 +262,7 @@ public final class RailGameTest {
             owner.setProgress(task, 0);
             target.runMailTransfer();
             helper.assertTrue(owner.getProgress(task) == 0, "Consumed parcel was credited again");
-            System.out.println("Questweft scheduled train delivered three bread and preserved ineligible parcels");
+            System.out.println("Questweft scheduled train paused 40 ticks, delivered 1+2 bread, kept wrong destination aboard and preserved ineligible parcels");
         } finally {
             entity.discard();
             bind(level.getServer(), owner.getTeamId(), null);
@@ -250,12 +274,13 @@ public final class RailGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 510)
+    @GameTest(template = "empty", timeoutTicks = 660)
     public static void interruptedShaftProduction(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
         var owner = file.getOrCreateTeamData(UUID.randomUUID());
         var stranger = file.getOrCreateTeamData(UUID.randomUUID());
+        var workshop = new WorkshopChecks(helper);
         var chapter = new Chapter(51902, file, file.getDefaultChapterGroup());
         chapter.onCreated();
         var quest = new Quest(51901, chapter);
@@ -282,6 +307,7 @@ public final class RailGameTest {
         helper.assertTrue(!dependent.areDependenciesComplete(owner), "Dependent task started unlocked");
         OptionalChecks.install(helper, quest);
         staleFilters(helper, quest);
+        var diamonds = operation(quest, 51929, "deploying_output", "minecraft:diamond", "");
         var deployed = operation(quest, 51925, "deploying", "", "");
         var washed = operation(quest, 51926, "washing", "", "example:old_fan");
         var deployBucket = operation(quest, 51927, "deploying", "minecraft:bucket", "");
@@ -298,7 +324,7 @@ public final class RailGameTest {
         helper.runAtTickTime(35, () -> {
             for (int expected = 0; expected < 2; expected++) {
                 RemainderChecks.run(helper, deployer, fan, expected == 1);
-                helper.assertTrue(owner.getProgress(deployed) == expected && owner.getProgress(washed) == expected
+                helper.assertTrue(owner.getProgress(diamonds) == expected && owner.getProgress(deployed) == expected && owner.getProgress(washed) == expected
                         && owner.getProgress(deployBucket) == 0 && owner.getProgress(fanBucket) == 0
                         && stranger.getProgress(deployed) == 0 && stranger.getProgress(washed) == 0,
                         "Incorrect deploy/fan progress " + owner.getProgress(deployed) + "/" + owner.getProgress(washed));
@@ -318,6 +344,10 @@ public final class RailGameTest {
         var saw = (com.simibubi.create.content.kinetics.saw.SawBlockEntity) level.getBlockEntity(machinePos);
         var motor = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(motorPos);
         bind(level.getServer(), owner.getTeamId(), saw);
+        var original = level.getBlockEntity(shaftPos);
+        var topology = OptionalChecks.probe(quest, ResourceLocation.parse("questweft_create:loaded_members"));
+        var rpm = OptionalChecks.probe(quest, ResourceLocation.parse("questweft_create:rpm"));
+        var generator = OptionalChecks.probe(quest, ResourceLocation.parse("questweft_create:generator_rpm"));
         var millPos = motorPos.north();
         level.setBlock(millPos.below(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
                 .setValue(BlockStateProperties.FACING, Direction.UP), 3);
@@ -385,6 +415,10 @@ public final class RailGameTest {
         var from = (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pumpPos.west());
         var to = (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pumpPos.east());
         bind(level.getServer(), owner.getTeamId(), pump);
+        var flow = OptionalChecks.probe(quest, ResourceLocation.parse("questweft_create:flowing_faces"));
+        long[] faces = {0};
+        for (int tick = 11; tick < 140; tick++)
+            helper.runAtTickTime(tick, () -> faces[0] = Math.max(faces[0], flow.read(pump, "")));
         helper.runAtTickTime(10, () -> {
             var fluid = new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500);
             from.getTankInventory().fill(fluid, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
@@ -398,16 +432,24 @@ public final class RailGameTest {
         });
         helper.runAtTickTime(30, () -> {
             helper.assertTrue(saw.inventory.remainingTime > 160 && saw.inventory.remainingTime < 200, "Saw timer did not advance");
+            helper.assertTrue(topology.read(motor, "") == 3 && topology.read(saw, "") == 3
+                    && generator.read(motor, "") == 16 && generator.read(saw, "") == 0, "Connected topology");
             level.removeBlock(shaftPos, false);
         });
         float[] paused = new float[1];
         helper.runAtTickTime(40, () -> paused[0] = saw.inventory.remainingTime);
         helper.runAtTickTime(60, () -> {
+            helper.assertTrue(topology.read(motor, "") == 1 && topology.read(saw, "") < 0
+                    && rpm.read(original, "") < 0, "Detached members retained");
             helper.assertTrue(saw.getSpeed() == 0 && saw.inventory.remainingTime == paused[0], "Unpowered saw ran");
             helper.assertTrue(owner.getProgress(cutting) == 0 && !saw.inventory.appliedRecipe, "Paused operation got credit");
             level.setBlock(shaftPos, shaft, 3);
         });
         helper.runAtTickTime(100, () -> {
+            helper.assertTrue(topology.read(motor, "") == 3 && topology.read(saw, "") == 3
+                    && rpm.read(original, "") < 0 && rpm.read(level.getBlockEntity(shaftPos), "") == 16,
+                    "Stale or duplicated shaft after merge");
+            System.out.println("Questweft motor topology 3/1/3, stale shaft unavailable, new shaft 16 RPM");
             helper.assertTrue(saw.getSpeed() == 16 && saw.inventory.remainingTime < paused[0], "Disconnected shaft after rebuild");
             helper.assertTrue(owner.getProgress(cutting) == 0, "Early sawing credit");
         });
@@ -433,6 +475,8 @@ public final class RailGameTest {
             helper.assertTrue(amount == 500 && from.getTankInventory().getFluidAmount() == 0
                     && owner.getProgress(water) == amount && stranger.getProgress(water) == 0 && owner.getProgress(lava) == 0,
                     "Pumped " + amount + " credited " + owner.getProgress(water));
+            workshop.power.verify(faces[0] > 0 && faces[0] <= 2, "Direct pump reported no flow");
+            System.out.println("Questweft peak flowing faces=" + faces[0]);
             System.out.println("Questweft pump 500 mB water and saw 6 shaft units, zero wrong resource or rival progress");
         });
         helper.runAtTickTime(275, () -> motor.generatedSpeed.setValue(-128));
@@ -487,11 +531,14 @@ public final class RailGameTest {
                 coreLocked.deleteSelf();
                 locked.deleteSelf();
                 dependent.deleteSelf();
-                for (var task : List.of(cutting, shafts, wrong, water, lava, milled, flour, seeds, returns, missed, coreMilk, coreWheat, coreSeeds, deployed, washed, deployBucket, fanBucket)) task.deleteSelf();
+                for (var task : List.of(cutting, shafts, wrong, water, lava, milled, flour, seeds, returns, missed, coreMilk, coreWheat, coreSeeds, diamonds, deployed, washed, deployBucket, fanBucket)) task.deleteSelf();
                 quest.deleteSelf();
                 chapter.deleteSelf();
                 file.refreshIDMap();
             }
+        });
+        helper.runAtTickTime(565, () -> {
+            workshop.finish();
             helper.succeed();
         });
     }

@@ -40,8 +40,8 @@ public final class FinishEvidence {
             Processing.record(source, "questweft_create:sequenced_assembly", operation, parent, input, result);
             Processing.recordUnits(source, "questweft_create:assembly_output", operation, parent, input, result);
         }
-        if (machineTask.equals("questweft_create:cutting"))
-            Processing.recordUnits(source, "questweft_create:cutting_output", operation, recipe, input, result);
+        if (!result.isEmpty())
+            Processing.recordUnits(source, machineTask + "_output", operation, recipe, input, result);
         Processing.record(source, machineTask, operation, recipe, input, result);
         if (source instanceof com.simibubi.create.content.kinetics.saw.SawBlockEntity saw)
             products(source, operation, recipe, input, saw.inventory);

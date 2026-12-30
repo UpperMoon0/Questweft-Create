@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import dev.nstut.questweft.create.FinishEvidence;
-import dev.nstut.questweft.api.Processing;
 import dev.nstut.questweft.create.RecipeCompletions;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import java.util.List;
@@ -36,7 +35,7 @@ abstract class PressCompletion {
         var machine = (MechanicalPressBlockEntity) (Object) this;
         // Empty rolls discard the entity, whose old stack would otherwise appear to be a result.
         ItemStack result = item.isRemoved() || input.get().hasCraftingRemainingItem() ? ItemStack.EMPTY : created;
-        Processing.record(machine, RecipeCompletions.PRESS, new Object(), recipe.get().getId(), input.get(), result);
+        FinishEvidence.committed(machine, RecipeCompletions.PRESS, recipe.get().getId(), input.get(), result);
     }
 
     @Inject(method = "tryProcessOnBelt", at = @At("TAIL"), require = 1, allow = 1)
