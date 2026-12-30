@@ -4,6 +4,7 @@
   "package": "dev.nstut.questweft.create.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "PumpDelivery",
     "KineticSnapshot",
     "RailMail",
     "RailTravel",

@@ -43,6 +43,15 @@ class CommitPointsTest {
         return result;
     }
 
+    @Test void pumpFillsOnceAfterBothDrainPaths() throws IOException {
+        var method = read("fluids/FluidNetwork", "tick");
+        var calls = trace(method, "drain", "fill");
+        calls.removeIf("return"::equals);
+        assertEquals(List.of("drain", "drain", "fill"), calls);
+        assertTrue(method.localVariables.stream().anyMatch(v -> v.index == 8
+                && v.desc.equals("Lnet/minecraftforge/fluids/capability/IFluidHandler;")));
+    }
+
     @Test void millstoneExitsEarlyBeforeConsumption() throws IOException {
         var method = read("kinetics/millstone/MillstoneBlockEntity", "process");
         assertEquals(List.of("return", "shrink", "rollResults", "setChanged", "return"),

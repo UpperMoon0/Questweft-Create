@@ -16,13 +16,15 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import dev.nstut.questweft.create.FinishEvidence;
 
 @Mixin(value = AirCurrent.class, remap = false)
 abstract class FanCompletion {
     @Unique
     private void questweft$fan(FanProcessingType type, ItemStack input, ItemStack output) {
         AirCurrent air = (AirCurrent)(Object)this;
-        if (!(air.source instanceof EncasedFanBlockEntity) || output.isEmpty()) return;
+        if (!(air.source instanceof EncasedFanBlockEntity) || input.isEmpty() || output.isEmpty()
+                || FinishEvidence.returnedContainer(input, output)) return;
         String id;
         if (type == AllFanProcessingTypes.SPLASHING) id = "washing";
         else if (type == AllFanProcessingTypes.SMOKING) id = "smoking";
@@ -36,9 +38,9 @@ abstract class FanCompletion {
     @Redirect(method = "tickAffectedEntities", at = @At(value = "INVOKE",
             target = "Lcom/simibubi/create/content/kinetics/fan/processing/FanProcessing;applyProcessing(Lnet/minecraft/world/entity/item/ItemEntity;Lcom/simibubi/create/content/kinetics/fan/processing/FanProcessingType;)Z"), require = 1, allow = 1)
     private boolean questweft$ground(ItemEntity item, FanProcessingType type) {
-        ItemStack input = item.getItem();
+        ItemStack input = item.getItem().copy();
         boolean converted = FanProcessing.applyProcessing(item, type);
-        if (converted) questweft$fan(type, input, item.getItem());
+        if (converted && !item.isRemoved()) questweft$fan(type, input, item.getItem());
         return converted;
     }
 
@@ -48,10 +50,11 @@ abstract class FanCompletion {
     private void questweft$transport(TransportedItemStackHandlerBehaviour handler,
             Function<TransportedItemStack, TransportedResult> process) {
         handler.handleProcessingOnAllItems(item -> {
+            ItemStack input = item.stack.copy();
             TransportedResult converted = process.apply(item);
             if (!converted.doesNothing() && !converted.getOutputs().isEmpty()
-                    && !converted.didntChangeFrom(item.stack))
-                questweft$fan(item.processedBy, item.stack, converted.getOutputs().get(0).stack);
+                    && !converted.didntChangeFrom(input))
+                questweft$fan(item.processedBy, input, converted.getOutputs().get(0).stack);
             return converted;
         });
     }

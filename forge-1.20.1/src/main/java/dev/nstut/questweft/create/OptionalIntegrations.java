@@ -2,6 +2,7 @@ package dev.nstut.questweft.create;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.EditorRules;
 import java.util.Optional;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.fml.ModList;
@@ -17,6 +18,14 @@ final class OptionalIntegrations {
                     .getMethod("tierOf", BlockEntity.class);
                 var id = Class.forName("com.createtiers.api.TierRegistry")
                     .getMethod("getId", Class.forName("com.createtiers.api.Tier"));
+                var tiers = Class.forName("com.createtiers.api.TierRegistry").getMethod("getAllTierIds");
+                EditorRules.choices("questweft_create:tier_rpm", () -> {
+                    try {
+                        return ((java.util.Set<?>) tiers.invoke(null)).stream().map(Object::toString).toList();
+                    } catch (ReflectiveOperationException error) {
+                        return java.util.List.of();
+                    }
+                });
                 Metrics.register("questweft_create:tier_rpm", "minecraft:item/diamond", (target, filter) -> {
                     if (!(target instanceof KineticBlockEntity k) || k.isRemoved()
                             || !k.hasNetwork() || k.networkDirty || filter.isBlank()) return -1;

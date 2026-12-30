@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import dev.nstut.questweft.create.RecipeCompletions;
+import dev.nstut.questweft.create.FinishEvidence;
 import java.util.Optional;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
@@ -26,6 +27,7 @@ abstract class CrushingCompletion {
                                  @Local Optional<Recipe<?>> recipe) {
         if (recipe.isEmpty() || batch.get().isEmpty()) return;
         var machine = (CrushingWheelControllerBlockEntity) (Object) this;
-        RecipeCompletions.record(machine, RecipeCompletions.CRUSH, recipe.get().getId(), batch.get());
+        var primary = batch.get().hasCraftingRemainingItem() ? ItemStack.EMPTY : machine.inventory.getStackInSlot(1);
+        FinishEvidence.committed(machine, RecipeCompletions.CRUSH, recipe.get().getId(), batch.get(), primary);
     }
 }

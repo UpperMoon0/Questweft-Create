@@ -47,7 +47,7 @@ public final class RailGameTest {
         try {
             var type = Class.forName("dev.nstut.questweft.Bindings");
             var of = type.getDeclaredMethod("of", MinecraftServer.class);
-            var bind = type.getDeclaredMethod("bind", UUID.class, BlockEntity.class);
+            var bind = type.getDeclaredMethod(target == null ? "bind" : "add", UUID.class, BlockEntity.class);
             of.setAccessible(true);
             bind.setAccessible(true);
             if (!(boolean) bind.invoke(of.invoke(null, server), team, target) && target != null)
@@ -59,9 +59,10 @@ public final class RailGameTest {
 
     private static dev.ftb.mods.ftbquests.quest.task.Task operation(Quest quest, long id,
             String key, String output, String recipe) {
-        var task = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_create:" + key)).createTask(id, quest);
+        var task = TaskTypes.TYPES.get(ResourceLocation.parse(key.startsWith("questweft:") ? key : "questweft_create:" + key)).createTask(id, quest);
         var settings = new CompoundTag();
-        settings.putLong("count", 3);
+        settings.putLong("count", key.equals("pumped_fluid") ? 2000 : key.equals("cutting_output") ? 6 : key.startsWith("questweft:") ? 128 : key.startsWith("mill") ? 64 : 3);
+        settings.putString("scope", "LINKED");
         settings.putString("recipe", recipe);
         settings.putString("output", output);
         task.readData(settings);
@@ -211,7 +212,7 @@ public final class RailGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 330)
+    @GameTest(template = "empty", timeoutTicks = 510)
     public static void interruptedShaftProduction(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -221,8 +222,50 @@ public final class RailGameTest {
         chapter.onCreated();
         var quest = new Quest(51901, chapter);
         quest.onCreated();
+        var flour = operation(quest, 51909, "milling_output", "create:wheat_flour", "create:milling/wheat");
+        var seeds = operation(quest, 51910, "milling_extra", "minecraft:wheat_seeds", "create:milling/wheat");
+        var milled = operation(quest, 51911, "milling", "", "create:milling/wheat");
+        var returns = operation(quest, 51912, "milling_output", "minecraft:bucket", "");
+        var missed = operation(quest, 51913, "milling_output", "", "questweft_create:failed_milk_roll");
+        var shafts = operation(quest, 51905, "cutting_output", "create:shaft", "create:cutting/andesite_alloy");
+        var wrong = operation(quest, 51906, "cutting_output", "minecraft:stick", "");
+        var water = operation(quest, 51907, "pumped_fluid", "minecraft:water", "");
+        var lava = operation(quest, 51908, "pumped_fluid", "minecraft:lava", "");
         var cutting = operation(quest, 51904, "cutting", "create:shaft", "create:cutting/andesite_alloy");
+        var coreMilk = operation(quest, 51921, "questweft:item_production", "", "questweft_create:failed_milk_roll");
+        var coreWheat = operation(quest, 51922, "questweft:item_production", "", "create:milling/wheat");
+        var coreSeeds = operation(quest, 51923, "questweft:item_production", "minecraft:wheat_seeds", "create:milling/wheat");
+        var dependent = new Quest(51914, chapter);
+        dependent.onCreated();
+        dependent.addDependency(shafts);
+        var locked = operation(dependent, 51915, "cutting", "create:shaft", "");
+        var coreLocked = operation(dependent, 51924, "questweft:item_production", "create:shaft", "create:cutting/andesite_alloy");
         file.refreshIDMap();
+        helper.assertTrue(!dependent.areDependenciesComplete(owner), "Dependent task started unlocked");
+        OptionalChecks.install(helper, quest);
+        var deployed = operation(quest, 51925, "deploying", "", "");
+        var washed = operation(quest, 51926, "washing", "", "");
+        var deployBucket = operation(quest, 51927, "deploying", "minecraft:bucket", "");
+        var fanBucket = operation(quest, 51928, "washing", "minecraft:bucket", "");
+        file.refreshIDMap();
+        var deployPos = new BlockPos(0, 6, 1);
+        var fanPos = new BlockPos(2, 6, 1);
+        helper.setBlock(deployPos, AllBlocks.DEPLOYER.getDefaultState());
+        helper.setBlock(fanPos, AllBlocks.ENCASED_FAN.getDefaultState());
+        var deployer = (com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity) helper.getBlockEntity(deployPos);
+        var fan = (com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity) helper.getBlockEntity(fanPos);
+        bind(level.getServer(), owner.getTeamId(), deployer);
+        bind(level.getServer(), owner.getTeamId(), fan);
+        helper.runAtTickTime(35, () -> {
+            for (int expected = 0; expected < 2; expected++) {
+                RemainderChecks.run(helper, deployer, fan, expected == 1);
+                helper.assertTrue(owner.getProgress(deployed) == expected && owner.getProgress(washed) == expected
+                        && owner.getProgress(deployBucket) == 0 && owner.getProgress(fanBucket) == 0
+                        && stranger.getProgress(deployed) == 0 && stranger.getProgress(washed) == 0,
+                        "Incorrect deploy/fan progress " + owner.getProgress(deployed) + "/" + owner.getProgress(washed));
+                System.out.println("Questweft deployed and splashed container inputs, wildcard=" + expected + " bucket=0 rival=0");
+            }
+        });
         var motorPos = helper.absolutePos(new BlockPos(0, 1, 1));
         var shaftPos = motorPos.east();
         var machinePos = shaftPos.east();
@@ -236,7 +279,77 @@ public final class RailGameTest {
         var saw = (com.simibubi.create.content.kinetics.saw.SawBlockEntity) level.getBlockEntity(machinePos);
         var motor = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(motorPos);
         bind(level.getServer(), owner.getTeamId(), saw);
+        var millPos = motorPos.north();
+        level.setBlock(millPos.below(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.UP), 3);
+        level.setBlock(millPos, AllBlocks.MILLSTONE.getDefaultState(), 3);
+        var mill = (com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity) level.getBlockEntity(millPos);
+        var drive = (com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity) level.getBlockEntity(millPos.below());
+        bind(level.getServer(), owner.getTeamId(), mill);
+        helper.runAtTickTime(5, () -> {
+            drive.generatedSpeed.setValue(256);
+            mill.inputInv.setStackInSlot(0, new ItemStack(Items.BARRIER));
+        });
+        helper.runAtTickTime(25, () -> {
+            helper.assertTrue(mill.getSpeed() == 256 && owner.getProgress(milled) == 0, "Invalid recipe credited or mill stalled");
+            mill.inputInv.setStackInSlot(0, new ItemStack(Items.WHEAT, 16));
+            mill.outputInv.setStackInSlot(0, new ItemStack(Items.STONE, 64));
+        });
+        helper.runAtTickTime(60, () -> {
+            helper.assertTrue(mill.inputInv.getStackInSlot(0).getCount() == 16 && owner.getProgress(milled) == 0,
+                    "Blocked mill consumed or credited wheat");
+            mill.outputInv.setStackInSlot(0, ItemStack.EMPTY);
+        });
+        helper.runAtTickTime(130, () -> {
+            var before = owner.getProgress(milled);
+            helper.assertTrue(before > 0 && before < 16, "Reload must interrupt active milling");
+            var server = level.getServer();
+            var reload = server.reloadResources(server.getPackRepository().getSelectedIds());
+            server.managedBlock(reload::isDone);
+            reload.join();
+            helper.assertTrue(owner.getProgress(milled) == before, "Reload changed completed milling progress");
+            System.out.println("Questweft reloaded datapacks during milling after " + before + " wheat");
+        });
+        helper.runAtTickTime(285, () -> {
+            int meal = 0, seed = 0;
+            for (int i = 0; i < mill.outputInv.getSlots(); i++) {
+                var stack = mill.outputInv.getStackInSlot(i);
+                if (stack.is(AllItems.WHEAT_FLOUR.get())) meal += stack.getCount();
+                if (stack.is(Items.WHEAT_SEEDS)) seed += stack.getCount();
+            }
+            helper.assertTrue(meal >= 16 && owner.getProgress(milled) == 16 && owner.getProgress(flour) == meal
+                    && owner.getProgress(seeds) == seed && owner.getProgress(coreSeeds) == seed
+                    && owner.getProgress(coreWheat) == meal + seed && stranger.getProgress(coreWheat) == 0 && stranger.getProgress(milled) == 0
+                    && stranger.getProgress(flour) == 0 && stranger.getProgress(seeds) == 0,
+                    "Incorrect wheat credits " + owner.getProgress(milled) + "/" + owner.getProgress(flour) + "/" + owner.getProgress(seeds));
+            for (int i = 0; i < mill.outputInv.getSlots(); i++) mill.outputInv.setStackInSlot(i, ItemStack.EMPTY);
+            mill.inputInv.setStackInSlot(0, new ItemStack(Items.MILK_BUCKET));
+            System.out.println("Questweft blocked mill and 16 wheat -> " + meal + " flour, " + seed + " seeds, rival 0");
+        });
+        helper.runAtTickTime(310, () -> {
+            helper.assertTrue(mill.inputInv.getStackInSlot(0).isEmpty() && mill.outputInv.getStackInSlot(0).is(Items.BUCKET),
+                    "Failed roll did not return the milk bucket");
+            helper.assertTrue(owner.getProgress(returns) == 0 && owner.getProgress(missed) == 0 && owner.getProgress(coreMilk) == 0,
+                    "Container remainder counted as production");
+            System.out.println("Questweft failed milk roll returned one bucket, filtered and unfiltered production 0");
+        });
+        var pumpPos = shaftPos.above(3);
+        level.setBlock(pumpPos.below().west(), AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        level.setBlock(pumpPos.below(), AllBlocks.COGWHEEL.getDefaultState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
+        level.setBlock(pumpPos.west(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        level.setBlock(pumpPos.east(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        level.setBlock(pumpPos, AllBlocks.MECHANICAL_PUMP.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+        var pump = (com.simibubi.create.content.fluids.pump.PumpBlockEntity) level.getBlockEntity(pumpPos);
+        var from = (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pumpPos.west());
+        var to = (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pumpPos.east());
+        bind(level.getServer(), owner.getTeamId(), pump);
         helper.runAtTickTime(10, () -> {
+            var fluid = new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500);
+            from.getTankInventory().fill(fluid, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(pump.getSpeed() != 0, "Disconnected pump");
             helper.assertTrue(saw.hasNetwork() && saw.getSpeed() == 16, "Disconnected or reversed saw");
             saw.getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour.TYPE)
                     .setFilter(new ItemStack(AllBlocks.SHAFT.get()));
@@ -264,16 +377,78 @@ public final class RailGameTest {
             helper.assertTrue(saw.inventory.appliedRecipe && saw.inventory.getStackInSlot(0).isEmpty()
                     && product.is(AllBlocks.SHAFT.get().asItem()) && product.getCount() == 6, "Missing six shafts");
             helper.assertTrue(owner.getProgress(cutting) == 1 && stranger.getProgress(cutting) == 0, "Incorrect saw attribution");
+            helper.assertTrue(owner.getProgress(shafts) == 6 && stranger.getProgress(shafts) == 0 && owner.getProgress(wrong) == 0,
+                    "Incorrect saw output units " + owner.getProgress(shafts));
+            helper.assertTrue(dependent.areDependenciesComplete(owner) && owner.getProgress(locked) == 0 && owner.getProgress(coreLocked) == 0,
+                    "Saw credited the dependent task on the same commit");
+            if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("config/ftbquests/quests/chapters/create_sawmill.snbt"))) {
+                var first = file.getTask(0x5C20010000000021L);
+                var second = file.getTask(0x5C20010000000022L);
+                helper.assertTrue(first != null && second != null && owner.getProgress(first) == 6
+                        && owner.getProgress(second) == 0 && stranger.getProgress(second) == 0,
+                        "Imported chapter progress mismatch at operation 1");
+                System.out.println("Questweft imported create_sawmill progress 6/0, rival 0");
+            }
+            System.out.println("Questweft saw unlocked dependent cutting task at 0 while existing cutting task reached 1");
+            int amount = to.getTankInventory().getFluidAmount();
+            helper.assertTrue(amount == 500 && from.getTankInventory().getFluidAmount() == 0
+                    && owner.getProgress(water) == amount && stranger.getProgress(water) == 0 && owner.getProgress(lava) == 0,
+                    "Pumped " + amount + " credited " + owner.getProgress(water));
+            System.out.println("Questweft pump 500 mB water and saw 6 shaft units, zero wrong resource or rival progress");
         });
-        helper.runAtTickTime(275, () -> motor.generatedSpeed.setValue(-32));
+        helper.runAtTickTime(275, () -> motor.generatedSpeed.setValue(-128));
         helper.runAtTickTime(290, () -> {
+            helper.assertTrue(saw.getSpeed() == -128 && saw.inventory.isEmpty(), "Reverse rotation or ejection failed");
+            helper.assertTrue(saw.inventory.insertItem(0, new ItemStack(AllItems.ANDESITE_ALLOY.get()), false).isEmpty(),
+                    "Saw rejected second alloy");
+        });
+        helper.runAtTickTime(420, () -> {
+            helper.assertTrue(owner.getProgress(locked) == 1 && owner.getProgress(cutting) == 2
+                    && owner.getProgress(coreLocked) == 6 && stranger.getProgress(coreLocked) == 0
+                    && stranger.getProgress(locked) == 0, "Second batch credits " + owner.getProgress(locked) + "/" + owner.getProgress(cutting) + " remaining " + saw.inventory.remainingTime);
+            if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("config/ftbquests/quests/chapters/create_sawmill.snbt"))) {
+                var first = file.getTask(0x5C20010000000021L);
+                var second = file.getTask(0x5C20010000000022L);
+                helper.assertTrue(first != null && second != null && owner.getProgress(first) == 6
+                        && owner.getProgress(second) == 1 && stranger.getProgress(second) == 0,
+                        "Imported chapter progress mismatch at operation 2");
+                System.out.println("Questweft imported create_sawmill progress 6/1, rival 0");
+            }
+            System.out.println("Questweft second saw batch advanced dependent to 1, existing to 2, rival 0");
+            level.removeBlock(motorPos, false);
+            level.setBlock(shaftPos, AllBlocks.MECHANICAL_PRESS.getDefaultState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3);
+            level.setBlock(motorPos, AllBlocks.HAND_CRANK.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.WEST), 3);
+        });
+        helper.runAtTickTime(430, () -> {
+            var crank = (com.simibubi.create.content.kinetics.crank.HandCrankBlockEntity) level.getBlockEntity(motorPos);
+            crank.turn(false);
+        });
+        helper.runAtTickTime(434, () -> {
+            helper.assertTrue(saw.isOverStressed() && saw.getSpeed() == 0, "Crank should stall under 12 SU/RPM");
+            var id = ResourceLocation.parse("questweft_create:consumers");
+            var network = dev.nstut.questweft.api.Metrics.identity(id, saw);
+            helper.assertTrue(network != null && network == dev.nstut.questweft.api.Metrics.identity(id, level.getBlockEntity(motorPos)),
+                    "Merged consumers were counted twice");
+            level.setBlock(shaftPos, shaft, 3);
+        });
+        helper.runAtTickTime(445, () -> {
+            var crank = (com.simibubi.create.content.kinetics.crank.HandCrankBlockEntity) level.getBlockEntity(motorPos);
+            crank.turn(false);
+        });
+        helper.runAtTickTime(449, () -> {
             try {
-                helper.assertTrue(saw.getSpeed() == -32 && saw.inventory.isEmpty(), "Reverse rotation or ejection failed");
-                helper.assertTrue(owner.getProgress(cutting) == 1 && stranger.getProgress(cutting) == 0, "Saw credited twice");
-                System.out.println("Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal, six shafts and one credit passed");
+                helper.assertTrue(!saw.isOverStressed() && saw.getSpeed() != 0, "Crank failed to recover after load reduction");
+                System.out.println("Questweft real hand crank stalled on press + saw and recovered on saw alone");
+                helper.assertTrue(owner.getProgress(cutting) == 2 && stranger.getProgress(cutting) == 0, "Saw overcredited");
+                System.out.println("Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal and two separate credits passed");
             } finally {
                 bind(level.getServer(), owner.getTeamId(), null);
-                cutting.deleteSelf();
+                coreLocked.deleteSelf();
+                locked.deleteSelf();
+                dependent.deleteSelf();
+                for (var task : List.of(cutting, shafts, wrong, water, lava, milled, flour, seeds, returns, missed, coreMilk, coreWheat, coreSeeds, deployed, washed, deployBucket, fanBucket)) task.deleteSelf();
                 quest.deleteSelf();
                 chapter.deleteSelf();
                 file.refreshIDMap();

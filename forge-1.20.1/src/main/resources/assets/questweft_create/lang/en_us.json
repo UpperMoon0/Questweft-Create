@@ -1,4 +1,11 @@
 {
+  "ftbquests.task.questweft_create.milling_output": "Millstone first stored product (items)",
+  "ftbquests.task.questweft_create.milling_extra": "Millstone second distinct stored product (items)",
+  "ftbquests.task.questweft_create.pumped_fluid": "Water or fluid pumped directly between tanks (mB)",
+  "ftbquests.task.questweft_create.cutting_output": "Mechanical Saw primary items produced",
+  "ftbquests.task.questweft_create.assembly_output": "Final sequenced assembly items produced",
+  "ftbquests.task.questweft_create.sources": "Loaded kinetic network sources",
+  "ftbquests.task.questweft_create.consumers": "Loaded kinetic network stress consumers",
   "questweft.metric.questweft_create.rpm.unit": " RPM",
   "questweft.metric.questweft_create.positive_rpm.unit": " RPM",
   "questweft.metric.questweft_create.negative_rpm.unit": " RPM",

@@ -56,6 +56,8 @@ public final class QuestweftCreate {
         network("spare_capacity", "gold_ingot", n -> Units.whole(Math.max(0,
             (double) n.questweft$capacity() - n.questweft$stress())));
         network("utilization", "comparator", n -> Units.utilization(n.questweft$stress(), n.questweft$capacity()));
+        shared("sources", "feather", k -> topology(k, true));
+        shared("consumers", "iron_pickaxe", k -> topology(k, false));
         network("members", "chain", KineticSnapshot::questweft$size);
 
         kinetic("moving_blocks", "stick", QuestweftCreate::movingBlocks);
@@ -153,6 +155,13 @@ public final class QuestweftCreate {
     }
 
     // Use the network's committed member coefficients without creating or recalculating a network.
+    private static long topology(KineticBlockEntity tile, boolean sources) {
+        KineticNetwork network = (KineticNetwork) networkIdentity(tile);
+        if (network == null) return -1;
+        var coefficients = sources ? network.sources : network.members;
+        return coefficients.values().stream().filter(value -> value > 0).count();
+    }
+
     private static long localStress(KineticBlockEntity tile, boolean supply) {
         KineticNetwork snapshot = (KineticNetwork) networkIdentity(tile);
         if (snapshot == null || supply && !snapshot.sources.containsKey(tile)) return -1;

@@ -1,7 +1,8 @@
 package dev.nstut.questweft.create;
 
 import dev.nstut.questweft.api.Processing;
-import java.util.IdentityHashMap;
+import com.google.common.collect.MapMaker;
+import java.util.Optional;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -26,9 +27,14 @@ public final class RecipeCompletions {
     public static final String FILL = "questweft_create:filling";
     public static final String UNPACK = "questweft_create:unpacking";
 
-    private static final Map<Recipe<?>, ResourceLocation> IDS = new IdentityHashMap<>();
+    // Machines can retain a registered recipe across datapack reloads. Guava weak keys
+    // compare by identity and retire each mapping when its last machine releases it.
+    private static final Map<Recipe<?>, Optional<ResourceLocation>> IDS = new MapMaker().weakKeys().makeMap();
 
     static void register() {
+        Processing.registerFluid("questweft_create:pumped_fluid", "minecraft:item/water_bucket");
+        Processing.registerUnits("questweft_create:cutting_output", "minecraft:item/iron_axe");
+        Processing.registerUnits("questweft_create:assembly_output", "minecraft:item/clock_00");
         Processing.register("questweft_create:mechanical_crafting", "minecraft:item/stick");
         Processing.register("questweft_create:sequenced_assembly", "minecraft:item/clock_00");
         Processing.register("questweft_create:washing", "minecraft:item/water_bucket");
@@ -36,6 +42,8 @@ public final class RecipeCompletions {
         Processing.register("questweft_create:smoking", "minecraft:item/coal");
         Processing.register("questweft_create:haunting", "minecraft:item/bone");
         Processing.register("questweft_create:cutting", "minecraft:item/iron_axe");
+        Processing.registerUnits("questweft_create:milling_output", "minecraft:item/wheat");
+        Processing.registerUnits("questweft_create:milling_extra", "minecraft:item/wheat_seeds");
         Processing.register(MILL, "minecraft:item/wheat");
         Processing.register(MIX, "minecraft:item/bowl");
         Processing.register(COMPACT, "minecraft:item/brick");
@@ -58,17 +66,32 @@ public final class RecipeCompletions {
     }
 
     private static void index(MinecraftServer server) {
-        IDS.clear();
-        for (var holder : server.getRecipeManager().getRecipes()) {
-            var value = holder;
-            // Duplicate value objects cannot identify which holder actually matched.
-            IDS.put(value, IDS.containsKey(value) ? null : holder.getId());
+        for (var recipe : server.getRecipeManager().getRecipes()) {
+            IDS.merge(recipe, Optional.of(recipe.getId()), (first, next) ->
+                    first.equals(next) ? first : Optional.empty());
         }
+    }
+
+    private static ResourceLocation registeredId(Recipe<?> recipe) {
+        return recipe == null ? null : IDS.getOrDefault(recipe, Optional.empty()).orElse(null);
+    }
+
+    public static void milled(BlockEntity machine, Recipe<?> recipe, ItemStack input, java.util.List<ItemStack> made) {
+        if (!(machine.getLevel() instanceof ServerLevel) || machine.isRemoved()) return;
+        var id = registeredId(recipe);
+        if (id == null) return;
+        var operation = new Object();
+        Processing.record(machine, MILL, operation, id, input, ItemStack.EMPTY);
+        dev.nstut.questweft.api.ResourceEvents.producedBatch(machine, operation, id, input, made);
+        if (!made.isEmpty())
+            Processing.recordUnits(machine, "questweft_create:milling_output", operation, id, input, made.get(0));
+        if (made.size() > 1)
+            Processing.recordUnits(machine, "questweft_create:milling_extra", operation, id, input, made.get(1));
     }
 
     public static void complete(BlockEntity machine, String task, Recipe<?> recipe, ItemStack input) {
         if (!(machine.getLevel() instanceof ServerLevel)) return;
-        ResourceLocation id = IDS.get(recipe);
+        ResourceLocation id = registeredId(recipe);
         if (id != null) record(machine, task, id, input);
     }
 
