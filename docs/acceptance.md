@@ -62,6 +62,8 @@ Questweft powered saw 200 tick recipe, shaft split, rebuild, reversal, six shaft
 - **Scheduled rail delivery** places the bogey, attachments, controls, barrel and blaze burner. Create assembles the contraption, detects the conductor and moves the carriage entity. The fixture supplies the initial station and an isolated track graph, then advances Create's train ticks within a bounded loop. It verifies delivery, the surviving entity, rejected parcels, manual deposits and team isolation. This does not cover player-laid rail, chunk transitions or real-time trip interruptions.
 - **Additional NeoForge checks** exercise a powered millstone, an unpacker, a full item drain retry, two pressing stages of a seeded sturdy sheet, a restored crafter grid, accelerated fan smoking and a lower-level postbox test with explicit docking.
 
+The [powered split and return tests at 8cc778c](../neoforge-1.21.1/docs/committed-output.md) credited two receivers accepting 1 mB each in a single drain. A goal unlocked by that drain received zero. Two ports sharing one tank handler circulated water without earning credit. The tank retained 512 mB.
+
 The [NeoForge run at 20704a7](../neoforge-1.21.1/docs/committed-output.md) passed 29 JVM tests and nine GameTests. The pump credited 321 mB including a partial fill. One saw operation credited six shafts, and a dependent task unlocked by that cut received zero. The failed deployer roll returned one bucket with zero product credit. The fixture used a controlled belt handler and programmatic team links.
 
 ## Remaining scope
