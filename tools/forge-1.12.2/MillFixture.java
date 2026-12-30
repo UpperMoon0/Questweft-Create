@@ -113,13 +113,42 @@ public final class MillFixture {
         return file.getData(team).getTaskData(file.getTask(TASK + index)).progress;
     }
 
-    @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
+    private static long rpm(TileEntityMillstone tile) throws Exception {
+        Task task = TaskType.createTask(ServerQuestFile.INSTANCE.getTask(TASK).quest, "questweft_create:rpm");
+        java.lang.reflect.Field field = MeasurementTask.class.getDeclaredField("probe");
+        field.setAccessible(true);
+        return ((dev.nstut.questweft.api.Metrics.Probe)field.get(task)).read(tile, "");
+    }
+
+    @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) throws Exception {
         if (finished || event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         WorldServer world = server.getWorld(0);
         if (machine == null) {
             world.getChunk(POS);
             setup(server, world);
+        }
+        if (ticks > 200) {
+            if (ticks == 211) {
+                check(!world.isBlockLoaded(POS,false) && rpm(machine)==-1 && !world.isBlockLoaded(POS,false), "unloaded");
+                System.out.println("PARITY unloaded rpm=-1 forced="+world.getPersistentChunks().size());
+                world.getChunk(POS);
+                TileEntityMillstone reloaded = (TileEntityMillstone)world.getTileEntity(POS);
+                check(reloaded!=machine && rpm(machine)==-1 && rpm(reloaded)>=0, "stale on reload");
+                world.setBlockToAir(POS.down());
+                world.setBlockToAir(POS);
+                world.setBlockState(POS, ModBlocks.MILLSTONE.getDefaultState());
+                machine = (TileEntityMillstone)world.getTileEntity(POS);
+                check(rpm(reloaded)==-1 && rpm(machine)==0,"replacement");
+                System.out.println("PARITY retired=-1 replacement=0");
+            }
+            if (++ticks > 240) {
+                check(rpm(machine)==0 && progress(TEAM,0)==2 && progress(RIVAL,0)==0, "stopped credit");
+                System.out.println("PARITY PASS");
+                finished=true;
+                server.initiateShutdown();
+            }
+            return;
         }
         if (ticks == 15) {
             check(Math.abs(machine.speed()) == 16 && progress(TEAM, 0) == 0, "blocked");
@@ -158,9 +187,8 @@ public final class MillFixture {
                     + " secondary=" + secondary + " operations=" + ops + " filtered=" + progress(TEAM, 1) + " units=" + progress(TEAM, 2) + chain);
         if (++ticks > 200) {
             check(ops == 2, "no output");
-            System.out.println("PARITY PASS");
-            finished = true;
-            server.initiateShutdown();
+            check(rpm(machine)==16,"active rpm");
+            world.getChunkProvider().queueUnload(world.getChunk(POS));
         }
     }
 }

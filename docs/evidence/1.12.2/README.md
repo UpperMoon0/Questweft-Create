@@ -29,3 +29,9 @@ The extended fixture adds a one-unit production prerequisite and a one-operation
 The fixed adapter shares one token between the batch of rolled outputs and the milling count. On tick 60 the first operation had produced four string, with zero progress on all three dependent tasks. At tick 80 the second operation brought open totals to two operations and seven units. The dependent tasks had one operation and three units each for the two production tasks. No further credit accrued through tick 200. Every tick also checked the nonmatching item filter and ten rival counters. All 13 JVM tests passed.
 
 The other Forge 1.12.2 Create hooks were checked in source. Saw cutting, depot fan washing or cooking and both press destinations each publish only one operation per committed callback. None emits a separate unit event for the same input. This audit did not exercise those machines in the world.
+
+## Millstone unload and replacement
+
+[Replacement run](replacement.txt) uses the same runner with core 169c856. After two physical operations and seven actual output units, the RPM probe read 16 on the live mill. The server queued the chunk for unloading. Ten ticks later the probe on the retired mill returned -1, the chunk remained absent and the persistent chunk count was zero. Explicitly loading the chunk created a new tile. The old object still returned -1. Removing the crank and replacing the mill at the same location gave -1 on the retired object and zero on the new stopped mill. After 30 ticks the owner's operation count was still two and rival progress was zero.
+
+Kinetic readings and cached topology requests now check chunk residency and exact tile identity before accessing the block or network. A stopped current mill is a valid zero. An unloaded or stale mill cannot satisfy an exact-zero goal. This test extends the earlier scope to unloaded and replaced millstones. It does not induce a stress overload.

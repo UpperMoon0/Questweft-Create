@@ -75,7 +75,14 @@ public final class Networks {
         });
     }
 
+    static boolean current(TileEntity tile) {
+        return tile != null && !tile.isInvalid() && tile.getWorld() != null
+                && tile.getWorld().isBlockLoaded(tile.getPos(), false)
+                && tile.getWorld().getTileEntity(tile.getPos()) == tile;
+    }
+
     static Snapshot request(TileEntity tile) {
+        if (!current(tile)) return null;
         return WATCHED.computeIfAbsent(tile, t -> new Watch()).request(tile.getWorld().getTotalWorldTime());
     }
 

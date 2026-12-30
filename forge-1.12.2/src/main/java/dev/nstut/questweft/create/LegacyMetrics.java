@@ -78,7 +78,7 @@ public final class LegacyMetrics {
     }
 
     private static boolean matches(TileEntity tile, String filter) {
-        return filter.isEmpty() || filter.equals(String.valueOf(tile.getBlockType().getRegistryName()));
+        return Networks.current(tile) && (filter.isEmpty() || filter.equals(String.valueOf(tile.getBlockType().getRegistryName())));
     }
 
     private static void network(RegistryEvent.Register<TaskType> event, String name,
