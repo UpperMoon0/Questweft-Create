@@ -32,7 +32,7 @@ The stable 1.12.2 backport exposes both local multipliers and live network total
 
 ## Transfer and yield on NeoForge 1.21.1
 
-Link the source-side pump or pipe. Choose `fluid_transfer`, set Output to `minecraft:water` and Count to 321. A destination accepting 13 mB leaves 308 mB to transfer. Simulations, rejected fills and returns directly to the source position add nothing. Circulating through other tanks can count the same water repeatedly.
+Link the source-side pump or pipe. Choose `fluid_transfer`, set Output to `minecraft:water` and Count to 321. A destination accepting 13 mB leaves 308 mB to transfer. Simulations, rejected fills and returns to the source position or the same fluid handler add nothing. Circulating through other tanks can count the same water repeatedly.
 
 For `milling`, `cutting` and `crushing`, use an output filter to check the first positive result slot. To require a specific yield, use the Core task `questweft:item_production` for units actually stored, including secondary drops. Open both tasks before starting to count the same work. A task unlocked by the first operation waits for more work. The [task fragments](../neoforge-1.21.1/examples/committed-output.snbt) include wheat seeds, which are random and may require more milling. See [container exclusions and test limits](../neoforge-1.21.1/docs/committed-output.md).
 
@@ -40,7 +40,9 @@ For `milling`, `cutting` and `crushing`, use an output filter to check the first
 
 Import the [three-quest chapter](evidence/1.16.5/README.md) for Create 0.3.2g. Place a pump between two tanks and link the pump. For longer lines link the first pipe touching the source. Set `fluid_throughput` to 1,200 and select water. Only accepted fills count, in mB. A full receiver stalls the task. Recirculation can count the same water again.
 
-Use `loaded_members` and `loaded_sources` for current kinetic network counts. Unloaded entries retained in the network's size are excluded. Use `flywheel` to check a turning, generating flywheel. The pump, mill and saw were exercised on a dedicated server. Engine operation, kinetic unloading and branched fluid lines still need live checks.
+Use `loaded_members` and `loaded_sources` for current kinetic network counts. Unloaded entries retained in the network's size are excluded. Use `flywheel` to check a turning, generating flywheel. The pump, mill and saw were exercised on a dedicated server. Engine operation and kinetic unloading still need live checks.
+
+Seal unused pipe faces on branched lines. In the [two-tank trial](evidence/1.16.5/README.md) the first 8 mB drain credited 4 mB per receiver. A quest unlocked by one fill got no credit for the other fill of the same drain. The same rule applies to split results from a millstone, saw or crushing wheels. Open parallel goals before starting the operation.
 
 ## Saw a stack
 
