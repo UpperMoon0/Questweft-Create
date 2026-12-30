@@ -23,7 +23,9 @@ public class PressTransformerTest {
                 if (call.name.equals("capture")) captures++;
                 if (call.name.equals("finish")) {
                     assertEquals(++finishes, captures);
-                    assertEquals(finishes == 3 ? Opcodes.ILOAD : Opcodes.ICONST_1, i.getPrevious().getOpcode());
+                    assertTrue(call.desc.endsWith(";ZZ)V"));
+                    assertEquals(finishes == 1 ? Opcodes.ICONST_1 : Opcodes.ICONST_0, i.getPrevious().getOpcode());
+                    assertEquals(finishes == 3 ? Opcodes.ILOAD : Opcodes.ICONST_1, i.getPrevious().getPrevious().getOpcode());
                 }
                 if (call.name.equals("playPressingSFX")) assertEquals(++effects, finishes);
             }

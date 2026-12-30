@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 public final class DriveTrial {
     static final BlockPos SHAFT = new BlockPos(6, 81, 5), ROTOR = new BlockPos(10, 81, 7);
     static final BlockPos PRESS = new BlockPos(5, 82, 9), GROUND = new BlockPos(5, 82, 12);
-    static final BlockPos FAN = new BlockPos(10, 81, 11);
+    static final BlockPos FAN = new BlockPos(10, 81, 11), WASH = new BlockPos(9, 81, 3);
     static final short OWNER = 41, OTHER = 42;
     static final int BASE = 0x778100;
     static final String KEY = "questweft_create:";
@@ -53,7 +53,7 @@ public final class DriveTrial {
         Quest q = new Quest(chapter);
         q.id = BASE + 100 + n;
         chapter.quests.add(q);
-        Task t = TaskType.createTask(q, KEY + type);
+        Task t = TaskType.createTask(q, type.contains(":") ? type : KEY + type);
         t.id = BASE + n;
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("scope", "LINKED");
@@ -113,6 +113,15 @@ public final class DriveTrial {
             task(i + 6, type, "minecraft:bedrock", "");
             task(i + 9, type, "", "");
         }
+        task(12, "questweft:item_production", in, out);
+        task(13, "questweft:item_production", "minecraft:iron_ore", "minecraft:iron_ingot");
+        task(14, "washing", "minecraft:stained_glass", "minecraft:glass");
+        task(15, "questweft:item_production", "minecraft:stained_glass", "minecraft:glass");
+        task(16, "questweft:item_production", "", "");
+        task(17, "questweft:item_production", "minecraft:bedrock", "");
+        task(18, "questweft:item_production", "minecraft:sand", "minecraft:gold_nugget");
+        task(19, "questweft:item_production", "minecraft:sand", "minecraft:deadbush");
+        task(20, "washing", "minecraft:sand", "");
         file.refreshIDMap();
         for (short team : new short[]{OWNER, OTHER}) {
             Universe u = Universe.get();
@@ -140,7 +149,15 @@ public final class DriveTrial {
         depot(FAN.east(2).down()).setStack(new ItemStack(Blocks.IRON_ORE, 3));
         depot(FAN.east(2).down()).setOutput(new ItemStack(Blocks.BEDROCK, 64));
         world.setBlockState(FAN.east(), Blocks.LAVA.getDefaultState());
-        for (BlockPos p : new BlockPos[]{PRESS, GROUND, FAN})
+        world.setBlockState(WASH, ModBlocks.FAN.getDefaultState().withProperty(BlockFan.FACING, EnumFacing.EAST));
+        motor(WASH);
+        for (BlockPos p : new BlockPos[]{WASH.east().north(), WASH.east().south(), WASH.east().down()})
+            world.setBlockState(p, Blocks.STONE.getDefaultState());
+        world.setBlockState(WASH.east(2).down(), ModBlocks.DEPOT.getDefaultState());
+        depot(WASH.east(2).down()).setStack(new ItemStack(Blocks.STAINED_GLASS, 2));
+        depot(WASH.east(2).down()).setOutput(new ItemStack(Blocks.BEDROCK, 64));
+        world.setBlockState(WASH.east(), Blocks.WATER.getDefaultState());
+        for (BlockPos p : new BlockPos[]{PRESS, GROUND, FAN, WASH})
             require(Bindings.of(server).bind(OWNER, world.getTileEntity(p), false), "bind " + p);
     }
 
@@ -178,9 +195,10 @@ public final class DriveTrial {
             world.setBlockToAir(SHAFT);
             click(ROTOR);
             require(pressed.getStack().getCount() == 1 && cooked.getStack().getCount() == 3, "buffered inputs");
-            for (int i = 0; i < 12; i++) require(credit(OWNER, i) == 0, "buffered progress " + i);
+            for (int i = 0; i < 21; i++) require(credit(OWNER, i) == 0, "buffered progress " + i);
             pressed.setOutput(ItemStack.EMPTY);
             cooked.setOutput(ItemStack.EMPTY);
+            depot(WASH.east(2).down()).setOutput(ItemStack.EMPTY);
             EntityItem drop = new EntityItem(world, GROUND.getX() + .5, GROUND.getY() - .95, GROUND.getZ() + .5, blank.copy());
             drop.motionX = drop.motionY = drop.motionZ = 0;
             require(world.spawnEntity(drop), "drop");
@@ -189,15 +207,41 @@ public final class DriveTrial {
             require(positive == 0 && negative == 0 && members == -1 && bearing == 0, "split");
             shaft(SHAFT);
         }
-        if (tick == 160) require(positive == 0 && negative == 64 && members == 4, "merged");
+        if (tick == 160) {
+            require(positive == 0 && negative == 64 && members == 4, "merged");
+            require(credit(OWNER, 12) == 2 && pressed.getOutput().getCount() == 1, "two new press stacks");
+            pressed.setStack(blank.copy());
+        }
         if (tick == 240) {
-            for (int i = 0; i < 12; ++i) {
+            TileEntityDepot washed = depot(WASH.east(2).down());
+            System.out.println("DRIVE washed=" + washed.getOutput() + " cooked=" + cooked.getOutput()
+                    + " pressed=" + pressed.getOutput());
+            require(pressed.getOutput().getCount() == 2 && washed.getOutput().getCount() == 2, "growth and wash");
+            int[] expected = {2, 1, 1, 0, 0, 0, 0, 0, 0, 2, 1, 1, 3, 3, 1, 2, 8, 0};
+            for (int i = 0; i < expected.length; ++i) {
                 long actual = credit(OWNER, i), rival = credit(OTHER, i);
                 System.out.println("DRIVE task=" + i + " owner=" + actual + " rival=" + rival);
-                require(actual == (i < 3 || i >= 9 ? 1 : 0) && rival == 0, "filter " + i);
+                require(actual == expected[i] && rival == 0, "filter " + i);
             }
             require(pressed.getStack().isEmpty() && pressed.getOutput().isItemEqual(plate), "press output");
             require(cooked.getStack().isEmpty() && cooked.getOutput().getCount() == 3, "fan output");
+            // RecipeInit uses two independent rolls for red sand. Observe both actual slots.
+            washed.setOutput(ItemStack.EMPTY);
+            washed.setOutput2(ItemStack.EMPTY);
+            washed.setStack(new ItemStack(Blocks.SAND, 32, 1));
+        }
+        if (tick == 480) {
+            TileEntityDepot washed = depot(WASH.east(2).down());
+            int gold = washed.getOutput().getCount(), bush = washed.getOutput2().getCount();
+            System.out.println("DRIVE random wash inputsLeft=" + washed.getStack().getCount()
+                    + " slots=" + washed.getOutput() + "," + washed.getOutput2()
+                    + " gold=" + credit(OWNER, 18) + " bush=" + credit(OWNER, 19)
+                    + " units=" + credit(OWNER, 16) + " operations=" + credit(OWNER, 20));
+            require(washed.getStack().isEmpty(), "red sand was not consumed");
+            require(credit(OWNER, 18) == gold && credit(OWNER, 19) == bush, "random outputs");
+            require(credit(OWNER, 16) == 8 + gold + bush, "random total");
+            require(credit(OWNER, 20) == (gold + bush > 0 ? 1 : 0), "random operation");
+            for (int i = 0; i < 21; ++i) require(credit(OTHER, i) == 0, "rival " + i);
             if (failures != 0) throw new AssertionError("DRIVE failures=" + failures);
             System.out.println("PARITY PASS drive");
             FMLCommonHandler.instance().getMinecraftServerInstance().initiateShutdown();
@@ -209,6 +253,7 @@ public final class DriveTrial {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         if (!server.isDedicatedServer() || server.isServerInOnlineMode()) return;
         if (++tick == 1) setup(server);
+        world.resetUpdateEntityTick(); // Keep vanilla ticking past 300 ticks with no real player online.
         inspect();
     }
 }

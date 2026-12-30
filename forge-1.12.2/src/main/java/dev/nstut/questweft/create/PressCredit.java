@@ -18,7 +18,7 @@ public final class PressCredit {
     public static void cut(TileEntity saw, ItemStack input, EntityItem result, boolean accepted) {
         if (accepted && !input.isEmpty() && saw.getWorld() != null && !saw.getWorld().isRemote
                 && !result.isDead && !result.getItem().isEmpty())
-            Processing.record(saw, LegacyMetrics.ID + ":cutting", new Object(), null, input, capture(result.getItem()));
+            credit(saw, ":cutting", input, result.getItem(), ItemStack.EMPTY);
     }
 
     public static int[] millCounts(TileEntity mill) {
@@ -51,18 +51,23 @@ public final class PressCredit {
     public static void fanned(TileEntity fan, int catalyst, TileEntityDepot depot, ItemStack input) {
         if (fan.getWorld() == null || fan.getWorld().isRemote || fan.getWorld() != depot.getWorld()
                 || catalyst < 0 || catalyst > 1 || input.isEmpty() || !depot.getStack().isEmpty()) return;
-        ItemStack output = depot.getOutput();
-        if (output.isEmpty()) output = depot.getOutput2();
-        if (!output.isEmpty()) Processing.record(fan, LegacyMetrics.ID + (catalyst == 0 ? ":washing" : ":cooking"),
-                new Object(), null, input, capture(output));
+        credit(fan, catalyst == 0 ? ":washing" : ":cooking", input, depot.getOutput(), depot.getOutput2());
     }
 
-    public static void finish(TileEntity press, ItemStack input, Object destination, boolean accepted) {
+    public static void finish(TileEntity press, ItemStack input, Object destination, boolean accepted, boolean grew) {
         if (!accepted || input.isEmpty() || press.getWorld() == null || press.getWorld().isRemote) return;
         boolean ground = destination instanceof EntityItem;
-        if (!ground && !(destination instanceof TileEntityDepot)) return;
+        if (ground ? ((EntityItem)destination).isDead : !(destination instanceof TileEntityDepot)) return;
         ItemStack output = ground ? ((EntityItem) destination).getItem() : ((TileEntityDepot) destination).getOutput();
-        if (!output.isEmpty()) Processing.record(press, LegacyMetrics.ID + (ground ? ":world_pressing" : ":depot_pressing"),
-                new Object(), null, input, capture(output));
+        // The first depot branch calls grow(1). The other two install a new stack.
+        credit(press, ground ? ":world_pressing" : ":depot_pressing", input,
+                grew ? capture(output) : output, ItemStack.EMPTY);
+    }
+
+    private static void credit(TileEntity machine, String type, ItemStack input, ItemStack first, ItemStack second) {
+        if (first.isEmpty() && second.isEmpty()) return;
+        Object operation = new Object();
+        ResourceEvents.producedBatch(machine, operation, null, input, first, second);
+        Processing.record(machine, LegacyMetrics.ID + type, operation, null, input, capture(first.isEmpty() ? second : first));
     }
 }

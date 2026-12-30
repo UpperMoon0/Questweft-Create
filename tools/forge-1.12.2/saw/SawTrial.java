@@ -36,7 +36,7 @@ public final class SawTrial {
     private static final BlockPos SAW = new BlockPos(9,81,9), LINE = new BlockPos(4,80,4);
     private static FakePlayer player;
     private static boolean cancel, interacting, finished;
-    private static int ticks, spawns;
+    private static int ticks, spawns, units;
     private static final short TEAM = 41, RIVAL = 42;
     private static final int TASK = 0x771003;
     private static Quest goal(Chapter chapter, int index, String type, int count, Quest prerequisite) {
@@ -69,6 +69,9 @@ public final class SawTrial {
         Quest first = goal(chapter, 0, "questweft_create:cutting", 1, null);
         goal(chapter, 1, "questweft_create:cutting", 100, first);
         goal(chapter, 2, "questweft_create:cutting", 100, null);
+        Quest produced = goal(chapter, 3, "questweft:item_production", 1, null);
+        goal(chapter, 4, "questweft_create:cutting", 100, produced);
+        goal(chapter, 5, "questweft:item_production", 100, null);
         file.refreshIDMap();
         for (short id : new short[]{TEAM, RIVAL}) {
             Universe u = Universe.get();
@@ -105,7 +108,7 @@ public final class SawTrial {
         if (!interacting || !(event.getEntity() instanceof EntityItem)) return;
         System.out.println("PARITY spawned=" + ((EntityItem)event.getEntity()).getItem() + " cancelled=" + cancel);
         if (cancel) event.setCanceled(true);
-        else spawns++;
+        else { spawns++; units += ((EntityItem)event.getEntity()).getItem().getCount(); }
     }
 
     private static void cut(WorldServer world, int held, int committed, boolean reject) {
@@ -118,11 +121,15 @@ public final class SawTrial {
         } finally { interacting = false; }
         System.out.println("PARITY saw tick=" + ticks + " rpm=" + saw.speed() + " held=" + player.getHeldItemMainhand().getCount()
                 + " accepted=" + spawns + " first=" + progress(TEAM, 0) + " dependent=" + progress(TEAM, 1)
-                + " open=" + progress(TEAM, 2) + " rival=" + progress(RIVAL, 2));
+                + " open=" + progress(TEAM, 2) + " rival=" + progress(RIVAL, 2)
+                + " spawnedUnits=" + units + " produced=" + progress(TEAM, 5)
+                + " gatedByUnits=" + progress(TEAM, 4));
         check(player.getHeldItemMainhand().getCount() == held && spawns == committed, "saw commit");
         check(progress(TEAM, 0) == Math.min(1, committed) && progress(TEAM, 1) == Math.max(0, committed - 1)
                 && progress(TEAM, 2) == committed, "credit");
-        for (int i = 0; i < 3; i++) check(progress(RIVAL, i) == 0, "rival");
+        check(progress(TEAM, 3) == Math.min(1, units) && progress(TEAM, 4) == Math.max(0, committed - 1)
+                && progress(TEAM, 5) == units, "production lock and units");
+        for (int i = 0; i < 6; i++) check(progress(RIVAL, i) == 0, "rival");
     }
 
     private static long metric(WorldServer world, String id) throws Exception {

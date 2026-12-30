@@ -50,8 +50,9 @@ public final class PressTransformer implements IClassTransformer, Opcodes {
                 // Depot is local 2, spawned entity is local 3 in the official release.
                 after.add(new VarInsnNode(ALOAD, ground ? 3 : 2));
                 after.add(ground ? new VarInsnNode(ILOAD, spawned) : new InsnNode(ICONST_1));
+                after.add(new InsnNode(shrinks == 1 ? ICONST_1 : ICONST_0));
                 after.add(new MethodInsnNode(INVOKESTATIC, HOOK, "finish",
-                        "(Lnet/minecraft/tileentity/TileEntity;L" + STACK + ";Ljava/lang/Object;Z)V", false));
+                        "(Lnet/minecraft/tileentity/TileEntity;L" + STACK + ";Ljava/lang/Object;ZZ)V", false));
                 method.instructions.insert(call, after);
             }
             if (shrinks != 3 || spawns != 1) return bytes;
