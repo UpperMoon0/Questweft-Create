@@ -29,9 +29,11 @@ abstract class FluidAcceptance {
             target = "Lnet/neoforged/neoforge/fluids/capability/IFluidHandler;fill(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/capability/IFluidHandler$FluidAction;)I"),
             require = 1, allow = 1)
     private int questweft$accept(IFluidHandler destination, FluidStack transfer, IFluidHandler.FluidAction action,
-            Operation<Integer> original, @Local Pair<BlockFace, FlowSource> pair) {
+            Operation<Integer> original, @Local Pair<BlockFace, FlowSource> pair,
+            @Local(ordinal = 0) IFluidHandler sourceCap) {
+        // Separate ports on a Create multiblock may expose one controller inventory.
         if (!action.execute() || !(world instanceof ServerLevel level) || transfer.isEmpty()
-                || start.getConnectedPos().equals(pair.getFirst().getConnectedPos()) || !level.hasChunkAt(start.getPos()))
+                || sourceCap == destination || start.getConnectedPos().equals(pair.getFirst().getConnectedPos()) || !level.hasChunkAt(start.getPos()))
             return original.call(destination, transfer, action);
         var inlet = level.getBlockEntity(start.getPos());
         var fluid = transfer.getFluid();

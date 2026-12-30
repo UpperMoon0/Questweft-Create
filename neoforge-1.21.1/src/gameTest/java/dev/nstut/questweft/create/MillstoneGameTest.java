@@ -201,10 +201,14 @@ public final class MillstoneGameTest {
 
     // Simulate the operator command without adding any public binding bypass to the core.
     private static void bind(MinecraftServer server, UUID team, BlockEntity target) {
+        bind(server, team, target, "bind");
+    }
+
+    private static void bind(MinecraftServer server, UUID team, BlockEntity target, String method) {
         try {
             var type = Class.forName("dev.nstut.questweft.Bindings");
             var of = type.getDeclaredMethod("of", MinecraftServer.class);
-            var bind = type.getDeclaredMethod("bind", UUID.class, BlockEntity.class);
+            var bind = type.getDeclaredMethod(method, UUID.class, BlockEntity.class);
             of.setAccessible(true);
             bind.setAccessible(true);
             if (!(boolean) bind.invoke(of.invoke(null, server), team, target) && target != null)
@@ -279,7 +283,7 @@ public final class MillstoneGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 260)
+    @GameTest(template = "empty", timeoutTicks = 390)
     public static void drainBucketAndRetryWhenFull(GameTestHelper helper) {
         var level = helper.getLevel();
         var file = ServerQuestFile.INSTANCE;
@@ -348,12 +352,49 @@ public final class MillstoneGameTest {
             sink.drain(308, execute);
         });
         helper.runAtTickTime(225, () -> {
+            helper.assertTrue(source.isEmpty() && sink.getFluidAmount() == sink.getCapacity()
+                    && data.getProgress(transferred) == 321 && data.getProgress(wrong) == 0
+                    && other.getProgress(transferred) == 0, "Incorrect flow balance or credit");
+            System.out.println("CREATE_PUMP rpm=" + pump.getSpeed() + " blocked=0 partial=13 total="
+                    + data.getProgress(transferred) + " lava=0 rival=0");
+
+            // Two distinct tank faces on a three-high multiblock share one fluid handler.
+            for (var old : List.of(motor, pos.above(), pos, pos.east(), pos.west())) level.removeBlock(old, false);
+            for (var tank : List.of(pos.west().below(), pos.west(), pos.west().above()))
+                level.setBlock(tank, AllBlocks.FLUID_TANK.getDefaultState(), 3);
+            level.setBlock(pos, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
+            level.setBlock(pos.east(), AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y), 3);
+            level.setBlock(pos.east().above(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.DOWN), 3);
+            var elbow = AllBlocks.FLUID_PIPE.getDefaultState()
+                    .setValue(BlockStateProperties.NORTH, false).setValue(BlockStateProperties.SOUTH, false)
+                    .setValue(BlockStateProperties.EAST, false).setValue(BlockStateProperties.WEST, true)
+                    .setValue(BlockStateProperties.UP, false).setValue(BlockStateProperties.DOWN, false);
+            level.setBlock(pos.above(), elbow.setValue(BlockStateProperties.DOWN, true), 3);
+            level.setBlock(pos.below(), elbow.setValue(BlockStateProperties.UP, true), 3);
+            bind(level.getServer(), data.getTeamId(), level.getBlockEntity(pos.above()));
+            bind(level.getServer(), data.getTeamId(), level.getBlockEntity(pos.below()), "add");
+        });
+        helper.runAtTickTime(245, () -> {
+            var tower = (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) level.getBlockEntity(pos.west().below());
+            tower.getControllerBE().getTankInventory().fill(new net.neoforged.neoforge.fluids.FluidStack(water, 512), execute);
+        });
+        helper.runAtTickTime(365, () -> {
             try {
-                helper.assertTrue(source.isEmpty() && sink.getFluidAmount() == sink.getCapacity()
-                        && data.getProgress(transferred) == 321 && data.getProgress(wrong) == 0
-                        && other.getProgress(transferred) == 0, "Incorrect flow balance or credit");
-                System.out.println("CREATE_PUMP rpm=" + pump.getSpeed() + " blocked=0 partial=13 total="
-                        + data.getProgress(transferred) + " lava=0 rival=0");
+                var ability = net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK;
+                System.out.println("CREATE_PORTS lower=" + level.getBlockState(pos.below()) + " upper=" + level.getBlockState(pos.above())
+                        + " delta=" + (data.getProgress(transferred) - 321));
+                var lower = level.getCapability(ability, pos.west().below(), Direction.EAST);
+                var upper = level.getCapability(ability, pos.west().above(), Direction.EAST);
+                helper.assertTrue(lower != null && lower == upper && lower.getFluidInTank(0).getAmount() == 512,
+                        "Tank mismatch lower=" + lower + " upper=" + upper + " lower stack=" + (lower == null ? "none" : lower.getFluidInTank(0)));
+                for (var pipe : List.of(pos.above(), pos.below())) {
+                    var transport = com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour.get(level, pipe,
+                            com.simibubi.create.content.fluids.FluidTransportBehaviour.TYPE);
+                    var flow = transport.getFlow(Direction.WEST);
+                    helper.assertTrue(flow != null && flow.complete && !flow.fluid.isEmpty(), "Incomplete loop at " + pipe + " " + level.getBlockState(pipe) + " flow=" + flow);
+                }
+                System.out.println("CREATE_LOOP ports=2 shared=1 stored=512 extra=" + (data.getProgress(transferred) - 321));
+                helper.assertTrue(data.getProgress(transferred) == 321, "Multiport tank return credited");
             } finally {
                 bind(level.getServer(), data.getTeamId(), null);
                 transferred.deleteSelf();
