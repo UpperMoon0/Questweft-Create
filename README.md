@@ -15,7 +15,7 @@ The main guide describes NeoForge 1.21.1. Use the matching loader build on both 
 
 - [Forge 1.12.2](forge-1.12.2/README.md)
 - [Forge 1.16.5](forge-1.16.5/README.md)
-- [Forge 1.20.1](forge-1.20.1/README.md)
+- [Forge 1.20.1](forge-1.20.1/README.md) · [Two-cut sawmill workshop and direct pumping](docs/tasks.md#workshop-on-forge-1201)
 
 On 1.12.2 and 1.16.5 craft the linker with iron, a compass and redstone. On newer targets use copper in place of iron. A team can use a primary link, several links or an area of loaded machines. Claim discovery uses FTB Utilities on 1.12.2 and FTB Chunks on later versions. The core item stock task can also read one online member or combine team inventories.
 

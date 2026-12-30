@@ -2,6 +2,8 @@
 
 ## 0.0.1 · Unreleased
 
+- Added seven [Forge 1.20.1 workshop tasks](docs/tasks.md#workshop-on-forge-1201) for mill, saw and assembly yields, direct pumping and kinetic network counts. Returned containers no longer earn product credit. Related counters share one operation so a newly unlocked goal waits for another batch.
+
 - Added [fluid transfers and stored product counts](neoforge-1.21.1/docs/committed-output.md) on NeoForge 1.21.1. Returned containers no longer earn deployer or fan product credit.
 
 - Added [Forge 1.16.5 workshop quests](docs/evidence/1.16.5/README.md), gross fluid throughput, loaded kinetic counts and generating flywheel checks.

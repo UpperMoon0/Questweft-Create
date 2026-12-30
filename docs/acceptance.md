@@ -43,6 +43,8 @@ QUESTWEFT_CREATE_16_OK saw interrupted, resumed, six shafts and one owner credit
 | [Forge 1.20.1](../forge-1.20.1/src/gameTest/java/dev/nstut/questweft/create/RailGameTest.java) | 47.4.21 | 6.0.8-289 | 2001.4.22 | 2/2 |
 | [NeoForge 1.21.1](../neoforge-1.21.1/src/gameTest/java/dev/nstut/questweft/create/MillstoneGameTest.java) | 21.1.240 | 6.0.10-280 | 2101.1.42 | 9/9 |
 
+Before launching Forge 1.20.1, [install the sawmill chapter in a fresh GameTest world](evidence/1.20.1/create.md#run-the-checks). The [regression runs](evidence/1.20.1/create.md#review-regressions) verified two separate saw batches, a mill recipe across a datapack reload, and no bucket credit on failed deployer and fan rolls. The direct pump moved 500 mB. The kinetic disconnect test kept the shaft area loaded. Chunk reloads and interrupted train travel still need gameplay checks.
+
 Run the following from the repository root. Use JDK 17 for Forge and JDK 21 for NeoForge.
 
 ```sh

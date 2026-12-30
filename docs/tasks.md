@@ -9,6 +9,8 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | windmill | — | ✓ | ✓ | ✓ |
 | flywheel | ✓ | ✓ | — | — |
 | press_motion, burner_ticks | ✓ | — | — | — |
+| sources, consumers, pumped_fluid | — | — | ✓ | — |
+| milling_output, milling_extra, cutting_output, assembly_output | — | — | ✓ | — |
 | fluid_transfer | — | — | — | ✓ |
 | loaded_members, loaded_sources, fluid_throughput | — | ✓ | — | — |
 | capacity, stress, spare_capacity, utilization, members, overstressed | ✓ | ✓ | ✓ | ✓ |
@@ -29,6 +31,16 @@ All identifiers have the prefix `questweft_create:`. The table lists registered 
 | package_pickup, unpacking | — | — | ✓ | ✓ |
 
 The stable 1.12.2 backport exposes both local multipliers and live network totals. Choose `overstressed` for the network flag. The fan supports depot washing and a combined furnace cooking mode. Create 0.3.2g predates steam boilers, train networks and package logistics. Localized labels may differ by version. For supported operating conditions, see the [main reference](../README.md) and the [1.12.2](../forge-1.12.2/README.md) and [1.16.5](../forge-1.16.5/README.md) guides.
+
+## Workshop on Forge 1.20.1
+
+Import the [two-cut sawmill chapter](evidence/1.20.1/create.md#import-the-workshop). Link an upward-facing saw and filter it to shafts. Send two andesite alloys through separately. The first cut puts six shafts in the primary result slot and completes `cutting_output`. The newly unlocked `cutting` task waits for the second batch. Saw inputs with container remainders are excluded from item credit.
+
+For `milling_output` and `milling_extra`, choose the first and second distinct products actually stored. Bonus rolls of the same item add to that item’s total. Missed rolls can change which product comes first. Returned containers earn nothing. Use Core’s `questweft:item_production` for the full accepted mill batch. For `assembly_output`, filter by the parent assembly recipe to count final products on supported completion paths.
+
+When moving a 1.16.5 `fluid_throughput` quest to this port, choose `pumped_fluid` and link a mechanical pump directly between two different Create tank controllers. Set Output to `minecraft:water` and Count to 500 for 500 mB accepted. Intervening pipes, simulated fills and shared inventories are excluded. Moving the same water again can advance the task.
+
+Use `sources` and `consumers` for loaded network entries with positive generation and stress coefficients respectively. An overloaded network can still show both counts. Check `turning` separately for motion.
 
 ## Transfer and yield on NeoForge 1.21.1
 

@@ -10,7 +10,9 @@ Bind the destination postbox for [railway freight](../README.md#railway-freight)
 
 Use the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) to select team links, dimension, area, radius or claims. Read the [task reference](../README.md) for units and supported operations.
 
-Use the staged Forge core binary. Then run the following from this directory.
+Try the [sawmill chapter](../docs/evidence/1.20.1/examples/chapters/create_sawmill.snbt) with the [workshop guide](../docs/tasks.md#workshop-on-forge-1201). Count six shafts, then complete a second cutting order on the same linked saw.
+
+For a local build use the staged Forge core binary. Before running GameTests, [prepare the fresh test world and copy the chapter](../docs/evidence/1.20.1/create.md#run-the-checks). Run these commands from this directory.
 
 ```sh
 ../gradlew build -PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1
@@ -19,4 +21,4 @@ Use the staged Forge core binary. Then run the following from this directory.
 
 Dedicated server and combined pack acceptance remain necessary before release.
 
-The combined development server verified a creative motor at exactly 16 RPM. Run the core GameTests with `-Pacceptance -PstoragePack -PallIntegrations` after publishing the matching adapters locally. Recipe attribution on this Forge build still needs in-game testing.
+The combined development server verified a creative motor at exactly 16 RPM. Run the core GameTests with `-Pacceptance -PstoragePack -PallIntegrations` after publishing the matching adapters locally. The [production checks](../docs/evidence/1.20.1/create.md#review-regressions) also covered mill recipe attribution across a datapack reload.
