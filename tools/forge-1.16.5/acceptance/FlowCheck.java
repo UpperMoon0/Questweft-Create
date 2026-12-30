@@ -35,8 +35,8 @@ import java.util.UUID;
 public final class FlowCheck {
     private static final BlockPos PUMP = new BlockPos(5, 100, 5), MILL = PUMP.east(5), SAW = MILL.south(4);
     private static final UUID A = id("WeftA"), B = id("WeftB");
-    private static final Task[] tasks = new Task[6];
-    private static int time, injected, drained, stopped, finished;
+    private static final Task[] tasks = new Task[8];
+    private static int time, injected, drained, stopped, finished, firstFlow;
     private static boolean done;
     private static UUID id(String s) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + s).getBytes(StandardCharsets.UTF_8));
@@ -48,7 +48,7 @@ public final class FlowCheck {
         Task t = tasks[i] = TaskType.createTask(quest, key);
         t.id = 0x761010L+i;
         CompoundNBT tag = new CompoundNBT();
-        tag.putLong("count", 10000);
+        tag.putLong("count", i == 6 ? 1 : 10000);
         tag.putString("scope", "LINKED");
         tag.putString("output", output);
         t.readData(tag);
@@ -69,13 +69,30 @@ public final class FlowCheck {
         q.onCreated();
         task(q, 0, "questweft_create:fluid_throughput", "minecraft:water");
         task(q, 1, "questweft_create:fluid_throughput", "minecraft:lava");
-        task(q, 2, "questweft_create:milling", "");
+        task(q, 2, "questweft_create:milling", "minecraft:gravel");
         task(q, 3, "questweft:item_production", "minecraft:gravel");
         task(q, 4, "questweft_create:cutting", "create:shaft");
         task(q, 5, "questweft:item_production", "create:shaft");
+        Quest gate = new Quest(ch);
+        gate.id = 0x761020;
+        gate.onCreated();
+        Quest locked = new Quest(ch);
+        locked.id = 0x761021;
+        locked.dependencies.add(gate);
+        locked.onCreated();
+        task(gate, 6, "questweft_create:fluid_throughput", "minecraft:water");
+        task(locked, 7, "questweft_create:fluid_throughput", "minecraft:water");
+        SplitCheck.build(w, ch, q);
         f.refreshIDMap();
         f.save();
-        w.setBlock(PUMP.above(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        // Seal the unused arms so an open pipe cannot also discharge into the world.
+        for (Direction dir : new Direction[]{Direction.UP, Direction.WEST, Direction.EAST})
+            w.setBlockAndUpdate(PUMP.above().relative(dir), net.minecraft.block.Blocks.STONE.defaultBlockState());
+        w.setBlock(PUMP.above().north(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        w.setBlock(PUMP.above().south(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
+        w.setBlock(PUMP.above(), AllBlocks.FLUID_PIPE.getDefaultState()
+                .setValue(BlockStateProperties.DOWN, true).setValue(BlockStateProperties.NORTH, true)
+                .setValue(BlockStateProperties.SOUTH, true), 3);
         w.setBlock(PUMP.below(), AllBlocks.FLUID_TANK.getDefaultState(), 3);
         w.setBlock(PUMP, AllBlocks.MECHANICAL_PUMP.getDefaultState().setValue(BlockStateProperties.FACING, Direction.DOWN), 3);
         w.setBlock(PUMP.east().below(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
@@ -100,17 +117,20 @@ public final class FlowCheck {
         TeamData owner = f.getData(A), rival = f.getData(B);
         if (time == 35) build(w, f);
         if (time < 75) return;
+        boolean split = SplitCheck.tick(w, time, owner, rival);
         PumpTileEntity p = (PumpTileEntity)w.getBlockEntity(PUMP);
         MillstoneTileEntity mill = (MillstoneTileEntity)w.getBlockEntity(MILL);
-        IFluidTank src = tank(w, PUMP.below()), dst = tank(w, PUMP.above());
+        IFluidTank src = tank(w, PUMP.below()), dst = tank(w, PUMP.above().north()), other = tank(w, PUMP.above().south());
         ResourceLocation key = new ResourceLocation("questweft_create:loaded_members");
         if (time == 75) {
+            System.out.println("Q16_PIPE " + w.getBlockState(PUMP.above()));
             System.out.println("Q16_START pump=" + p.getSpeed() + " mill=" + mill.getSpeed() + " frontPull=" + p.isPullingOnSide(true));
             check(p.getSpeed() < 0 && mill.getSpeed() > 0 && p.isPullingOnSide(true), "unexpected direction");
             check(Metrics.identity(key, p) != null && Metrics.identity(key, p) == Metrics.identity(key, w.getBlockEntity(PUMP.east())), "network");
             injected = src.fill(new FluidStack(Fluids.WATER, 1200), FluidAction.EXECUTE);
             check(injected == 1200, "source");
             dst.fill(new FluidStack(Fluids.WATER, dst.getCapacity()), FluidAction.EXECUTE);
+            other.fill(new FluidStack(Fluids.WATER, other.getCapacity()), FluidAction.EXECUTE);
             SawTileEntity saw = (SawTileEntity) w.getBlockEntity(SAW);
             saw.getBehaviour(FilteringBehaviour.TYPE).setFilter(new ItemStack(AllBlocks.SHAFT.get()));
             check(saw.inventory.insertItem(0, new ItemStack(AllItems.ANDESITE_ALLOY.get()), false).isEmpty(), "input");
@@ -122,10 +142,20 @@ public final class FlowCheck {
             check(credited == 0 && src.getFluidAmount() == injected, "full tank");
             if (time == 115) {
                 drained = dst.drain(dst.getCapacity(), FluidAction.EXECUTE).getAmount();
+                drained += other.drain(other.getCapacity(), FluidAction.EXECUTE).getAmount();
+                check(drained == 16000, "full receivers");
                 System.out.println("Q16_BLOCKED capacity=" + drained + " credit=" + credited);
             }
         } else {
-            int moved = dst.getFluidAmount();
+            int moved = dst.getFluidAmount() + other.getFluidAmount();
+            long dependent = owner.getProgress(tasks[7]);
+            if (moved > 0 && firstFlow == 0) {
+                check(dst.getFluidAmount() > 0 && other.getFluidAmount() > 0, "single sink");
+                firstFlow = moved;
+                System.out.println("Q16_FORK north=" + dst.getFluidAmount() + " south=" + other.getFluidAmount()
+                        + " open=" + credited + " prerequisite=" + owner.getProgress(tasks[6]) + " dependent=" + dependent);
+            }
+            check(owner.getProgress(tasks[6]) == Math.min(1, moved) && dependent == moved - firstFlow, "split flow credit");
             check(src.getFluidAmount() + moved == injected && credited == moved, "flow mismatch " + credited + "/" + moved);
             if (moved >= 100 && stopped == 0) {
                 w.removeBlock(PUMP.east(), false);
@@ -149,16 +179,17 @@ public final class FlowCheck {
                 System.out.println("Q16_SAW operations=" + owner.getProgress(tasks[4]) + " shafts=" + owner.getProgress(tasks[5]));
                 check(owner.getProgress(tasks[4]) == 1 && owner.getProgress(tasks[5]) == 6, "saw");
             }
-            if (time > 350 && gravel == 2 && moved == injected && ++finished > 20) {
+            if (split && time > 350 && gravel == 2 && moved == injected && ++finished > 20) {
                 check(p.getSpeed() < 0 && stopped > 0, "restart");
+                System.out.println("Q16_FLOW open=" + credited + " dependent=" + dependent + " rival=0");
                 System.out.println("Q16_PASS rpm=" + p.getSpeed() + " moved=" + moved + " credit=" + credited + " lava=0 milling=2 gravel=2 rival=0");
                 for (long id = 0x763110; id < 0x763115; id++) {
-                Task example = f.getTask(id);
-                check(example != null && owner.isCompleted(example) && !rival.isCompleted(example), "example " + id);
-                System.out.println("Q16_EXAMPLE " + example.getCodeString() + " " + example.getType().id
-                        + " progress=" + owner.getProgress(example) + "/" + example.getMaxProgress() + " rival=0");
-            }
-            done = true;
+                    Task example = f.getTask(id);
+                    check(example != null && owner.isCompleted(example) && !rival.isCompleted(example), "example " + id);
+                    System.out.println("Q16_EXAMPLE " + example.getCodeString() + " " + example.getType().id
+                            + " progress=" + owner.getProgress(example) + "/" + example.getMaxProgress() + " rival=0");
+                }
+                done = true;
                 server.halt(false);
             }
         }

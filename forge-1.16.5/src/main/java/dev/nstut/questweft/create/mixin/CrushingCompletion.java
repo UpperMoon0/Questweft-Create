@@ -28,7 +28,7 @@ abstract class CrushingCompletion {
             for (int slot = 1; slot < crusher.inventory.getSlots(); slot++) {
                 ItemStack retained = crusher.inventory.getStackInSlot(slot);
                 if (!retained.isEmpty()) dev.nstut.questweft.api.ResourceEvents.produced(
-                        crusher, slot == 1 ? batch : new Object(), recipe.get().getId(), questweft$batch, retained);
+                        crusher, Processing.part(batch), recipe.get().getId(), questweft$batch, retained);
             }
         }
         questweft$batch = null;

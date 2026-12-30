@@ -1,6 +1,7 @@
 package dev.nstut.questweft.create.mixin;
 
 import com.simibubi.create.content.contraptions.components.saw.SawTileEntity;
+import dev.nstut.questweft.api.Processing;
 import dev.nstut.questweft.create.FinishEvidence;
 import java.util.List;
 import net.minecraft.item.ItemStack;
@@ -32,13 +33,14 @@ abstract class SawCompletion {
         questweft$cut = null;
         SawTileEntity saw = (SawTileEntity)(Object)this;
         if (input != null && !input.isEmpty() && saw.inventory.getStackInSlot(0).isEmpty()) {
+            Object operation = new Object();
             FinishEvidence.committed(saw, "questweft_create:cutting", recipe.getId(), input,
-                    saw.inventory.getStackInSlot(1));
-            // FinishEvidence publishes slot 1 with the operation token.
+                    saw.inventory.getStackInSlot(1), operation);
+            // FinishEvidence already published the first part.
             for (int slot = 2; slot < saw.inventory.getSlots(); slot++) {
                 ItemStack retained = saw.inventory.getStackInSlot(slot);
                 if (!retained.isEmpty()) dev.nstut.questweft.api.ResourceEvents.produced(
-                        saw, new Object(), recipe.getId(), input, retained);
+                        saw, Processing.part(operation), recipe.getId(), input, retained);
             }
         }
     }

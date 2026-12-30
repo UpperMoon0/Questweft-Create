@@ -16,16 +16,19 @@ abstract class MillstoneCompletion {
     @Shadow private MillingRecipe lastRecipe;
     @Unique private ItemStack questweft$grain;
     @Unique private ItemStack questweft$primary;
+    @Unique private Object questweft$operation;
 
     @Inject(method = "process", at = @At("HEAD"), require = 1, allow = 1)
     private void questweft$capture(CallbackInfo ci) {
         questweft$primary = ItemStack.EMPTY;
+        questweft$operation = new Object();
         questweft$grain = ((MillstoneTileEntity)(Object)this).inputInv.getStackInSlot(0).copy();
     }
 
     @Inject(method = "process", at = @At(value = "RETURN", ordinal = 0), require = 1, allow = 1)
     private void questweft$release(CallbackInfo ci) {
         questweft$grain = null;
+        questweft$operation = null;
     }
 
     // Create discards the remainder. Credit only the units retained for each actual roll.
@@ -37,7 +40,7 @@ abstract class MillstoneCompletion {
         if (!simulate && lastRecipe != null && questweft$grain != null && !questweft$grain.isEmpty()) {
             offered.shrink(remainder.getCount());
             if (questweft$primary.isEmpty()) questweft$primary = offered;
-            else ResourceEvents.produced((MillstoneTileEntity)(Object)this, new Object(), lastRecipe.getId(),
+            else ResourceEvents.produced((MillstoneTileEntity)(Object)this, Processing.part(questweft$operation), lastRecipe.getId(),
                     questweft$grain, offered);
         }
         return remainder;
@@ -47,12 +50,13 @@ abstract class MillstoneCompletion {
     private void questweft$finish(CallbackInfo ci) {
         if (lastRecipe != null && !questweft$grain.isEmpty()) {
             MillstoneTileEntity mill = (MillstoneTileEntity)(Object)this;
-            Object operation = new Object();
+            Object operation = questweft$operation;
             Processing.record(mill, "questweft_create:milling", operation,
                     lastRecipe.getId(), questweft$grain, questweft$primary);
-            ResourceEvents.produced(mill, operation, lastRecipe.getId(), questweft$grain, questweft$primary);
+            ResourceEvents.produced(mill, Processing.part(operation), lastRecipe.getId(), questweft$grain, questweft$primary);
         }
         questweft$primary = ItemStack.EMPTY;
         questweft$grain = null;
+        questweft$operation = null;
     }
 }

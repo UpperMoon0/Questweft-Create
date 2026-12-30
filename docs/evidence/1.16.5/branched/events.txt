@@ -1,0 +1,23 @@
+[03:54:34] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:126]: Q16_PIPE Block{create:fluid_pipe}[down=true,east=false,north=true,south=true,up=true,waterlogged=false,west=false]
+[03:54:34] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:127]: Q16_START pump=-16.0 mill=16.0 frontPull=true
+[03:54:34] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.SplitCheck:tick:105]: Q16_SPLIT crushing operations=1 open=3 prerequisite=1 dependent=0 rival=0
+[03:54:36] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:147]: Q16_BLOCKED capacity=16000 credit=0
+[03:54:37] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.SplitCheck:tick:105]: Q16_SPLIT crushing operations=2 open=6 prerequisite=1 dependent=3 rival=0
+[03:54:38] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:155]: Q16_FORK north=4 south=4 open=8 prerequisite=1 dependent=0
+[03:54:39] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.SplitCheck:tick:105]: Q16_SPLIT cutting operations=1 open=3 prerequisite=1 dependent=0 rival=0
+[03:54:39] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.SplitCheck:tick:105]: Q16_SPLIT milling operations=1 open=3 prerequisite=1 dependent=0 rival=0
+[03:54:40] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:166]: Q16_STOPPED rpm=0.0 moved=104 credit=104
+[03:54:40] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:177]: Q16_TICK 200 rpm=-16.0 moved=104 gravel=0
+[03:54:45] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:177]: Q16_TICK 300 rpm=-16.0 moved=288 gravel=0
+[03:54:46] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.SplitCheck:tick:105]: Q16_SPLIT cutting operations=2 open=6 prerequisite=1 dependent=3 rival=0
+[03:54:46] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.SplitCheck:tick:105]: Q16_SPLIT milling operations=2 open=6 prerequisite=1 dependent=3 rival=0
+[03:54:47] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:179]: Q16_SAW operations=1 shafts=6
+[03:54:50] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:177]: Q16_TICK 400 rpm=-16.0 moved=1088 gravel=1
+[03:54:55] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:177]: Q16_TICK 500 rpm=-16.0 moved=1200 gravel=1
+[03:55:00] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:184]: Q16_FLOW open=1200 dependent=1192 rival=0
+[03:55:00] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:185]: Q16_PASS rpm=-16.0 moved=1200 credit=1200 lava=0 milling=2 gravel=2 rival=0
+[03:55:00] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:189]: Q16_EXAMPLE 0000000000763110 questweft_create:fluid_throughput progress=1200/1200 rival=0
+[03:55:00] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:189]: Q16_EXAMPLE 0000000000763111 questweft_create:milling progress=2/2 rival=0
+[03:55:00] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:189]: Q16_EXAMPLE 0000000000763112 questweft:item_production progress=2/2 rival=0
+[03:55:00] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:189]: Q16_EXAMPLE 0000000000763113 questweft_create:cutting progress=1/1 rival=0
+[03:55:00] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.FlowCheck:tick:189]: Q16_EXAMPLE 0000000000763114 questweft:item_production progress=6/6 rival=0

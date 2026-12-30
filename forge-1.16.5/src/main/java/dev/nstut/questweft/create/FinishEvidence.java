@@ -16,14 +16,18 @@ public final class FinishEvidence {
 
     public static void committed(TileEntity source, String machineTask, ResourceLocation recipe,
                                  ItemStack input, ItemStack result) {
+        committed(source, machineTask, recipe, input, result, new Object());
+    }
+
+    public static void committed(TileEntity source, String machineTask, ResourceLocation recipe,
+                                 ItemStack input, ItemStack result, Object operation) {
         // One physical commit can report two task types. Preserve the pre-commit quest locks for both.
-        Object operation = new Object();
         ResourceLocation parent = result.isEmpty() ? null : RECENT.get().consume(result);
         if (parent != null)
             Processing.record(source, "questweft_create:sequenced_assembly", operation, parent, input, result);
         Processing.record(source, machineTask, operation, recipe, input, result);
         if (parent != null || machineTask.equals("questweft_create:cutting"))
-            dev.nstut.questweft.api.ResourceEvents.produced(source, operation,
+            dev.nstut.questweft.api.ResourceEvents.produced(source, Processing.part(operation),
                     parent == null ? recipe : parent, input, result);
     }
 }

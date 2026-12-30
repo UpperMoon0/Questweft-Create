@@ -10,16 +10,33 @@ shift 3
 test "$(cat "$server/eula.txt" |grep -c '^eula=true')" = 1
 test ! -e "$server/world"
 mkdir "$out"
-mkdir "$out/port"
-cp -r "$base"/forge-1.16.5/{build.gradle,settings.gradle,src} "$out/port/"
-cp "$here/"*.java "$out/port/src/main/java/dev/nstut/questweft/"
-bash "$base/gradlew" -p "$out/port" --max-workers=2 "$@" reobfJar
+mkdir "$out/forge-1.16.5"
+if [[ -f "$base/gradle/core.gradle" ]]; then
+    mkdir "$out/gradle"
+    cp "$base"/gradle/*.gradle "$out/gradle/"
+fi
+cp "$base/LICENSE" "$out/"
+cp -r "$base"/forge-1.16.5/{build.gradle,settings.gradle,src} "$out/forge-1.16.5/"
+cp "$here/"*.java "$out/forge-1.16.5/src/main/java/dev/nstut/questweft/"
+recipes="$out/forge-1.16.5/src/main/resources/data/questweft_create/recipes"
+mkdir -p "$recipes"
+for pair in milling:paper cutting:brick crushing:clay_ball; do
+    cat >"$recipes/test_${pair%:*}.json" <<JSON
+{
+  "type": "create:${pair%:*}",
+  "ingredients": [{"item": "minecraft:${pair#*:}"}],
+  "results": [{"item": "minecraft:gold_ingot"}, {"item": "minecraft:iron_ingot", "count": 2}],
+  "processingTime": 100
+}
+JSON
+done
+bash "$base/gradlew" -p "$out/forge-1.16.5" --max-workers=2 "$@" reobfJar
 mkdir "$out/server"
 cp -r "$server"/{forge-1.16.5-36.2.42.jar,minecraft_server.1.16.5.jar,eula.txt,libraries} "$out/server/"
 cd "$out/server"
 mkdir mods
 cp "$server"/mods/{architectury*,ftb-*,item-filters*,Create.jar,flywheel*} mods/
-cp "$out"/port/build/libs/questweft-create-forge-1.16.5-0.0.1.jar "$core" mods/
+cp "$out"/forge-1.16.5/build/libs/questweft-create-forge-1.16.5-0.0.1.jar "$core" mods/
 sha256sum mods/*.jar >../mods.sha256
 cat >server.properties <<'PROPERTIES'
 server-ip=127.0.0.1
