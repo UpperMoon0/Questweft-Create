@@ -51,3 +51,21 @@ CREATE_LOOP ports=2 shared=1 stored=512 extra=0
 BUILD SUCCESSFUL in 1m 12s
 35a0b03dd4de66ada8f8cbcfc8e11a4889b8668cff4d2f5f3325c554a98c0a9a  questweft_create-neoforge-1.21.1-0.0.1.jar
 ```
+
+## Powered basin and partial quest unlocks
+
+Revision 81cf211 uses core Processing.registerWithoutRecipe. Mechanical crafting, washing, smoking, blasting, haunting, draining, filling, package pickup and unpacking have no reliable recipe ID at their commit point. The test checks that all nine declare this limitation and that milling keeps its recipe filter.
+
+For the [basin example](../examples/basin.snbt), link the mechanical press two blocks above a basin. Leave item filters blank because these basin hooks identify the committed recipe only. Supply two flint, one gravel and 99 mB lava. The press turns at 16 RPM without completing. Add 1 mB to reach the required 100 mB. The press consumes the inputs and deposits one andesite. Replace the operator with a linked mixer. Move that andesite back to the input, add an iron nugget and drive the mixer by a cogwheel. At 16 RPM it stays idle. At 128 RPM it makes one andesite alloy. The test uses real recipes and machine timing. It moves the andesite and relinks the operator programmatically. A zinc recipe task and a separate team's tasks stay at zero.
+
+For the mill, a quest with the FTB all_started dependency becomes eligible after the first partial increment toward 100 operations. The old core add56c8c credited the same batch to the dependent task (open=1, dependent=1). With the updated core the already open task counts every product. The dependent task counts only later batches. Random yields differ from the first run. Use the build and GameTest commands above. The updated run passed 29 JVM tests and all 9 GameTests.
+
+```text
+CREATE_STARTED operations=1 open=3 dependent=0 unlocked=true
+CREATE_BASIN lava=99/100 compact=0/1 mixerRPM=16/128 mix=0/1 alloy=1 wrong=0 rival=0
+CREATE_NEXT initial=3 open=23 dependent=20
+[04:16:06] [Server thread/INFO] [minecraft/GameTestServer]: All 9 required tests passed :)
+BUILD SUCCESSFUL in 1m 5s
+73e8d635852f312cefc2e0cf17f74a7e8998d0b4fd56d3ec4f0f28992f1c3232  questweft_create-neoforge-1.21.1-0.0.1.jar
+bdcf85076ab6590ad592c31e430f97f1a7a096b4672cbdb445ac7df368f16f77  questweft-neoforge-1.21.1-0.0.1.jar
+```
